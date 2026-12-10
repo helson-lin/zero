@@ -1197,7 +1197,8 @@ describe("CodexAdapterV2 process exit", () => {
         assert.isFalse(
           events.some(
             (event) =>
-              event.type === "provider_session.updated" && event.providerSession.status === "stopped",
+              event.type === "provider_session.updated" &&
+              event.providerSession.status === "stopped",
           ),
         );
 
@@ -1218,7 +1219,8 @@ describe("CodexAdapterV2 process exit", () => {
         assert.isTrue(
           events.some(
             (event) =>
-              event.type === "provider_session.updated" && event.providerSession.status === "stopped",
+              event.type === "provider_session.updated" &&
+              event.providerSession.status === "stopped",
           ),
         );
       }).pipe(

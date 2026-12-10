@@ -36,10 +36,7 @@ export function SettingsBreadcrumb({
   const sectionLabel = settingsBreadcrumbLabel(pathname);
 
   return (
-    <WorkspaceBreadcrumb
-      ariaLabel={gt`Settings breadcrumb`}
-      {...(className ? { className } : {})}
-    >
+    <WorkspaceBreadcrumb ariaLabel={gt`Settings breadcrumb`} {...(className ? { className } : {})}>
       {sectionLabel ? (
         <>
           <WorkspaceBreadcrumbItem>{m(SETTINGS_LABEL)}</WorkspaceBreadcrumbItem>

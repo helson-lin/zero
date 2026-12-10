@@ -89,7 +89,7 @@ export type ComposerUsagePopoverModel =
 
 const SYNTHETIC_POOL_ENVIRONMENT = EnvironmentId.make("composer-usage-limits");
 
-export function windowTone(remaining: number): PopoverWindowTone {
+function windowTone(remaining: number): PopoverWindowTone {
   if (remaining <= 10) return "error";
   if (remaining <= 25) return "warning";
   return "default";
@@ -141,7 +141,7 @@ export function formatCompactResetDuration(
   return formatDuration(countdown.ms, resolve);
 }
 
-export function formatUsageAccountLabel(account: UsageLimitsReport["accounts"][number]): string {
+function formatUsageAccountLabel(account: UsageLimitsReport["accounts"][number]): string {
   if (!account.instanceId) return account.label;
   const driver = providerClients.get(account.driver)?.label ?? String(account.driver);
   const instance =

@@ -97,17 +97,17 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("CodexHomeLayout"
 
         expect(codexHomeLaunchArgs(path, defaultLayout, "-c foo=1")).toBe("-c foo=1");
         expect(codexHomeLaunchArgs(path, explicitDefaultLayout, "")).toBe("");
-        expect(codexAppServerArgs(codexHomeLaunchArgs(path, customDirectLayout, "-c foo=1"))).toEqual(
-          [
-            "app-server",
-            "-c",
-            "thread_unload_delay_secs=0",
-            "-c",
-            'cli_auth_credentials_store="file"',
-            "-c",
-            "foo=1",
-          ],
-        );
+        expect(
+          codexAppServerArgs(codexHomeLaunchArgs(path, customDirectLayout, "-c foo=1")),
+        ).toEqual([
+          "app-server",
+          "-c",
+          "thread_unload_delay_secs=0",
+          "-c",
+          'cli_auth_credentials_store="file"',
+          "-c",
+          "foo=1",
+        ]);
         expect(
           codexAppServerArgs(
             codexHomeLaunchArgs(path, shadowLayout, '-c cli_auth_credentials_store="keyring"'),
@@ -166,10 +166,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("CodexHomeLayout"
             path.join(sharedHome, "app-server-daemon"),
             path.join(shadowHome, "app-server-daemon"),
           );
-          yield* fileSystem.symlink(
-            path.join(sharedHome, "ipc"),
-            path.join(shadowHome, "ipc"),
-          );
+          yield* fileSystem.symlink(path.join(sharedHome, "ipc"), path.join(shadowHome, "ipc"));
 
           const layout = yield* resolveCodexHomeLayout(
             decodeCodexSettings({
@@ -191,9 +188,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("CodexHomeLayout"
           const authJsonLockExists = yield* fileSystem.exists(
             path.join(shadowHome, "auth.json.lock"),
           );
-          const daemonExists = yield* fileSystem.exists(
-            path.join(shadowHome, "app-server-daemon"),
-          );
+          const daemonExists = yield* fileSystem.exists(path.join(shadowHome, "app-server-daemon"));
           const ipcExists = yield* fileSystem.exists(path.join(shadowHome, "ipc"));
           const authLinkResult = yield* fileSystem
             .readLink(path.join(shadowHome, "auth.json"))

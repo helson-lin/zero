@@ -1223,7 +1223,10 @@ function WorkflowTimeline({
   }
   const live = end === null;
   return (
-    <nav aria-label={gt`Steps so far`} className="w-full shrink-0 @2xl/feed:w-[clamp(16rem,36%,22rem)]">
+    <nav
+      aria-label={gt`Steps so far`}
+      className="w-full shrink-0 @2xl/feed:w-[clamp(16rem,36%,22rem)]"
+    >
       <ol>
         {items.map((item, index) => (
           <li key={item.key} className="relative">

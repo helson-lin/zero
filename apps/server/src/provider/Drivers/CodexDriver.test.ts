@@ -913,7 +913,8 @@ it.layer(layerTest)("CodexDriver", (it) => {
         const stubClient: CodexClient.CodexAppServerClient["Service"] = {
           raw: {} as CodexClient.CodexAppServerClient["Service"]["raw"],
           awaitTermination: Effect.never,
-          request: (() => Effect.succeed({})) as CodexClient.CodexAppServerClient["Service"]["request"],
+          request: (() =>
+            Effect.succeed({})) as CodexClient.CodexAppServerClient["Service"]["request"],
           notify: () => Effect.void,
           handleServerNotification: () => Effect.void,
           handleServerRequest: () => Effect.void,
@@ -999,7 +1000,8 @@ it.layer(layerTest)("CodexDriver", (it) => {
         expect(
           events.some(
             (event) =>
-              event.type === "provider_session.updated" && event.providerSession.status === "stopped",
+              event.type === "provider_session.updated" &&
+              event.providerSession.status === "stopped",
           ),
         ).toBe(true);
       }),

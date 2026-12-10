@@ -269,38 +269,40 @@ const removePrivateSymlink = Effect.fn("CodexHomeLayout.removePrivateSymlink")(f
   }
 });
 
-const removeSharedLocalSymlink = Effect.fn("CodexHomeLayout.removeSharedLocalSymlink")(function* (input: {
-  readonly fileSystem: FileSystem.FileSystem;
-  readonly sharedHomePath: string;
-  readonly effectiveHomePath: string;
-  readonly entryName: string;
-}): Effect.fn.Return<void, CodexShadowHomeError, Path.Path> {
-  const path = yield* Path.Path;
-  const localPath = path.join(input.effectiveHomePath, input.entryName);
-  const state = yield* readLinkState({
-    ...input,
-    linkPath: localPath,
-  });
-  if (
-    state._tag === "Symlink" &&
-    path.resolve(path.dirname(localPath), state.target) ===
-      path.join(input.sharedHomePath, input.entryName)
-  ) {
-    yield* input.fileSystem.remove(localPath).pipe(
-      Effect.catchTags({
-        PlatformError: (cause) =>
-          new CodexShadowHomeFileSystemError({
-            sharedHomePath: input.sharedHomePath,
-            effectiveHomePath: input.effectiveHomePath,
-            operation: "remove",
-            path: localPath,
-            entryName: input.entryName,
-            cause,
-          }),
-      }),
-    );
-  }
-});
+const removeSharedLocalSymlink = Effect.fn("CodexHomeLayout.removeSharedLocalSymlink")(
+  function* (input: {
+    readonly fileSystem: FileSystem.FileSystem;
+    readonly sharedHomePath: string;
+    readonly effectiveHomePath: string;
+    readonly entryName: string;
+  }): Effect.fn.Return<void, CodexShadowHomeError, Path.Path> {
+    const path = yield* Path.Path;
+    const localPath = path.join(input.effectiveHomePath, input.entryName);
+    const state = yield* readLinkState({
+      ...input,
+      linkPath: localPath,
+    });
+    if (
+      state._tag === "Symlink" &&
+      path.resolve(path.dirname(localPath), state.target) ===
+        path.join(input.sharedHomePath, input.entryName)
+    ) {
+      yield* input.fileSystem.remove(localPath).pipe(
+        Effect.catchTags({
+          PlatformError: (cause) =>
+            new CodexShadowHomeFileSystemError({
+              sharedHomePath: input.sharedHomePath,
+              effectiveHomePath: input.effectiveHomePath,
+              operation: "remove",
+              path: localPath,
+              entryName: input.entryName,
+              cause,
+            }),
+        }),
+      );
+    }
+  },
+);
 
 const ensureSymlink = Effect.fn("CodexHomeLayout.ensureSymlink")(function* (input: {
   readonly fileSystem: FileSystem.FileSystem;

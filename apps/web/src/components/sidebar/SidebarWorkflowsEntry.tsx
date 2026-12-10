@@ -7,19 +7,9 @@ import { T, useGT } from "gt-react";
 import { WorkflowIcon } from "lucide-react";
 
 import { serverEnvironment } from "../../state/server";
-import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "../ui/sidebar";
+import { SidebarMenuButton, SidebarMenuItem, useSidebar } from "../ui/sidebar";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { useWorkflowEnvironmentIds } from "../workflows/useWorkflowEnvironmentIds";
-
-export function SidebarWorkflowsEntry() {
-  const workflowEnvironmentIds = useWorkflowEnvironmentIds();
-  if (workflowEnvironmentIds.length === 0) return null;
-  return (
-    <SidebarMenu className="mt-1">
-      <SidebarWorkflowsMenuItemContent environmentIds={workflowEnvironmentIds} />
-    </SidebarMenu>
-  );
-}
 
 export function SidebarWorkflowsMenuItem() {
   const workflowEnvironmentIds = useWorkflowEnvironmentIds();

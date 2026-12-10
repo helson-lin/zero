@@ -12,6 +12,7 @@ export function T3Wordmark(props: {
   const aspectRatio = 90 / 84;
   return (
     <Svg
+      // oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark
       accessibilityLabel="Zero"
       height={props.height}
       width={props.height * aspectRatio}

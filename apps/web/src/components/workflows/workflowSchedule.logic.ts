@@ -45,16 +45,14 @@ const TIME_OF_DAY_RE = /^([01]?\d|2[0-3]):([0-5]\d)$/;
 
 const DEFAULT_WEEKDAYS: ReadonlyArray<number> = [1, 2, 3, 4, 5];
 
-export function normalizeWeekdays(
-  weekdays: ReadonlyArray<number> | undefined,
-): ReadonlyArray<number> {
+function normalizeWeekdays(weekdays: ReadonlyArray<number> | undefined): ReadonlyArray<number> {
   if (weekdays === undefined) return [];
   return [...new Set(weekdays)]
     .filter((day) => Number.isInteger(day) && day >= 0 && day <= 6)
     .toSorted((left, right) => left - right);
 }
 
-export function normalizeTimeOfDay(value: string): string | null {
+function normalizeTimeOfDay(value: string): string | null {
   const match = TIME_OF_DAY_RE.exec(value.trim());
   if (match === null) return null;
   return `${match[1]!.padStart(2, "0")}:${match[2]!}`;
@@ -277,10 +275,7 @@ export function formatWorkflowSchedule(
   return resolve(msg`${{ days: dayText }} ${{ time }}`);
 }
 
-export function formatWorkflowNonScheduleTrigger(
-  trigger: string,
-  resolve: MessageResolver = m,
-): string {
+function formatWorkflowNonScheduleTrigger(trigger: string, resolve: MessageResolver = m): string {
   if (trigger.startsWith("webhook ")) {
     return resolve(msg`Webhook: ${{ name: trigger.slice("webhook ".length) }}`);
   }
