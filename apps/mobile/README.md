@@ -1,7 +1,7 @@
 # Zero Mobile
 
 > [!NOTE]
-> To install the released app from the App Store or Google Play, see [Mobile app](../../docs/user/install.md#mobile-app). This guide covers building it from source.
+> Zero mobile clients are built from source. Hosted HTTPS thread links open in the browser. Pairing still uses the app's existing QR and deep-link flows.
 
 ## Quickstart
 
