@@ -53,6 +53,59 @@ export const ThreadTokenUsageSnapshot = Schema.Struct({
 });
 export type ThreadTokenUsageSnapshot = typeof ThreadTokenUsageSnapshot.Type;
 
+export const ContextBreakdownCategoryId = Schema.Literals([
+  "system_prompt",
+  "system_tools",
+  "mcp_tools",
+  "mcp_instructions",
+  "memory_files",
+  "skills",
+  "custom_agents",
+  "messages",
+  "autocompact_buffer",
+  "free_space",
+  "other",
+]);
+export type ContextBreakdownCategoryId = typeof ContextBreakdownCategoryId.Type;
+
+export const ContextBreakdownCategory = Schema.Struct({
+  id: ContextBreakdownCategoryId,
+  label: Schema.String,
+  tokens: NonNegativeInt,
+  kind: Schema.Literals(["used", "free", "buffer", "deferred"]),
+});
+export type ContextBreakdownCategory = typeof ContextBreakdownCategory.Type;
+
+export const ContextBreakdownDetailGroup = Schema.Literals([
+  "system_prompt",
+  "system_tools",
+  "mcp_tools",
+  "mcp_instructions",
+  "memory_files",
+  "skills",
+  "custom_agents",
+]);
+export type ContextBreakdownDetailGroup = typeof ContextBreakdownDetailGroup.Type;
+
+export const ContextBreakdownDetailItem = Schema.Struct({
+  name: Schema.String,
+  tokens: NonNegativeInt,
+  group: ContextBreakdownDetailGroup,
+  secondary: Schema.optional(Schema.String),
+});
+export type ContextBreakdownDetailItem = typeof ContextBreakdownDetailItem.Type;
+
+export const ThreadContextBreakdown = Schema.Struct({
+  source: Schema.Literal("provider"),
+  usedTokens: NonNegativeInt,
+  maxTokens: Schema.NullOr(PositiveInt),
+  autoCompactThreshold: Schema.optional(Schema.NullOr(PositiveInt)),
+  categories: Schema.Array(ContextBreakdownCategory),
+  details: Schema.Array(ContextBreakdownDetailItem),
+  updatedAt: Schema.String,
+});
+export type ThreadContextBreakdown = typeof ThreadContextBreakdown.Type;
+
 // Input includes cache reads/writes; output includes the optional reasoningTokens subset.
 const TurnTokenUsageCommonFields = {
   usageScope: Schema.Literal("main_agent"),

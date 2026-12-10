@@ -1082,6 +1082,157 @@ describe("CodexAdapterV2 process exit", () => {
       ),
     ),
   );
+
+  it.effect(
+    "defers non-immediate auth retirement until the active turn completes, then stops gracefully",
+    () =>
+      Effect.gen(function* () {
+        const scenario = "codex-auth-deferred-retirement";
+        const nativeThreadId = "thread-codex-auth-retire";
+        const nativeTurnId = "turn-codex-auth-retire";
+        const events: Array<ProviderAdapter.ProviderAdapterV2Event> = [];
+        const turnStarted = Deferred.makeUnsafe<void>();
+        const turnCompleted = Deferred.makeUnsafe<void>();
+        const authInvalidations = yield* PubSub.unbounded<{ readonly immediate: boolean }>();
+        const preamble = withConfigReadBeforeTurnStart(
+          codexReplayPreamble({
+            nativeThreadId,
+            nativeTurnId,
+            prompt: "work",
+          }),
+        );
+        const input = yield* Queue.unbounded<Uint8Array, Cause.Done>();
+        const emit = (frame: unknown) =>
+          Queue.offer(input, new TextEncoder().encode(`${encodeUnknownJson(frame)}\n`)).pipe(
+            Effect.asVoid,
+          );
+        const client = yield* CodexClient.make(
+          Stdio.make({
+            args: Effect.succeed([]),
+            stdin: Stream.fromQueue(input),
+            stdout: () =>
+              Sink.forEach((chunk: string | Uint8Array) =>
+                Effect.gen(function* () {
+                  const frame = JSON.parse(
+                    typeof chunk === "string" ? chunk : new TextDecoder().decode(chunk),
+                  ) as { readonly id?: number; readonly method: string };
+                  const response = preamble.find(
+                    (entry) =>
+                      entry.type === "emit_inbound" &&
+                      entry.label === frame.method &&
+                      Predicate.isObject(entry.frame) &&
+                      "id" in entry.frame,
+                  );
+                  if (response?.type === "emit_inbound" && Predicate.isObject(response.frame)) {
+                    yield* emit({ ...response.frame, id: frame.id });
+                  }
+                }),
+              ),
+            stderr: () => Sink.drain,
+          }),
+          {},
+        );
+        const adapter = yield* CodexAdapterV2.makeCodexAdapterV2({
+          instanceId: CodexAdapterV2.CODEX_DEFAULT_INSTANCE_ID,
+          settings: DEFAULT_CODEX_SETTINGS,
+          environment: {},
+          clientFactory: { open: () => Effect.succeed(client) },
+          digest: yield* Digest.Digest,
+          fileSystem: yield* FileSystem.FileSystem,
+          idAllocator: yield* IdAllocator.IdAllocatorV2,
+          serverConfig: yield* ProviderReplayHarness.makeReplayServerConfig(scenario).pipe(
+            Effect.orDie,
+          ),
+          subscribeAuthInvalidations: PubSub.subscribe(authInvalidations).pipe(
+            Effect.map(Stream.fromSubscription),
+          ),
+        });
+        const threadId = ThreadId.make(`thread-${scenario}`);
+        const runtime = yield* adapter.openSession({
+          threadId,
+          providerSessionId: ProviderSessionId.make(`session-${scenario}`),
+          modelSelection: CODEX_TEST_MODEL_SELECTION,
+          runtimePolicy: CODEX_TEST_RUNTIME_POLICY,
+        });
+        const eventReader = yield* runtime.events.pipe(
+          Stream.runForEach((event) =>
+            Effect.sync(() => events.push(event)).pipe(
+              Effect.andThen(
+                event.type === "provider_turn.updated" && event.providerTurn.status === "running"
+                  ? Deferred.succeed(turnStarted, undefined)
+                  : event.type === "turn.terminal"
+                    ? Deferred.succeed(turnCompleted, undefined)
+                    : Effect.void,
+              ),
+            ),
+          ),
+          Effect.forkScoped,
+        );
+        const providerThread = yield* runtime.ensureThread({
+          threadId,
+          modelSelection: CODEX_TEST_MODEL_SELECTION,
+          runtimePolicy: CODEX_TEST_RUNTIME_POLICY,
+        });
+        yield* runtime.startTurn(
+          makeCodexTestTurnInput({
+            threadId,
+            providerThread,
+            now: yield* DateTime.now,
+            attemptId: RunAttemptId.make(`attempt-${scenario}`),
+            text: "work",
+          }),
+        );
+        yield* emit({
+          method: "turn/started",
+          params: {
+            threadId: nativeThreadId,
+            turn: makeCodexReplayTurn({ id: nativeTurnId, status: "inProgress" }),
+          },
+        });
+        yield* Deferred.await(turnStarted);
+
+        // Non-immediate auth change waits while the turn is active.
+        yield* PubSub.publish(authInvalidations, { immediate: false });
+        yield* Effect.yieldNow;
+        assert.isFalse(
+          events.some(
+            (event) =>
+              event.type === "provider_session.updated" && event.providerSession.status === "stopped",
+          ),
+        );
+
+        // Completing the turn triggers the deferred graceful retirement.
+        yield* emit({
+          method: "turn/completed",
+          params: {
+            threadId: nativeThreadId,
+            turn: makeCodexReplayTurn({ id: nativeTurnId, status: "completed" }),
+          },
+        });
+        yield* Deferred.await(turnCompleted);
+        const readerExit = yield* Fiber.await(eventReader);
+        assert.isTrue(Exit.isSuccess(readerExit));
+        assert.isTrue(
+          events.some((event) => event.type === "turn.terminal" && event.status === "completed"),
+        );
+        assert.isTrue(
+          events.some(
+            (event) =>
+              event.type === "provider_session.updated" && event.providerSession.status === "stopped",
+          ),
+        );
+      }).pipe(
+        Effect.scoped,
+        Effect.provide(
+          Layer.mergeAll(
+            IdAllocator.layer,
+            McpProviderSessions.layer,
+            NodeServices.layer,
+            NodeCrypto.layer,
+          ),
+        ),
+      ),
+  );
 });
 
 describe("CodexAdapterV2 session initialize", () => {

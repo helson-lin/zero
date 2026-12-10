@@ -24,6 +24,8 @@ import {
   type ModelSelection,
   type OrchestrationV2Actor,
   type OrchestrationV2Command,
+  type OrchestrationV2GetThreadContextBreakdownInput,
+  type OrchestrationV2GetThreadContextBreakdownResult,
   type OrchestrationV2GetTurnItemResult,
   type OrchestrationV2ServerCommand,
   type OrchestrationV2ConversationMessage,
@@ -453,6 +455,12 @@ export interface ThreadManagementServiceShape {
     readonly threadId: ThreadId;
     readonly itemId: TurnItemId;
   }) => Effect.Effect<OrchestrationV2GetTurnItemResult, Orchestrator.OrchestratorV2Error>;
+  readonly getThreadContextBreakdown: (
+    input: OrchestrationV2GetThreadContextBreakdownInput,
+  ) => Effect.Effect<
+    OrchestrationV2GetThreadContextBreakdownResult,
+    Orchestrator.OrchestratorV2Error
+  >;
   readonly getThreadRecords: Orchestrator.OrchestratorV2["Service"]["getThreadRecords"];
   readonly getWorkspaceMoveBlocker: Orchestrator.OrchestratorV2["Service"]["getWorkspaceMoveBlocker"];
   readonly hasUnsettledCheckpointCapture: Orchestrator.OrchestratorV2["Service"]["hasUnsettledCheckpointCapture"];
@@ -2164,6 +2172,34 @@ const make = Effect.gen(function* () {
         Effect.map((item) => ({ item: item === null ? null : projectTurnItemForDetail(item) })),
       );
     }),
+    getThreadContextBreakdown: Effect.fn("ThreadManagementService.getThreadContextBreakdown")(
+      function* (input) {
+        const { providerThreads } = yield* orchestrator.getThreadRecords(input.threadId, [
+          "providerThreads",
+        ]);
+        const providerThread =
+          providerThreads.find((candidate) => candidate.status === "active") ??
+          providerThreads.at(-1);
+        if (providerThread?.providerSessionId == null) {
+          return { breakdown: null };
+        }
+        const runtime = Option.getOrUndefined(
+          yield* sessions
+            .get(providerThread.providerSessionId)
+            .pipe(Effect.orElseSucceed(() => Option.none())),
+        );
+        if (runtime?.getContextBreakdown === undefined) {
+          return { breakdown: null };
+        }
+        const breakdown = yield* runtime
+          .getContextBreakdown({
+            providerThread,
+            detail: input.detail ?? "summary",
+          })
+          .pipe(Effect.orElseSucceed(() => null));
+        return { breakdown };
+      },
+    ),
     getThreadRecords: Effect.fn("ThreadManagementService.getThreadRecords")(
       function (threadId, fields, filter) {
         return ensureProjectionTranscript(threadId).pipe(

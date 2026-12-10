@@ -2182,7 +2182,7 @@ export const createCodexAdapterV2 = Effect.fn("CodexAdapterV2.createCodexAdapter
   { instanceId, environment, enabled, config }: ProviderAdapterDriverCreateInput<CodexSettings>,
   hooks: Pick<
     CodexAdapterV2Options,
-    "onUsageLimits" | "resolveRuntime" | "compatibility" | "models"
+    "onUsageLimits" | "resolveRuntime" | "compatibility" | "models" | "subscribeAuthInvalidations"
   > = {},
 ) {
   const clientFactory = yield* CodexAppServerClientFactory;
@@ -2247,6 +2247,11 @@ export interface CodexAdapterV2Options {
   readonly compatibility?: (
     version: string,
   ) => Effect.Effect<ServerProviderCompatibilityAdvisory | undefined>;
+  readonly subscribeAuthInvalidations?: Effect.Effect<
+    Stream.Stream<{ readonly immediate: boolean }>,
+    never,
+    Scope.Scope
+  >;
   readonly digest: Digest.Digest["Service"];
   readonly fileSystem: FileSystem.FileSystem;
   readonly idAllocator: IdAllocator.IdAllocatorV2["Service"];
@@ -2364,7 +2369,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
         );
         const events = yield* Queue.unbounded<
           ProviderAdapter.ProviderAdapterV2Event,
-          ProviderAdapter.ProviderAdapterEventStreamError
+          ProviderAdapter.ProviderAdapterEventStreamError | Cause.Done
         >();
         const initialized = yield* Ref.make(false);
         // After a timeout the session is retiring; waiters must not re-send to the hung app-server.
@@ -2444,6 +2449,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
         let retired = false;
         const retireAppServer = (cause: unknown) =>
           Effect.suspend(() => {
+            if (retired) return Effect.void;
             retired = true;
             return Queue.fail(
               events,
@@ -2737,6 +2743,45 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
 
         const emitProviderEvent = (event: ProviderAdapter.ProviderAdapterV2Event) =>
           Queue.offer(events, event).pipe(Effect.asVoid);
+
+        let pendingAuthRetirement = false;
+        const retireAppServerGracefully = Effect.gen(function* () {
+          if (retired) return;
+          retired = true;
+          const stoppedAt = yield* DateTime.now;
+          yield* emitProviderEvent({
+            type: "provider_session.updated",
+            driver: CODEX_PROVIDER,
+            providerSession: {
+              ...session,
+              status: "stopped",
+              updatedAt: stoppedAt,
+            },
+          });
+          yield* Queue.end(events);
+        });
+        const retireForAuthChange = Effect.fn("CodexAdapterV2.retireForAuthChange")(function* (
+          immediate: boolean,
+        ) {
+          if (retired) return;
+          if (!immediate && (yield* Ref.get(activeTurns)).size > 0) {
+            pendingAuthRetirement = true;
+            return;
+          }
+          pendingAuthRetirement = false;
+          yield* retireAppServerGracefully;
+        });
+        const authInvalidations =
+          adapterOptions.subscribeAuthInvalidations === undefined
+            ? undefined
+            : yield* adapterOptions.subscribeAuthInvalidations;
+        if (authInvalidations !== undefined) {
+          yield* authInvalidations.pipe(
+            Stream.runForEach(({ immediate }) => retireForAuthChange(immediate)),
+            Effect.ignoreCause({ log: true }),
+            Effect.forkScoped,
+          );
+        }
 
         // A steer left pending when its turn ends was never read; the orchestrator sends it next.
         const markSteerRecorded = (
@@ -7954,6 +7999,9 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                 yield* Deferred.succeed(input.context.capacityRetryPending, undefined);
               }
               yield* flushReadyRootTerminals();
+              if (pendingAuthRetirement && (yield* Ref.get(activeTurns)).size === 0) {
+                yield* retireForAuthChange(true);
+              }
               if (!retainSettledContext && !interruptInProgress) {
                 yield* Ref.update(runningCommandItemsByTurn, (current) => {
                   if (!current.has(input.nativeTurnId)) {
@@ -8884,7 +8932,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
           get providerSession() {
             return withStartupPhase(session);
           },
-          events: Stream.fromEffectRepeat(Queue.take(events)),
+          events: Stream.fromQueue(events),
           canReuseContextUsage: canReuseCodexContextUsage,
           normalizeThreadLoadModelSelection: normalizeCodexThreadLoadModelSelection,
           // Exec sessions, background terminals and subagents all live in the app-server process.

@@ -5,7 +5,7 @@ import { useEnvironmentScope, useEnvironmentsWithScope } from "../../state/sessi
 import { useServerConfigs } from "../../state/entities";
 import { InfoIcon, Undo2Icon } from "lucide-react";
 import { isManagedSettingPath, type ServerSettings } from "@t3tools/contracts";
-import { useGT } from "gt-react";
+import { useGT, useMessages } from "gt-react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { createContext, type ComponentPropsWithoutRef, type ReactNode, useContext } from "react";
 
@@ -18,8 +18,10 @@ import { WorkspacePageContainer, type WorkspacePageWidth } from "../WorkspacePag
 import { Button } from "../ui/button";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { settingsPageTitle } from "./SettingsBreadcrumb";
 import { useOptionalSettingsScope } from "./SettingsScopeContext";
 import { SettingsScopeSentence } from "./SettingsScopeSentence";
+import { useRenderedSettingsPathname } from "./useRenderedSettingsPathname";
 import {
   isProjectScopedSettingKey,
   listProjectOverrides,
@@ -182,9 +184,9 @@ export function SettingsSearchTarget({
   );
 }
 
-// Settings pickers reuse composer controls but match the bordered selects beside them.
+// Settings pickers reuse composer controls as soft pills inside grouped settings cards.
 export const SETTINGS_PICKER_TRIGGER_CLASSNAME =
-  "min-w-0 max-w-none shrink-0 border-input bg-background font-normal text-foreground shadow-xs/5 hover:bg-accent/50 dark:bg-input/32 [&_svg[data-composer-control-chevron]]:stroke-[1.75] [&_svg[data-composer-control-chevron]]:opacity-70";
+  "min-w-0 max-w-none shrink-0 rounded-full border-transparent bg-muted/75 px-3.5 font-normal text-foreground shadow-none hover:bg-muted dark:bg-input/40 dark:hover:bg-input/60 [&_svg[data-composer-control-chevron]]:stroke-[1.75] [&_svg[data-composer-control-chevron]]:opacity-70";
 
 export function PolicyTooltip({ children }: { readonly children: string }) {
   const gt = useGT();
@@ -243,17 +245,17 @@ export function SettingsSection({
       ) : (
         <div
           data-settings-scroll-target
-          className="flex min-h-7 flex-wrap items-start justify-between gap-x-4 gap-y-1 px-3 sm:px-4"
+          className="flex min-h-6 flex-wrap items-start justify-between gap-x-4 gap-y-1 px-1"
         >
           <div className="flex min-w-0 items-center gap-1">
-            <h2 className="flex min-h-7 items-center gap-2 text-base font-semibold text-foreground">
+            <h2 className="flex min-h-6 items-center gap-2 text-sm font-semibold text-foreground">
               {icon}
               {title}
             </h2>
             {titleAction}
           </div>
           {headerAction ? (
-            <div className="flex min-h-7 min-w-7 items-center justify-end">{headerAction}</div>
+            <div className="flex min-h-6 min-w-6 items-center justify-end">{headerAction}</div>
           ) : null}
           {description ? (
             <p className="w-full text-xs text-muted-foreground">{description}</p>
@@ -529,8 +531,8 @@ export function SettingsRow({
       tabIndex={rowProps.tabIndex ?? -1}
       data-slot="settings-row"
       className={cn(
-        "group/settings-row @container/settings-row rounded-xl px-3 sm:px-4 aria-disabled:opacity-64 aria-disabled:[&_*]:text-muted-foreground",
-        children ? "pt-3 pb-1" : "py-3",
+        "group/settings-row @container/settings-row rounded-2xl px-4 sm:px-5 aria-disabled:opacity-64 aria-disabled:[&_*]:text-muted-foreground",
+        children ? "pt-3.5 pb-1.5 sm:pt-4" : "py-3.5 sm:py-4",
         className,
       )}
     >
@@ -558,7 +560,7 @@ export function SettingsRow({
             ) : null}
           </div>
           {description ? (
-            <p className="max-w-2xl text-pretty text-xs leading-normal text-muted-foreground">
+            <p className="max-w-2xl text-pretty text-xs leading-relaxed text-muted-foreground">
               {description}
             </p>
           ) : null}
@@ -634,7 +636,10 @@ export function SettingsPageContainer({
   width?: WorkspacePageWidth;
   searchTargetFallbacks?: Readonly<Record<string, string | undefined>>;
 }) {
+  const m = useMessages();
   const navigate = useNavigate();
+  const pathname = useRenderedSettingsPathname();
+  const pageTitle = settingsPageTitle(pathname);
   const hash = useLocation({ select: (location) => location.hash });
   const highlightTarget = useLocation({
     select: (location) => location.state.settingsTargetHighlight !== false,
@@ -660,8 +665,17 @@ export function SettingsPageContainer({
         className="topbar-scroll-fade scrollbar-gutter-both flex-1 overflow-y-auto"
         data-settings-page-scroll
       >
-        <WorkspacePageContainer width={width} className={cn("gap-8", className)}>
-          <SettingsScopeSentence />
+        <WorkspacePageContainer width={width} className={cn("gap-7 pt-2 sm:px-8", className)}>
+          {pageTitle ? (
+            <div className="space-y-2">
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+                {m(pageTitle)}
+              </h1>
+              <SettingsScopeSentence />
+            </div>
+          ) : (
+            <SettingsScopeSentence />
+          )}
           {children}
         </WorkspacePageContainer>
       </div>

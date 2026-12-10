@@ -34,6 +34,7 @@ import {
   RuntimeRequestId,
   RunAttemptId,
   RunId,
+  ThreadContextBreakdown,
   ThreadId,
   TurnItemId,
 } from "@t3tools/contracts";
@@ -908,6 +909,11 @@ export interface ProviderAdapterV2SessionRuntime {
   readonly mcpApps?: ProviderAdapterV2McpApps;
   /** Absent when the agent has no way to sign an MCP server in. */
   readonly mcpSignIn?: ProviderAdapterV2McpSignIn;
+  /** Absent when the provider does not expose per-category context window usage. */
+  readonly getContextBreakdown?: (input: {
+    readonly providerThread: OrchestrationV2ProviderThread;
+    readonly detail: "summary" | "full";
+  }) => Effect.Effect<ThreadContextBreakdown | null, ProviderAdapterV2Error>;
   readonly rollbackThread: (
     input: ProviderAdapterV2RollbackThreadInput,
   ) => Effect.Effect<ProviderAdapterV2ThreadSnapshot, ProviderAdapterV2Error>;

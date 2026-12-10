@@ -1,14 +1,12 @@
 import { useGT } from "gt-react";
-import { HistoryIcon, SearchIcon, SquarePenIcon, XIcon } from "lucide-react";
+import { HistoryIcon, PlusIcon, SearchIcon, XIcon } from "lucide-react";
 import {
-  type ComponentProps,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
   type RefObject,
 } from "react";
 
-import { cn } from "~/lib/utils";
 import { Button } from "../ui/button";
 import { SidebarInput, SidebarMenuButton } from "../ui/sidebar";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -18,6 +16,7 @@ import { useSearchQueryHistoryStore } from "../../searchQueryHistoryStore";
 export interface SidebarThreadHeaderProps {
   hasProjects: boolean;
   projectScope: ReactNode;
+  workspaceNav?: ReactNode;
   onNewThread: (event: ReactMouseEvent) => void;
   newThreadDisabled: boolean;
   newThreadShortcutLabel: string | null | undefined;
@@ -36,6 +35,7 @@ export interface SidebarThreadHeaderProps {
 export function SidebarThreadHeader({
   hasProjects,
   projectScope,
+  workspaceNav,
   onNewThread,
   newThreadDisabled,
   newThreadShortcutLabel,
@@ -58,10 +58,44 @@ export function SidebarThreadHeader({
   const newThreadLabel = newThreadShortcutLabel
     ? gt`New thread (${{ shortcut: newThreadShortcutLabel }})`
     : gt`New thread`;
+  const newThreadTooltip = showNewThreadInProjectHint ? (
+    <span className="flex flex-col gap-0.5">
+      <span>{newThreadLabel}</span>
+      <span className="text-muted-foreground">
+        {newThreadInProjectShortcutLabel
+          ? gt`New thread in current project: Shift+click (${{ shortcut: newThreadInProjectShortcutLabel }})`
+          : gt`New thread in current project: Shift+click`}
+      </span>
+    </span>
+  ) : (
+    newThreadLabel
+  );
+  const newThreadButton = (
+    <SharedTooltipTrigger
+      render={
+        <SidebarMenuButton
+          variant="action"
+          type="button"
+          disabled={newThreadDisabled}
+          onClick={onNewThread}
+        />
+      }
+      label={newThreadTooltip}
+      side="right"
+    >
+      <PlusIcon aria-hidden />
+      <span className="min-w-0 flex-1 truncate">{gt`New thread`}</span>
+    </SharedTooltipTrigger>
+  );
 
   return (
-    <div className="flex items-center gap-1">
-      <div className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-within:bg-sidebar-row-hover focus-within:text-sidebar-foreground focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70">
+    <div className="flex flex-col gap-2">
+      {hasProjects ? <div className="min-w-0">{projectScope}</div> : null}
+      <div className="flex flex-col gap-1">
+        {newThreadButton}
+        {workspaceNav}
+      </div>
+      <div className="flex h-8 min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-within:bg-sidebar-row-hover focus-within:text-sidebar-foreground focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70">
         <SearchIcon className="size-4 shrink-0 text-(--sidebar-icon-color)" />
         <SidebarInput
           ref={searchInputRef}
@@ -87,7 +121,11 @@ export function SidebarThreadHeader({
           <Menu>
             <MenuTrigger
               render={
-                <Button size="icon-micro" variant="ghost-muted" aria-label={gt`Recent searches`} />
+                <Button
+                  size="icon-micro"
+                  variant="ghost-muted"
+                  aria-label={gt`Recent searches`}
+                />
               }
             >
               <HistoryIcon className="size-3" />
@@ -126,67 +164,6 @@ export function SidebarThreadHeader({
           </Button>
         ) : null}
       </div>
-      <div className="flex shrink-0 items-center">
-        {hasProjects ? projectScope : null}
-        <SidebarHeaderIconButton
-          label={gt`New thread`}
-          tooltip={
-            showNewThreadInProjectHint ? (
-              <span className="flex flex-col gap-0.5">
-                <span>{newThreadLabel}</span>
-                <span className="text-muted-foreground">
-                  {newThreadInProjectShortcutLabel
-                    ? gt`New thread in current project: Shift+click (${{ shortcut: newThreadInProjectShortcutLabel }})`
-                    : gt`New thread in current project: Shift+click`}
-                </span>
-              </span>
-            ) : (
-              newThreadLabel
-            )
-          }
-          disabled={newThreadDisabled}
-          onClick={onNewThread}
-        >
-          <SquarePenIcon />
-        </SidebarHeaderIconButton>
-      </div>
     </div>
-  );
-}
-
-export function SidebarHeaderIconButton({
-  label,
-  tooltip = label,
-  className,
-  children,
-  ...rest
-}: {
-  label: string;
-  tooltip?: ReactNode;
-  className?: string | undefined;
-  children?: ReactNode;
-} & Omit<
-  ComponentProps<typeof SidebarMenuButton>,
-  "children" | "className" | "tooltip" | "isActive" | "aria-label"
->) {
-  return (
-    <SharedTooltipTrigger
-      render={
-        <SidebarMenuButton
-          size="icon"
-          type="button"
-          aria-label={label}
-          {...rest}
-          className={cn("relative size-7 shrink-0", className)}
-        />
-      }
-      label={tooltip}
-    >
-      {children}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/2 size-[max(100%,3rem)] -translate-1/2 pointer-fine:hidden"
-      />
-    </SharedTooltipTrigger>
   );
 }

@@ -253,26 +253,35 @@ export function PullRequestsColumn({
       >
         <WorkspacePageContainer width="expanded" className="min-h-full gap-4">
           <div className="flex flex-col gap-3">
-            <div ref={inFlowSearchRef} className="flex flex-wrap items-center gap-2">
-              <div className="min-w-0 basis-full @lg/pr-list:basis-0 @lg/pr-list:flex-1">
+            <div ref={inFlowSearchRef} className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+              <div className="min-w-0 basis-full @2xl/pr-list:min-w-48 @2xl/pr-list:basis-0 @2xl/pr-list:flex-1">
                 {searchInput}
               </div>
-              {sortMenu}
-              {filtersMenu}
-              {savedViewsMenu}
-              <PullRequestCompactFilterMenu
-                label={gt`Filter by provider`}
-                outlined
-                iconOnly={host !== undefined}
-                triggerIcon={<Plug2Icon aria-hidden className="size-4" />}
-                triggerLabel={gt({ context: "all providers" })`All`}
-                value={host ?? ""}
-                options={hostMenuOptions}
-                onChange={(next) => onHost(next === "" ? undefined : next)}
-              />
-              {!condensed ? (
-                <PullRequestRefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-              ) : null}
+              <div className="flex min-w-0 flex-1 items-center gap-1.5 @2xl/pr-list:flex-none">
+                <div className="flex min-w-0 flex-wrap items-center gap-0.5 rounded-lg bg-input/40 p-0.5">
+                  {sortMenu}
+                  {filtersMenu}
+                  {savedViewsMenu}
+                  <PullRequestCompactFilterMenu
+                    segmented
+                    label={gt`Filter by provider`}
+                    active={host !== undefined}
+                    iconOnly={host !== undefined}
+                    triggerIcon={<Plug2Icon aria-hidden />}
+                    triggerLabel={gt({ context: "all providers" })`All`}
+                    value={host ?? ""}
+                    options={hostMenuOptions}
+                    onChange={(next) => onHost(next === "" ? undefined : next)}
+                  />
+                </div>
+                {!condensed ? (
+                  <PullRequestRefreshControl
+                    refreshing={refreshing}
+                    onRefresh={onRefresh}
+                    className="ms-auto @2xl/pr-list:ms-0"
+                  />
+                ) : null}
+              </div>
             </div>
             <div ref={markerRef} aria-hidden className="-mt-3 h-px w-full" />
           </div>
@@ -288,21 +297,24 @@ function PullRequestRefreshControl({
   compact = false,
   refreshing,
   onRefresh,
+  className,
 }: {
   compact?: boolean;
   refreshing: boolean;
   onRefresh: () => void;
+  className?: string;
 }) {
   const gt = useGT();
   return (
     <Button
       size={compact ? "icon-sm" : "icon"}
-      variant={compact ? "ghost" : "outline"}
+      variant={compact ? "ghost" : "ghost-muted"}
+      className={className}
       aria-label={gt`Refresh pull requests`}
       onClick={onRefresh}
       disabled={refreshing}
     >
-      <RefreshIcon size="md" refreshing={refreshing} />
+      <RefreshIcon size="sm" refreshing={refreshing} />
     </Button>
   );
 }

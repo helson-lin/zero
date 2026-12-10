@@ -37,8 +37,9 @@ import { resolveComposerControlsOwnership } from "./composerControlsOwnership";
  * permissions), mode controls and the overflow menu for blocks that do not fit. Rendered in the
  * expanded footer or the resting controls host.
  */
-// Model and effort share one trigger; it stays filled while its popup is open.
-const MODEL_TRIGGER_STATES = "data-popup-open:bg-accent data-popup-open:text-foreground";
+// Model and effort share one trigger; it stays highlighted while its popup is open.
+const MODEL_TRIGGER_STATES =
+  "data-popup-open:border-primary/30 data-popup-open:bg-primary/8 data-popup-open:text-foreground dark:data-popup-open:border-primary/35 dark:data-popup-open:bg-primary/12";
 
 export function ComposerControlsBar(props: {
   environmentId: EnvironmentId;
@@ -192,8 +193,8 @@ export function ComposerControlsBar(props: {
       workspaceCwd={props.workspaceCwd}
       compact={false}
       isComposerOwned
-      // The trigger grows away from this edge when its model or effort label changes.
-      popupAlign={composerControlsCollapsed ? "start" : "end"}
+      // The trigger sits at the leading edge and grows rightward when its model or effort label changes.
+      popupAlign="start"
       disabled={providerCatalogPending || isSendBusy}
       multipleModelsEnabled={multipleModelsEnabled}
       multipleModelSelections={multipleModelSelections}
@@ -219,7 +220,9 @@ export function ComposerControlsBar(props: {
       triggerClassName={cn(
         "group/model-trigger",
         MODEL_TRIGGER_STATES,
-        composerControlsCollapsed ? "min-w-13 shrink text-xs!" : "min-w-13",
+        composerControlsCollapsed
+          ? "min-w-13 shrink text-xs!"
+          : "min-w-13 rounded-full border-border/55 bg-background/85 px-2.5 shadow-2xs hover:border-border hover:bg-background dark:border-white/8 dark:bg-white/4 dark:hover:border-white/14 dark:hover:bg-white/8",
       )}
       triggerSuffix={effort.suffix}
       triggerDetail={effort.detail}

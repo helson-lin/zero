@@ -19677,4 +19677,61 @@ describe("ClaudeAdapterV2 query message stream", () => {
       assert.isTrue(closed);
     }),
   );
+
+  it("maps Claude getContextUsage responses into ThreadContextBreakdown categories and sorted details", () => {
+    const breakdown = ClaudeAdapterV2.mapClaudeContextUsageToBreakdown(
+      {
+        categories: [
+          {
+            id: "system_prompt",
+            name: "System prompt",
+            tokens: 4_200,
+            color: "#666",
+            kind: "used",
+          },
+          { id: "system_tools", name: "System tools", tokens: 8_000, color: "#777", kind: "used" },
+          { id: "mcp_tools", name: "MCP tools", tokens: 4_300, color: "#888", kind: "used" },
+          {
+            id: "autocompact_buffer",
+            name: "Autocompact buffer",
+            tokens: 200_000,
+            color: "#999",
+            kind: "buffer",
+          },
+          { id: "free_space", name: "Free space", tokens: 783_500, color: "#aaa", kind: "free" },
+        ],
+        totalTokens: 16_500,
+        maxTokens: 800_000,
+        rawMaxTokens: 1_000_000,
+        percentage: 1.7,
+        gridRows: [],
+        model: "claude-opus-4-6",
+        memoryFiles: [{ path: "AGENTS.md", type: "Project", tokens: 900 }],
+        mcpTools: [
+          { name: "read_file", serverName: "fs", tokens: 3_000 },
+          { name: "search", serverName: "fs", tokens: 1_300 },
+        ],
+        systemPromptSections: [{ name: "Core instructions", tokens: 4_200 }],
+        systemTools: [{ name: "Bash", tokens: 8_000 }],
+        agents: [],
+        isAutoCompactEnabled: true,
+        apiUsage: null,
+      },
+      "2026-12-09T00:00:00.000Z",
+    );
+
+    assert.equal(breakdown.maxTokens, 1_000_000);
+    assert.equal(breakdown.usedTokens, 16_500);
+    assert.equal(breakdown.autoCompactThreshold, 800_000);
+    assert.deepEqual(
+      breakdown.details.map((item) => [item.group, item.name, item.tokens, item.secondary]),
+      [
+        ["system_tools", "Bash", 8_000, undefined],
+        ["system_prompt", "Core instructions", 4_200, undefined],
+        ["mcp_tools", "read_file", 3_000, "fs"],
+        ["mcp_tools", "search", 1_300, "fs"],
+        ["memory_files", "AGENTS.md", 900, "Project"],
+      ],
+    );
+  });
 });

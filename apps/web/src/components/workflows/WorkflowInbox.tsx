@@ -10,6 +10,7 @@ import {
   allWorkflowRunNodes,
   groupWorkflowRuns,
   listedWorkflowRuns,
+  workflowReferenceLabel,
   workflowResultLines,
   workflowRunInvolves,
   workflowRunLists,
@@ -21,6 +22,7 @@ import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
   EnvironmentId,
   ThreadId,
+  type WorkflowRun,
   type WorkflowRunReference,
   type WorkflowRunSubject,
   WorkflowRequestError,
@@ -34,7 +36,9 @@ import {
   ExternalLinkIcon,
   Maximize2Icon,
   PanelsTopLeftIcon,
+  SearchIcon,
   WorkflowIcon,
+  XIcon,
 } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 
@@ -49,7 +53,7 @@ import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import ChatMarkdown from "../ChatMarkdown";
 import { Button } from "../ui/button";
-import { Input } from "../ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { Kbd } from "../ui/kbd";
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
 import { ScrollArea } from "../ui/scroll-area";
@@ -60,9 +64,10 @@ import type { WorkflowPaneTab } from "./workflowPane.logic";
 import {
   useOpenReferencePage,
   WorkflowReferenceChip,
+  WorkflowReferenceMark,
   WorkflowReferencePanel,
 } from "./WorkflowReferences";
-import WorkflowThreadPane from "./WorkflowThreadPane";
+import WorkflowThreadPane, { useOpenThreadPage } from "./WorkflowThreadPane";
 import {
   RelativeLabel,
   WorkflowChip,
@@ -70,6 +75,7 @@ import {
   type WorkflowThreadTarget,
 } from "./WorkflowRunFeed";
 import { useWorkflowRunPhase, WORKFLOW_TONE_TEXT, WorkflowRunTrack } from "./WorkflowRunProgress";
+import { useWorkflowThreadOpen } from "./useWorkflowThreadOpen";
 import { WorkflowsEmpty } from "./WorkflowsEmpty";
 import {
   workflowInboxLinks,
@@ -87,6 +93,12 @@ import {
 } from "./workflowInbox.logic";
 
 const isWorkflowRequestError = Schema.is(WorkflowRequestError);
+
+const STEP_DOT_TONE: Record<WorkflowStep["status"], string> = {
+  running: "bg-info",
+  failed: "bg-destructive",
+  completed: "bg-success",
+};
 
 // Unsent reasons outlive the inbox, which unmounts while its environment reconnects.
 const workflowReasonsAtom = Atom.family((_environmentId: EnvironmentId) =>
@@ -238,7 +250,7 @@ export function WorkflowInbox({
   readonly onOpenDefinitions: () => void;
 }) {
   const gt = useGT();
-  const wide = useMediaQuery("md");
+  const wide = useMediaQuery("lg");
   const live = useEnvironmentQuery(serverEnvironment.workflowsLive({ environmentId, input: {} }));
   const canAnswer = useAtomValue(
     serverEnvironment.answerWorkflowQuestion.permissionAtom(environmentId),
@@ -450,6 +462,12 @@ export function WorkflowInbox({
     shownTab === null || selectedRunId === null
       ? null
       : (runReferences.find((reference) => showsReference(shownTab, reference)) ?? null);
+  const shownStep =
+    shownTab !== null && "thread" in shownTab
+      ? ([...(detail.data?.steps ?? []), ...(rowDetail.data?.steps ?? [])].find(
+          (step) => step.threadId === shownTab.thread,
+        ) ?? null)
+      : null;
   const referencesError = detail.error ?? rowDetail.error ?? null;
   const referencesLoaded =
     detail.data != null && (selected?.runId === detailRunId || rowDetail.data != null);
@@ -999,6 +1017,8 @@ export function WorkflowInbox({
       <LinkedViewer
         environmentId={environmentId}
         tab={shownTab}
+        run={runNode?.run ?? selected?.run ?? null}
+        step={shownStep}
         reference={shownReference}
         problem={viewerProblem}
         runProblem={runProblem}
@@ -1110,18 +1130,24 @@ export function WorkflowInbox({
   );
 
   return (
-    <div ref={root} className="flex min-h-0 min-w-0 flex-1 flex-col">
+    <div
+      ref={root}
+      className="flex min-h-0 min-w-0 flex-1 flex-col border-t border-border/60 bg-background"
+    >
       {problemAlert}
       <div className="flex min-h-0 min-w-0 flex-1">
         <section
           aria-label={allRuns ? gt`Workflow runs` : gt`Questions waiting on you`}
           // An attribute, not a class: focus returns to the list once it is no longer hidden.
           hidden={listHidden}
-          className="flex min-h-0 w-full flex-col border-r md:w-[42%] md:max-w-[620px] md:min-w-[340px]"
+          className="flex min-h-0 w-full flex-col bg-background lg:w-[272px] lg:shrink-0 lg:border-r lg:border-border/60 xl:w-[300px] 2xl:w-[336px]"
         >
-          <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b px-2 py-1.5">
-            <div className="relative min-w-36 flex-1">
-              <Input
+          <div className="flex shrink-0 flex-wrap items-center gap-1.5 px-2.5 py-2.5">
+            <InputGroup className="min-w-36 flex-1">
+              <InputGroupAddon align="inline-start">
+                <SearchIcon aria-hidden />
+              </InputGroupAddon>
+              <InputGroupInput
                 ref={filterInput}
                 size="sm"
                 type="search"
@@ -1136,10 +1162,24 @@ export function WorkflowInbox({
                   }
                 }}
               />
-              {filter.text === "" ? (
-                <Kbd className="absolute top-1/2 right-1.5 -translate-y-1/2">/</Kbd>
-              ) : null}
-            </div>
+              <InputGroupAddon align="inline-end">
+                {filter.text === "" ? (
+                  <Kbd>/</Kbd>
+                ) : (
+                  <Button
+                    size="icon-micro"
+                    variant="ghost-muted"
+                    aria-label={gt`Clear search`}
+                    onClick={() => {
+                      setFilter({ ...filter, text: "" });
+                      filterInput.current?.focus();
+                    }}
+                  >
+                    <XIcon />
+                  </Button>
+                )}
+              </InputGroupAddon>
+            </InputGroup>
             {allRuns ? (
               workflowNames.length > 1 ? (
                 <Select
@@ -1151,7 +1191,8 @@ export function WorkflowInbox({
                   }}
                 >
                   <SelectTrigger
-                    size="sm"
+                    size="xs"
+                    variant="ghost"
                     className="w-auto"
                     aria-label={gt({ context: "picker that filters runs by workflow" })`Workflow`}
                   >
@@ -1185,7 +1226,12 @@ export function WorkflowInbox({
                     });
                   }}
                 >
-                  <SelectTrigger size="sm" className="w-auto" aria-label={gt`Kind of question`}>
+                  <SelectTrigger
+                    size="xs"
+                    variant="ghost"
+                    className="w-auto"
+                    aria-label={gt`Kind of question`}
+                  >
                     <SelectValue>
                       {filter.kind === null ? gt`All kinds` : kindLabel(filter.kind)}
                     </SelectValue>
@@ -1212,7 +1258,12 @@ export function WorkflowInbox({
                     setFilter({ ...filter, sort: value === "newest" ? "newest" : "oldest" });
                   }}
                 >
-                  <SelectTrigger size="sm" className="w-auto" aria-label={gt`Order`}>
+                  <SelectTrigger
+                    size="xs"
+                    variant="ghost"
+                    className="w-auto"
+                    aria-label={gt`Order`}
+                  >
                     <SelectValue>
                       {filter.sort === "oldest" ? gt`Oldest first` : gt`Newest first`}
                     </SelectValue>
@@ -1232,14 +1283,20 @@ export function WorkflowInbox({
           {/* A pane scrolled by the keys of what is in it: its own focus ring would only outline
               the whole pane, clipped at its edges. */}
           {snapshot === undefined ? (
-            <div role="status" aria-label={gt`Loading workflow runs`} className="flex-1 py-1">
+            <div role="status" aria-label={gt`Loading workflow runs`} className="flex-1 py-1.5">
               {SKELETON_ROWS.map((index) => (
-                <div key={index} className="flex h-8 items-center gap-2 px-3">
-                  <span className="size-3.5 rounded-full bg-muted" />
-                  <span
-                    className="h-2.5 rounded bg-muted"
-                    style={{ width: `${40 + ((index * 17) % 45)}%` }}
-                  />
+                <div key={index} className="mx-2 my-1 space-y-2 rounded-lg px-2.5 py-2">
+                  <div className="flex items-center gap-2">
+                    <span className="size-3.5 shrink-0 rounded-full bg-muted" />
+                    <span
+                      className="h-3 rounded bg-muted"
+                      style={{ width: `${45 + ((index * 17) % 40)}%` }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between ps-5.5">
+                    <span className="h-2.5 w-20 rounded bg-muted/80" />
+                    <span className="h-2 w-14 rounded bg-muted/80" />
+                  </div>
                 </div>
               ))}
             </div>
@@ -1295,24 +1352,14 @@ export function WorkflowInbox({
               />
             </div>
           )}
-          <footer className="flex shrink-0 items-center gap-3 border-t px-3 py-1.5 text-xs text-muted-foreground">
-            <span className="min-w-0 flex-1 truncate tabular-nums">
-              {allRuns
-                ? `${gt`${plural({ count: queue.length }, { one: part`${{ count: queue.length }} run`, other: part`${{ count: queue.length }} runs` })}`} · ${gt`${{ count: waiting }} waiting on you`}`
-                : gt`${{ count: shownWaiting }} waiting`}
-              {answered.size === 0 ? null : ` · ${gt`${{ count: answered.size }} answered`}`}
-            </span>
-            {allRuns && skipped > 0 ? (
-              <Button size="xs" variant="ghost" onClick={() => setShowSkipped(!showSkipped)}>
-                {showSkipped ? gt`Hide skipped` : gt`Show ${{ count: skipped }} skipped`}
-              </Button>
-            ) : null}
-          </footer>
         </section>
         <section
           ref={detailSection}
           aria-label={allRuns ? gt`The picked run` : gt`The picked question`}
-          className={cn("min-h-0 min-w-0 flex-1 flex-col", previewHidden ? "hidden" : "flex")}
+          className={cn(
+            "min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background",
+            previewHidden ? "hidden" : "flex",
+          )}
         >
           {snapshot === undefined ? (
             <div className="flex-1" />
@@ -1405,13 +1452,34 @@ export function WorkflowInbox({
           )}
         </section>
       </div>
-      {wide ? (
-        <ShortcutLegend
-          area={focusArea}
-          back={focusLayer === "viewer" && runShown ? "run" : runLayer ? "decision" : "list"}
-          deciding={deciding}
-          hasLinks={(links?.inApp.length ?? 0) > 0}
-        />
+      {wide || !listHidden ? (
+        <footer className="flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border/60 bg-background px-3.5 py-1.5 text-2xs text-muted-foreground/80">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="min-w-0 truncate tabular-nums">
+              {allRuns
+                ? `${gt`${plural({ count: queue.length }, { one: part`${{ count: queue.length }} run`, other: part`${{ count: queue.length }} runs` })}`} · ${gt`${{ count: waiting }} waiting on you`}`
+                : gt`${{ count: shownWaiting }} waiting`}
+              {answered.size === 0 ? null : ` · ${gt`${{ count: answered.size }} answered`}`}
+            </span>
+            {allRuns && skipped > 0 ? (
+              <Button
+                size="micro"
+                variant="ghost-muted"
+                onClick={() => setShowSkipped(!showSkipped)}
+              >
+                {showSkipped ? gt`Hide skipped` : gt`Show ${{ count: skipped }} skipped`}
+              </Button>
+            ) : null}
+          </div>
+          {wide ? (
+            <ShortcutLegend
+              area={focusArea}
+              back={focusLayer === "viewer" && runShown ? "run" : runLayer ? "decision" : "list"}
+              deciding={deciding}
+              hasLinks={(links?.inApp.length ?? 0) > 0}
+            />
+          ) : null}
+        </footer>
       ) : null}
     </div>
   );
@@ -1459,18 +1527,18 @@ function InboxList({
         if (event.target !== event.currentTarget) return;
         event.currentTarget.closest<HTMLElement>("[role=listbox]")?.focus({ preventScroll: true });
       }}
-      // Measured, not fixed: the row is 2rem, which the interface font size setting scales.
-      estimatedItemSize={32}
+      // Measured, not fixed: the row is two compact lines, which the interface font size setting scales.
+      estimatedItemSize={62}
       // Legend counts style padding (not class padding) in its size and row positions.
-      style={{ paddingTop: 4, paddingBottom: 4 }}
+      style={{ paddingTop: 6, paddingBottom: 6 }}
       className="min-h-0 flex-1 overflow-x-hidden overscroll-y-contain"
     />
   );
 }
 
 /**
- * One row, the same in either scope: what it is, its title, its run's progress, where it stands
- * and since when. A row with a question open says the question's kind, in the colour of waiting.
+ * One row, the same in either scope: title and age on top, current state and step progress below.
+ * A row with a question open says the question's kind, in the colour of waiting.
  */
 function InboxRowItem({
   row,
@@ -1501,6 +1569,7 @@ function InboxRowItem({
   readonly onPick: () => void;
 }) {
   const title = row.run?.title ?? row.ask?.view.title ?? row.runId;
+  const usesRunPhase = answered === null && pending === null && !asks && node !== null;
   return (
     <div
       id={rowId(row.key)}
@@ -1511,56 +1580,111 @@ function InboxRowItem({
       aria-setsize={count}
       data-inbox-row={row.key}
       className={cn(
-        "group flex h-8 cursor-pointer items-center gap-2 border-l-2 pr-3 pl-2.5 text-sm",
+        "group mx-2 my-0.5 flex cursor-pointer flex-col gap-1.5 rounded-lg px-2.5 py-2 text-sm transition-colors",
         current
-          ? "border-l-primary bg-accent group-focus-visible/list:ring-1 group-focus-visible/list:ring-ring group-focus-visible/list:ring-inset"
-          : "border-l-transparent hover:bg-accent/50",
+          ? "bg-accent text-foreground group-focus-visible/list:ring-1 group-focus-visible/list:ring-inset group-focus-visible/list:ring-ring"
+          : "hover:bg-accent/60",
         answered !== null && "text-muted-foreground",
       )}
       onClick={onPick}
     >
-      {answered !== null ? (
-        <CheckIcon aria-hidden className="size-3.5 shrink-0 text-success" />
-      ) : pending !== null ? (
-        <Spinner className="size-3.5 shrink-0" />
+      {usesRunPhase ? (
+        <RunRowBody item={row.item} title={title} node={node} nowMs={nowMs} />
       ) : (
-        <ItemGlyph item={row.item} />
-      )}
-      <span className={cn("min-w-0 flex-1 truncate", answered !== null && "line-through")}>
-        {title}
-      </span>
-      {node === null ? null : <WorkflowRunTrack node={node} className="hidden sm:flex" />}
-      {answered !== null || pending !== null || asks || node === null ? (
-        <>
-          <span
-            className={cn(
-              "w-28 shrink-0 truncate text-xs",
-              failed
-                ? "text-destructive-foreground"
-                : asks && pending === null
-                  ? "text-warning-foreground"
-                  : "text-muted-foreground",
-            )}
-          >
-            {answered ?? pending ?? kindLabel}
-          </span>
-          <RowAge value={row.ask?.question.askedAt ?? row.run?.updatedAt ?? null} nowMs={nowMs} />
-        </>
-      ) : (
-        <RunPhase node={node} nowMs={nowMs} />
+        <InboxRowLayout
+          icon={
+            answered !== null ? (
+              <CheckIcon aria-hidden className="size-3.5 shrink-0 text-success" />
+            ) : pending !== null ? (
+              <Spinner className="size-3.5 shrink-0" />
+            ) : (
+              <ItemGlyph item={row.item} />
+            )
+          }
+          title={title}
+          struck={answered !== null}
+          age={row.ask?.question.askedAt ?? row.run?.updatedAt ?? null}
+          nowMs={nowMs}
+          statusText={answered ?? pending ?? kindLabel}
+          statusClassName={
+            failed
+              ? "text-destructive-foreground"
+              : asks && pending === null
+                ? "text-warning-foreground"
+                : "text-muted-foreground"
+          }
+          node={node}
+        />
       )}
     </div>
   );
 }
 
-function RunPhase({ node, nowMs }: { readonly node: WorkflowRunNode; readonly nowMs: number }) {
+function RunRowBody({
+  item,
+  title,
+  node,
+  nowMs,
+}: {
+  readonly item: WorkflowInboxRow["item"];
+  readonly title: string;
+  readonly node: WorkflowRunNode;
+  readonly nowMs: number;
+}) {
   const phase = useWorkflowRunPhase(node, nowMs);
   return (
+    <InboxRowLayout
+      icon={<ItemGlyph item={item} />}
+      title={title}
+      struck={false}
+      age={phase.since}
+      nowMs={nowMs}
+      statusText={phase.text}
+      statusClassName={WORKFLOW_TONE_TEXT[phase.tone]}
+      node={node}
+    />
+  );
+}
+
+function InboxRowLayout({
+  icon,
+  title,
+  struck,
+  age,
+  nowMs,
+  statusText,
+  statusClassName,
+  node,
+}: {
+  readonly icon: ReactNode;
+  readonly title: string;
+  readonly struck: boolean;
+  readonly age: string | null;
+  readonly nowMs: number;
+  readonly statusText: string;
+  readonly statusClassName: string;
+  readonly node: WorkflowRunNode | null;
+}) {
+  return (
     <>
-      <span className={cn("w-28 shrink-0 truncate text-xs", WORKFLOW_TONE_TEXT[phase.tone])}>
-        {phase.text}
-      </span>
-      <RowAge value={phase.since} nowMs={nowMs} />
+      <div className="flex min-w-0 items-center gap-2">
+        {icon}
+        <span
+          className={cn(
+            "min-w-0 flex-1 truncate text-sm leading-5 font-medium",
+            struck && "line-through",
+          )}
+        >
+          {title}
+        </span>
+        <RowAge value={age} nowMs={nowMs} />
+      </div>
+      <div className="flex min-w-0 items-center gap-2 ps-5.5">
+        <span className={cn("min-w-0 flex-1 truncate text-2xs font-medium", statusClassName)}>
+          {statusText}
+        </span>
+        {node === null ? null : <WorkflowRunTrack node={node} />}
+      </div>
     </>
   );
 }
@@ -1569,7 +1693,7 @@ function RowAge({ value, nowMs }: { readonly value: string | null; readonly nowM
   return (
     <span
       data-row-age
-      className="w-16 shrink-0 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums"
+      className="shrink-0 text-right text-2xs whitespace-nowrap text-muted-foreground tabular-nums"
     >
       {value === null ? null : formatRelativeTimeLabel(value, nowMs)}
     </span>
@@ -1644,7 +1768,7 @@ function InboxPreview({
     <div className="flex min-h-0 flex-1 flex-col">
       {/* The run's own header stands in for this one while the run shows; kept mounted so the
           button that opened the run takes focus back when it closes. */}
-      <header hidden={runOpen} className="flex shrink-0 items-start gap-2 border-b px-4 py-2.5">
+      <header hidden={runOpen} className="flex shrink-0 items-start gap-2 px-5 pt-4 pb-2.5">
         {narrow ? (
           <Button size="icon-sm" variant="ghost" aria-label={gt`Back to the list`} onClick={onBack}>
             <ArrowLeftIcon />
@@ -1654,8 +1778,10 @@ function InboxPreview({
           <h2 className="text-sm leading-5 font-semibold break-words">
             {run?.title ?? view.title}
           </h2>
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-            <span className="font-medium text-foreground/80">{kindLabel}</span>
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+            <span className="rounded-md bg-warning/15 px-1.5 py-0.5 text-2xs font-medium text-warning-foreground">
+              {kindLabel}
+            </span>
             <span>{run?.workflow}</span>
             <span>
               <T>
@@ -1725,7 +1851,7 @@ function InboxPreview({
           focusRing={false}
           inert={viewer !== null || runDetail !== null}
         >
-          <div className="max-w-[72ch] px-4 py-3">
+          <div className="max-w-[72ch] px-5 py-4">
             <h3 className="text-sm font-medium">{view.title}</h3>
             {view.body ? (
               <ChatMarkdown text={view.body} cwd={undefined} className="mt-1.5 text-sm" />
@@ -1736,7 +1862,7 @@ function InboxPreview({
         {runDetail}
         {viewer}
       </div>
-      <div className="shrink-0 border-t bg-card px-4 py-3">
+      <div className="shrink-0 border-t border-border/60 bg-muted/35 px-5 py-3.5 dark:bg-card">
         {closedElsewhere ? (
           <p className="text-sm text-muted-foreground">
             <T>
@@ -1767,8 +1893,8 @@ function InboxPreview({
                     className={cn(
                       "flex cursor-pointer flex-col items-start gap-0.5 rounded-lg border px-2.5 py-2 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none disabled:cursor-default disabled:opacity-60",
                       isArmed
-                        ? "border-primary bg-primary/8 ring-1 ring-primary"
-                        : "hover:border-foreground/25 hover:bg-accent/50",
+                        ? "border-primary bg-primary/[0.06] ring-1 ring-primary/40"
+                        : "border-border/60 bg-background hover:border-border hover:bg-accent/40",
                     )}
                   >
                     <span className="flex w-full items-center gap-2 text-sm font-medium">
@@ -1967,6 +2093,8 @@ function RunLayer({
 function LinkedViewer({
   environmentId,
   tab,
+  run,
+  step,
   reference,
   problem,
   runProblem,
@@ -1977,6 +2105,8 @@ function LinkedViewer({
 }: {
   readonly environmentId: EnvironmentId;
   readonly tab: WorkflowPaneTab;
+  readonly run: WorkflowRun | null;
+  readonly step: WorkflowStep | null;
   /** What lies under the item, which Back returns to. */
   readonly backTo: "run" | "question";
   /** Null until the run's references load, or when the run has no such item. */
@@ -1992,55 +2122,115 @@ function LinkedViewer({
 }) {
   const gt = useGT();
   const openReferencePage = useOpenReferencePage(environmentId);
+  const openThreadPage = useOpenThreadPage();
   // A subject read from the run list says nothing of its state; the panel only shows one it has.
   const full: WorkflowRunReference | null =
     reference === null ? null : { state: null, steps: [], origin: "step", ...reference };
-  const openPage = full === null ? null : openReferencePage(full);
+  const threadTab = "thread" in tab ? tab : null;
+  const threadRef =
+    threadTab !== null && runProblem === null
+      ? scopeThreadRef(
+          threadTab.env === undefined ? environmentId : EnvironmentId.make(threadTab.env),
+          ThreadId.make(threadTab.thread),
+        )
+      : null;
+  const threadOpen = useWorkflowThreadOpen(
+    environmentId,
+    threadRef?.environmentId ?? environmentId,
+  );
+  const openPage =
+    threadRef !== null
+      ? threadOpen.open === "unavailable"
+        ? null
+        : () => openThreadPage(threadRef, threadOpen.open === "linked" ? environmentId : undefined)
+      : full === null
+        ? null
+        : openReferencePage(full);
+  const isThread = threadTab !== null;
+  const refLabel = full === null ? null : workflowReferenceLabel(full);
+  const hasContext = (isThread && (run !== null || step !== null)) || (!isThread && full !== null);
   return (
     <div ref={boxRef} className="absolute inset-0 isolate z-20 flex flex-col bg-background">
-      <div className="flex h-9 shrink-0 items-center gap-1 border-b px-2">
-        <Button size="compact" variant="ghost" onClick={onBack}>
+      <div className="flex h-10 shrink-0 items-center gap-2 bg-background px-3.5">
+        <Button size="xs" variant="ghost" onClick={onBack}>
           <ArrowLeftIcon aria-hidden />
           {backTo === "run" ? <T>Back to run</T> : <T>Back to question</T>}
           <Kbd>Esc</Kbd>
         </Button>
-        <span className="flex-1" />
-        {openPage === null ? null : (
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            aria-label={gt`Open on its own page`}
-            onClick={openPage}
-          >
-            <Maximize2Icon />
-          </Button>
+        {hasContext ? (
+          <span aria-hidden className="text-muted-foreground/45">
+            ·
+          </span>
+        ) : null}
+        {isThread ? (
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            {run === null ? null : <WorkflowChip name={run.workflow} />}
+            {step === null ? null : (
+              <>
+                <span
+                  aria-hidden
+                  className={cn("size-1.5 shrink-0 rounded-full", STEP_DOT_TONE[step.status])}
+                />
+                <span className="truncate text-xs font-medium text-foreground">{step.name}</span>
+              </>
+            )}
+            {run === null ? null : (
+              <span className="hidden min-w-0 truncate text-xs text-muted-foreground lg:inline">
+                {run.title}
+              </span>
+            )}
+          </div>
+        ) : full !== null && refLabel !== null ? (
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <WorkflowReferenceMark reference={full} />
+            <span className="shrink-0 text-xs font-medium text-muted-foreground">{refLabel}</span>
+            {full.title !== "" && full.title !== refLabel ? (
+              <span className="min-w-0 truncate text-xs font-medium text-foreground">
+                {full.title}
+              </span>
+            ) : null}
+          </div>
+        ) : (
+          <span className="flex-1" />
         )}
-        {reference?.url == null ? null : (
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            aria-label={gt`Open on the web`}
-            render={<a href={reference.url} target="_blank" rel="noreferrer" />}
-          >
-            <ExternalLinkIcon />
-          </Button>
-        )}
+        <div className="ms-auto flex shrink-0 items-center gap-1">
+          {openPage === null ? null : (
+            <Button
+              size="icon-xs"
+              variant="ghost"
+              aria-label={gt`Open on its own page`}
+              onClick={openPage}
+            >
+              <Maximize2Icon />
+            </Button>
+          )}
+          {reference?.url == null ? null : (
+            <Button
+              size="icon-xs"
+              variant="ghost"
+              aria-label={gt`Open on the web`}
+              render={<a href={reference.url} target="_blank" rel="noreferrer" />}
+            >
+              <ExternalLinkIcon />
+            </Button>
+          )}
+        </div>
       </div>
       <div
         ref={scrollRef}
         role="region"
         tabIndex={-1}
         aria-label={gt`Linked item`}
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto outline-none"
+        className={cn(
+          "flex min-h-0 flex-1 flex-col outline-none",
+          threadRef !== null ? "overflow-hidden" : "overflow-y-auto",
+        )}
       >
-        {"thread" in tab && runProblem === null ? (
+        {threadTab !== null && threadRef !== null ? (
           <WorkflowThreadPane
-            key={tab.thread}
+            key={threadTab.thread}
             viaEnvironmentId={environmentId}
-            threadRef={scopeThreadRef(
-              tab.env === undefined ? environmentId : EnvironmentId.make(tab.env),
-              ThreadId.make(tab.thread),
-            )}
+            threadRef={threadRef}
           />
         ) : full === null ? (
           <p className="p-4 text-xs text-muted-foreground" role="status">
@@ -2063,7 +2253,7 @@ function Evidence({ steps: all }: { readonly steps: ReadonlyArray<WorkflowStep> 
   const steps = all.filter((step) => step.kind !== "ask");
   if (steps.length === 0) return null;
   return (
-    <section className="mt-4 border-t pt-3">
+    <section className="mt-4 border-t border-border/40 pt-3">
       <h4 className="text-xs font-medium text-muted-foreground">
         <T>What the run did</T>
       </h4>
@@ -2162,6 +2352,8 @@ function ShortcutLegend({
   readonly deciding: boolean;
   readonly hasLinks: boolean;
 }) {
+  const gt = useGT();
+  if (area === "outside") return null;
   const backHint =
     back === "decision" ? (
       <T>back to the decision</T>
@@ -2170,11 +2362,10 @@ function ShortcutLegend({
     ) : (
       <T>back to the list</T>
     );
-  const gt = useGT();
   return (
-    <footer
+    <div
       aria-label={gt`Keyboard shortcuts`}
-      className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t px-3 py-1.5 text-xs text-muted-foreground"
+      className="flex shrink-0 flex-wrap items-center gap-x-3.5 gap-y-1 text-2xs text-muted-foreground/75"
     >
       {area === "viewer" ? (
         <>
@@ -2205,7 +2396,7 @@ function ShortcutLegend({
         <Hint keys={["Esc"]}>
           <T>back to the list</T>
         </Hint>
-      ) : area === "outside" ? null : area === "control" || area === "page" ? (
+      ) : area === "control" || area === "page" ? (
         <>
           <Hint keys={["J", "K"]}>
             <T>move</T>
@@ -2255,6 +2446,6 @@ function ShortcutLegend({
           </Hint>
         </>
       )}
-    </footer>
+    </div>
   );
 }

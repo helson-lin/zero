@@ -119,7 +119,7 @@ export function PullRequestSearchInput({
 }) {
   const [draft, setDraft] = useState<string | null>(null);
   return (
-    <InputGroup className="min-w-0 flex-1 **:[input]:h-9 sm:**:[input]:h-8">
+    <InputGroup size="sm" className="min-w-0 flex-1">
       <InputGroupAddon>
         {busy ? <Spinner aria-hidden /> : <SearchIcon aria-hidden />}
       </InputGroupAddon>
@@ -640,13 +640,17 @@ export function PullRequestFiltersMenu({
   ];
   return (
     <Menu onOpenChange={onOpenChange}>
-      <MenuTrigger render={<Button variant="outline" />}>
-        <ListFilterIcon className="size-4" />
+      <MenuTrigger
+        render={
+          <Button variant="segmented" size="compact" data-active={filterCount > 0 || undefined} />
+        }
+      >
+        <ListFilterIcon />
         <span>
           <T>Filters</T>
         </span>
         {filterCount > 0 ? (
-          <span className="rounded-full bg-muted px-1.5 text-xs text-muted-foreground tabular-nums">
+          <span className="rounded-full bg-muted px-1.5 text-2xs font-medium text-foreground tabular-nums">
             {filterCount}
           </span>
         ) : null}

@@ -1,17 +1,23 @@
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
+import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
 import { CodexSettings } from "@t3tools/contracts";
+import * as HostProcess from "@t3tools/shared/HostProcess";
 import {
+  codexHomeLaunchArgs,
   CodexShadowHomeEntryConflictError,
   CodexShadowHomePathConflictError,
   materializeCodexShadowHome,
+  readCodexAuthFingerprint,
   resolveCodexHomeLayout,
 } from "./CodexHomeLayout.ts";
+import { codexAppServerArgs } from "../codexLaunchArgs.ts";
 import { symlinksSupported } from "@t3tools/shared/testing/symlinks";
 const decodeCodexSettingsValue = Schema.decodeSync(CodexSettings);
 
@@ -38,7 +44,7 @@ const writeTextFile = Effect.fn("CodexHomeLayout.test.writeTextFile")(function* 
   yield* fileSystem.writeFileString(filePath, contents);
 });
 
-it.layer(NodeServices.layer)("CodexHomeLayout", (it) => {
+it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("CodexHomeLayout", (it) => {
   describe("resolveCodexHomeLayout", () => {
     it.effect("uses the shared home for continuation and the shadow home for runtime", () =>
       Effect.gen(function* () {
@@ -58,8 +64,67 @@ it.layer(NodeServices.layer)("CodexHomeLayout", (it) => {
           mode: "authOverlay",
           sharedHomePath: sharedHome,
           effectiveHomePath: shadowHome,
+          isolateCredentials: true,
           continuationKey: `codex:home:${sharedHome}`,
         });
+      }),
+    );
+
+    it.effect("injects file credential storage for shadow and custom CODEX_HOME layouts", () =>
+      Effect.gen(function* () {
+        const path = yield* Path.Path;
+        const home = yield* HostProcess.HomeDirectory;
+        const defaultHome = path.resolve(path.join(home, ".codex"));
+        const customHome = yield* makeTempDir("t3code-codex-custom-");
+        const shadowRoot = yield* makeTempDir("t3code-codex-shadow-root-");
+        const shadowHome = path.join(shadowRoot, "shadow");
+
+        const defaultLayout = yield* resolveCodexHomeLayout(decodeCodexSettings({}));
+        const explicitDefaultLayout = yield* resolveCodexHomeLayout(
+          decodeCodexSettings({ homePath: defaultHome }),
+        );
+        const customDirectLayout = yield* resolveCodexHomeLayout(
+          decodeCodexSettings({ homePath: customHome }),
+        );
+        const shadowLayout = yield* resolveCodexHomeLayout(
+          decodeCodexSettings({ homePath: defaultHome, shadowHomePath: shadowHome }),
+        );
+
+        expect(defaultLayout.isolateCredentials).toBe(false);
+        expect(explicitDefaultLayout.isolateCredentials).toBe(false);
+        expect(customDirectLayout.isolateCredentials).toBe(true);
+        expect(shadowLayout.isolateCredentials).toBe(true);
+
+        expect(codexHomeLaunchArgs(path, defaultLayout, "-c foo=1")).toBe("-c foo=1");
+        expect(codexHomeLaunchArgs(path, explicitDefaultLayout, "")).toBe("");
+        expect(codexAppServerArgs(codexHomeLaunchArgs(path, customDirectLayout, "-c foo=1"))).toEqual(
+          [
+            "app-server",
+            "-c",
+            "thread_unload_delay_secs=0",
+            "-c",
+            'cli_auth_credentials_store="file"',
+            "-c",
+            "foo=1",
+          ],
+        );
+        expect(
+          codexAppServerArgs(
+            codexHomeLaunchArgs(path, shadowLayout, '-c cli_auth_credentials_store="keyring"'),
+          ),
+        ).toEqual([
+          "app-server",
+          "-c",
+          "thread_unload_delay_secs=0",
+          "-c",
+          `marketplaces.openai-bundled.source=${JSON.stringify(
+            path.join(shadowHome, ".tmp", "bundled-marketplaces", "openai-bundled"),
+          )}`,
+          "-c",
+          'cli_auth_credentials_store="file"',
+          "-c",
+          "cli_auth_credentials_store=keyring",
+        ]);
       }),
     );
   });
@@ -83,12 +148,27 @@ it.layer(NodeServices.layer)("CodexHomeLayout", (it) => {
           );
           yield* writeTextFile(path.join(sharedHome, "auth.json"), '{"shared":true}\n');
           yield* writeTextFile(path.join(sharedHome, "auth.lock"), "");
+          yield* writeTextFile(path.join(sharedHome, "auth.json.lock"), "");
+          yield* fileSystem.makeDirectory(path.join(sharedHome, "app-server-daemon"));
+          yield* fileSystem.makeDirectory(path.join(sharedHome, "ipc"));
           yield* fileSystem.makeDirectory(shadowHome, { recursive: true });
           yield* writeTextFile(path.join(shadowHome, "auth.json"), '{"shadow":true}\n');
           yield* writeTextFile(path.join(shadowHome, "auth.lock"), "");
           yield* fileSystem.symlink(
             path.join(sharedHome, "models_cache.json"),
             path.join(shadowHome, "models_cache.json"),
+          );
+          yield* fileSystem.symlink(
+            path.join(sharedHome, "auth.json.lock"),
+            path.join(shadowHome, "auth.json.lock"),
+          );
+          yield* fileSystem.symlink(
+            path.join(sharedHome, "app-server-daemon"),
+            path.join(shadowHome, "app-server-daemon"),
+          );
+          yield* fileSystem.symlink(
+            path.join(sharedHome, "ipc"),
+            path.join(shadowHome, "ipc"),
           );
 
           const layout = yield* resolveCodexHomeLayout(
@@ -108,6 +188,13 @@ it.layer(NodeServices.layer)("CodexHomeLayout", (it) => {
           const modelsCacheExists = yield* fileSystem.exists(
             path.join(shadowHome, "models_cache.json"),
           );
+          const authJsonLockExists = yield* fileSystem.exists(
+            path.join(shadowHome, "auth.json.lock"),
+          );
+          const daemonExists = yield* fileSystem.exists(
+            path.join(shadowHome, "app-server-daemon"),
+          );
+          const ipcExists = yield* fileSystem.exists(path.join(shadowHome, "ipc"));
           const authLinkResult = yield* fileSystem
             .readLink(path.join(shadowHome, "auth.json"))
             .pipe(Effect.result);
@@ -120,6 +207,9 @@ it.layer(NodeServices.layer)("CodexHomeLayout", (it) => {
           expect(configTarget).toBe(path.join(sharedHome, "config.toml"));
           expect(mcpOauthLocksTarget).toBe(path.join(sharedHome, "mcp-oauth-locks"));
           expect(modelsCacheExists).toBe(false);
+          expect(authJsonLockExists).toBe(false);
+          expect(daemonExists).toBe(false);
+          expect(ipcExists).toBe(false);
           expect(authLinkResult._tag).toBe("Failure");
           expect(authContents).toContain("shadow");
           expect(authLockLinkResult._tag).toBe("Failure");
@@ -252,9 +342,64 @@ it.layer(NodeServices.layer)("CodexHomeLayout", (it) => {
             targetPath: path.join(sharedHome, "config.toml"),
           });
           expect(error.message).toBe(
-            `Cannot create Codex shadow home entry 'config.toml' because '${path.join(shadowHome, "config.toml")}' already exists and is not a symlink.`,
+            `Cannot create Codex shadow home entry 'config.toml' because '${path.join(shadowHome, "config.toml")}' already exists and is not a symlink. Use an empty directory for Shadow home path, or set CODEX_HOME path to this directory and leave Shadow home path empty.`,
           );
         }),
+    );
+  });
+
+  describe("readCodexAuthFingerprint", () => {
+    it.effect("distinguishes account changes while ignoring access token refreshes", () =>
+      Effect.gen(function* () {
+        const fileSystem = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const dir = yield* makeTempDir("t3code-codex-auth-fp-");
+        const authPath = path.join(dir, "auth.json");
+
+        expect(yield* readCodexAuthFingerprint(fileSystem, authPath)).toBe("missing");
+
+        yield* writeTextFile(
+          authPath,
+          JSON.stringify({
+            auth_mode: "chatgpt",
+            last_refresh: "2026-12-01T00:00:00Z",
+            tokens: { account_id: "acct-one", access_token: "token-1" },
+          }),
+        );
+        const fpOne = yield* readCodexAuthFingerprint(fileSystem, authPath);
+
+        yield* writeTextFile(
+          authPath,
+          JSON.stringify({
+            auth_mode: "chatgpt",
+            last_refresh: "2026-12-02T00:00:00Z",
+            tokens: { account_id: "acct-one", access_token: "token-2" },
+          }),
+        );
+        expect(yield* readCodexAuthFingerprint(fileSystem, authPath)).toBe(fpOne);
+
+        yield* writeTextFile(
+          authPath,
+          JSON.stringify({
+            auth_mode: "chatgpt",
+            last_refresh: "2026-12-02T00:00:00Z",
+            tokens: { account_id: "acct-two", access_token: "token-2" },
+          }),
+        );
+        const fpTwo = yield* readCodexAuthFingerprint(fileSystem, authPath);
+        expect(fpTwo).not.toBe(fpOne);
+
+        yield* writeTextFile(
+          authPath,
+          JSON.stringify({ auth_mode: "apikey", OPENAI_API_KEY: "sk-key-a" }),
+        );
+        const fpKeyA = yield* readCodexAuthFingerprint(fileSystem, authPath);
+        yield* writeTextFile(
+          authPath,
+          JSON.stringify({ auth_mode: "apikey", OPENAI_API_KEY: "sk-key-b" }),
+        );
+        expect(yield* readCodexAuthFingerprint(fileSystem, authPath)).not.toBe(fpKeyA);
+      }),
     );
   });
 });

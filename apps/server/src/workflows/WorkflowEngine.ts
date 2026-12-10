@@ -98,6 +98,7 @@ const RESUME_LOOKS = 80;
 const WATCH_SETTLE = Duration.millis(100);
 // What a watcher was last sent, as text to compare against, by run and by question.
 interface Sent {
+  readonly scheduleRevision: number;
   readonly runs: Map<string, string>;
   readonly questions: Map<string, { runId: string; name: string; text: string }>;
 }
@@ -449,6 +450,32 @@ const make = Effect.fn("WorkflowEngine.make")(function* (
       ),
     ),
   );
+  const nextTimes = new Map<string, string>();
+  for (const definition of latestDefinitions) {
+    for (const trigger of definition.triggers) {
+      if (trigger.kind !== "schedule") continue;
+      const id = stateId(definition, trigger);
+      const due = yield* store.triggerNext(id);
+      if (due !== undefined) nextTimes.set(id, due);
+    }
+  }
+  const sampleTick = { scheduledAt: "2026-01-01T00:00:00.000Z" };
+  const acceptsScheduleByTag = new Map(
+    latestDefinitions.map((definition) => {
+      const payloadCodec = Schema.toCodecJson(definition.payload);
+      return [
+        engineTag(definition),
+        Option.isSome(Schema.encodeUnknownOption(payloadCodec)(sampleTick)),
+      ];
+    }),
+  );
+  let scheduleRevision = 0;
+  const rememberDue = (id: string, due: string) => {
+    if (nextTimes.get(id) === due) return Effect.void;
+    nextTimes.set(id, due);
+    scheduleRevision++;
+    return PubSub.publish(store.changes, "");
+  };
   const unrepresentableSchedules = new Set<string>();
   /** Start what each schedule is due for, once, however long ago that was. */
   const fireSchedules = Effect.gen(function* () {
@@ -460,7 +487,10 @@ const make = Effect.fn("WorkflowEngine.make")(function* (
         const due = yield* store.triggerNext(id);
         if (due !== undefined) {
           const dueAt = DateTime.makeUnsafe(due);
-          if (DateTime.isLessThan(now, dueAt)) continue;
+          if (DateTime.isLessThan(now, dueAt)) {
+            yield* rememberDue(id, due);
+            continue;
+          }
           const missed = isMissedFixedTimeRun(trigger.schedule, dueAt, now);
           // A missed daily time does not skip a later one the server is back in time for.
           const slot = missed ? currentFixedTimeSlot(trigger.schedule, now) : dueAt;
@@ -500,6 +530,7 @@ const make = Effect.fn("WorkflowEngine.make")(function* (
           continue;
         }
         yield* store.triggerSet(id, nextAt.toISOString());
+        yield* rememberDue(id, nextAt.toISOString());
       }
     }
   }).pipe(Effect.withSpan("Workflows.fireSchedules"));
@@ -1025,8 +1056,9 @@ const make = Effect.fn("WorkflowEngine.make")(function* (
         : ""
     }`;
   };
-  const summaries = [...new Set(registered.map(([definition]) => definition.name))].flatMap(
-    (name) => {
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const summaries = () =>
+    [...new Set(registered.map(([definition]) => definition.name))].flatMap((name) => {
       const found = latest(name);
       return found === undefined
         ? []
@@ -1034,6 +1066,13 @@ const make = Effect.fn("WorkflowEngine.make")(function* (
             {
               name,
               version: found[0].version,
+              timeZone,
+              acceptsSchedule: acceptsScheduleByTag.get(engineTag(found[0])) ?? true,
+              schedules: found[0].triggers.flatMap((trigger) => {
+                if (trigger.kind !== "schedule") return [];
+                const nextAt = nextTimes.get(stateId(found[0], trigger));
+                return [{ schedule: trigger.schedule, ...(nextAt ? { nextAt } : {}) }];
+              }),
               triggers: found[0].triggers.map(triggerText),
               ...(Object.keys(found[0].asks).length === 0
                 ? {}
@@ -1042,8 +1081,7 @@ const make = Effect.fn("WorkflowEngine.make")(function* (
                   }),
             },
           ];
-    },
-  );
+    });
   const watch: Workflows["Service"]["watch"] = Stream.unwrap(
     Effect.gen(function* () {
       // Subscribed before the first look, so a change in between is not missed.
@@ -1088,8 +1126,9 @@ const make = Effect.fn("WorkflowEngine.make")(function* (
         };
         return {
           whole,
+          revision: scheduleRevision,
           list: {
-            workflows: summaries,
+            workflows: summaries(),
             runs,
             questions: open,
             ...(unlisted.runs === 0 && unlisted.questions === 0 ? {} : { unlisted }),
@@ -1110,8 +1149,9 @@ const make = Effect.fn("WorkflowEngine.make")(function* (
         // A list with no difference is still sent: a client reads an open run's steps again on it.
         Stream.mapAccum(
           () => undefined as Sent | undefined,
-          (sent, { whole, list: next }) => {
+          (sent, { whole, revision, list: next }) => {
             const now: Sent = {
+              scheduleRevision: revision,
               runs: new Map(next.runs.map((run) => [run.runId, JSON.stringify(run)])),
               questions: new Map(
                 next.questions.map((question) => [
@@ -1125,6 +1165,7 @@ const make = Effect.fn("WorkflowEngine.make")(function* (
                 ? next
                 : {
                     _tag: "changed",
+                    ...(sent.scheduleRevision === revision ? {} : { workflows: next.workflows }),
                     runs: next.runs.filter(
                       (run) => sent.runs.get(run.runId) !== now.runs.get(run.runId),
                     ),

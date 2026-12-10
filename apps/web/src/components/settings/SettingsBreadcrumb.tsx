@@ -20,13 +20,26 @@ function settingsBreadcrumbLabel(pathname: string): string | null {
   return SETTINGS_BREADCRUMB_LABELS[normalizedPathname] ?? null;
 }
 
-export function SettingsBreadcrumb({ pathname }: { pathname: string }) {
+export function settingsPageTitle(pathname: string): string | null {
+  return settingsBreadcrumbLabel(pathname);
+}
+
+export function SettingsBreadcrumb({
+  pathname,
+  className,
+}: {
+  pathname: string;
+  className?: string;
+}) {
   const gt = useGT();
   const m = useMessages();
   const sectionLabel = settingsBreadcrumbLabel(pathname);
 
   return (
-    <WorkspaceBreadcrumb ariaLabel={gt`Settings breadcrumb`}>
+    <WorkspaceBreadcrumb
+      ariaLabel={gt`Settings breadcrumb`}
+      {...(className ? { className } : {})}
+    >
       {sectionLabel ? (
         <>
           <WorkspaceBreadcrumbItem>{m(SETTINGS_LABEL)}</WorkspaceBreadcrumbItem>

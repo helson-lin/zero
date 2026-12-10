@@ -1,0 +1,215 @@
+name: Zero Desktop Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+      - "!v*-*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zero-desktop-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    if: github.repository == 'helson-lin/zero'
+    runs-on: ubuntu-24.04
+    outputs:
+      number: ${{ steps.tag.outputs.version }}
+    steps:
+      - id: tag
+        name: Validate stable version tag
+        shell: bash
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::Expected a stable tag of the form vMAJOR.MINOR.PATCH."
+            exit 1
+          fi
+          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: version
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {
+              platform: mac,
+              target: dmg,
+              arch: arm64,
+              runner: macos-15,
+              rust: aarch64-apple-darwin,
+            }
+          - {
+              platform: mac,
+              target: dmg,
+              arch: x64,
+              runner: macos-15-intel,
+              rust: x86_64-apple-darwin,
+            }
+          - {
+              platform: linux,
+              target: AppImage,
+              arch: arm64,
+              runner: ubuntu-24.04-arm,
+              rust: aarch64-unknown-linux-gnu,
+            }
+          - {
+              platform: linux,
+              target: AppImage,
+              arch: x64,
+              runner: ubuntu-24.04,
+              rust: x86_64-unknown-linux-gnu,
+            }
+          - {
+              platform: win,
+              target: nsis,
+              arch: arm64,
+              runner: windows-11-arm,
+              rust: aarch64-pc-windows-msvc,
+            }
+          - {
+              platform: win,
+              target: nsis,
+              arch: x64,
+              runner: windows-2025,
+              rust: x86_64-pc-windows-msvc,
+            }
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/.repos/
+          sparse-checkout-cone-mode: false
+
+      - name: Install Linux build dependencies
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsecret-1-dev pkg-config imagemagick libgtk-3-0t64 libnss3 libasound2t64 libgbm1
+
+      - uses: ./.github/actions/setup-ci-deps
+        with:
+          install-args: --filter=@t3tools/desktop... --filter=t3... --filter=@t3tools/scripts...
+
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: stable
+          targets: ${{ matrix.rust }}
+
+      - name: Package Zero
+        shell: bash
+        env:
+          T3CODE_DESKTOP_UPDATE_REPOSITORY: ${{ github.repository }}
+          T3CODE_TELEMETRY_CHANNEL: dev
+          VERSION: ${{ needs.version.outputs.number }}
+          PLATFORM: ${{ matrix.platform }}
+          TARGET: ${{ matrix.target }}
+          ARCH: ${{ matrix.arch }}
+          GYP_MSVS_VERSION: ${{ matrix.runner == 'windows-11-arm' && '2026' || '2022' }}
+          CSC_LINK: ${{ matrix.platform == 'mac' && secrets.CSC_LINK || '' }}
+          CSC_KEY_PASSWORD: ${{ matrix.platform == 'mac' && secrets.CSC_KEY_PASSWORD || '' }}
+          APPLE_API_KEY: ${{ matrix.platform == 'mac' && secrets.APPLE_API_KEY || '' }}
+          APPLE_API_KEY_ID: ${{ matrix.platform == 'mac' && secrets.APPLE_API_KEY_ID || '' }}
+          APPLE_API_ISSUER: ${{ matrix.platform == 'mac' && secrets.APPLE_API_ISSUER || '' }}
+          T3CODE_APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          MACOS_PROVISIONING_PROFILE: ${{ matrix.platform == 'mac' && secrets.MACOS_PROVISIONING_PROFILE || '' }}
+          T3CODE_CLERK_PASSKEY_RP_DOMAINS: ${{ vars.CLERK_PASSKEY_RP_DOMAINS }}
+          T3CODE_CLERK_PUBLISHABLE_KEY: ${{ vars.CLERK_PUBLISHABLE_KEY }}
+        run: |
+          set -euo pipefail
+          args=(--platform "$PLATFORM" --target "$TARGET" --arch "$ARCH" --build-version "$VERSION")
+          if [[ "$PLATFORM" == mac ]]; then
+            if [[ -n "$CSC_LINK" ]]; then
+              : "${CSC_KEY_PASSWORD:?}" "${APPLE_API_KEY:?}" "${APPLE_API_KEY_ID:?}" "${APPLE_API_ISSUER:?}"
+              : "${T3CODE_APPLE_TEAM_ID:?}" "${MACOS_PROVISIONING_PROFILE:?}"
+              umask 077
+              key_path="$RUNNER_TEMP/AuthKey_${APPLE_API_KEY_ID}.p8"
+              printf '%s' "$APPLE_API_KEY" > "$key_path"
+              export APPLE_API_KEY="$key_path"
+              export T3CODE_MACOS_PROVISIONING_PROFILE="$RUNNER_TEMP/zero.provisionprofile"
+              printf '%s' "$MACOS_PROVISIONING_PROFILE" | base64 -D > "$T3CODE_MACOS_PROVISIONING_PROFILE"
+              args+=(--signed)
+            else
+              echo "::warning::macOS build uses ad hoc signing. Configure Developer ID signing for distribution and automatic updates."
+            fi
+          fi
+          vp run dist:desktop:artifact "${args[@]}"
+
+      - name: Collect release files
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          mkdir -p release-publish
+          installers=(release/*.dmg release/*.zip release/*.exe release/*.AppImage release/*.deb)
+          (( ${#installers[@]} > 0 ))
+          cp "${installers[@]}" release-publish/
+          for file in release/*.blockmap; do
+            cp "$file" release-publish/
+          done
+          case "$PLATFORM/$ARCH" in
+            mac/x64) cp release/latest-mac.yml release-publish/latest-mac-x64.yml ;;
+            mac/arm64) cp release/latest-mac.yml release-publish/ ;;
+            win/*) cp release/latest.yml "release-publish/latest-win-$ARCH.yml" ;;
+            linux/x64) cp release/latest-linux.yml release-publish/ ;;
+            linux/arm64) cp release/latest-linux-arm64.yml release-publish/ ;;
+          esac
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zero-desktop-${{ matrix.platform }}-${{ matrix.arch }}
+          path: release-publish/*
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/.repos/
+          sparse-checkout-cone-mode: false
+
+      - uses: ./.github/actions/setup-ci-deps
+        with:
+          install-args: --filter=@t3tools/scripts...
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: zero-desktop-*
+          merge-multiple: true
+          path: release-assets
+
+      - name: Merge updater manifests
+        env:
+          SIGNED_MAC: ${{ secrets.CSC_LINK != '' }}
+        run: |
+          node scripts/merge-release-update-manifests.ts release-assets
+          # macOS automatic updates require Developer ID signing.
+          if [[ "$SIGNED_MAC" != true ]]; then
+            rm release-assets/latest-mac.yml
+          fi
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release-assets/* \
+            --verify-tag --generate-notes --title "Zero $GITHUB_REF_NAME"

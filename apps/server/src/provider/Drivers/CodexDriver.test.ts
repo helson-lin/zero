@@ -41,6 +41,7 @@ import {
 } from "@t3tools/provider-core/server/maintenanceResolver";
 import { codexAppServerArgs } from "../codexLaunchArgs.ts";
 import { CodexDriver } from "./CodexDriver.ts";
+import type * as CodexClient from "effect-codex-app-server/client";
 import * as CodexAdapterV2 from "../../orchestration-v2/Adapters/CodexAdapterV2.ts";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
@@ -462,6 +463,8 @@ it.layer(layerTest)("CodexDriver", (it) => {
         "thread_unload_delay_secs=0",
         "-c",
         `marketplaces.openai-bundled.source=${JSON.stringify(bundledSource)}`,
+        "-c",
+        'cli_auth_credentials_store="file"',
         "-c",
         "model_auto_compact_token_limit=250000",
       ]);
@@ -889,5 +892,116 @@ it.layer(layerTest)("CodexDriver", (it) => {
       yield* TestClock.adjust("250 millis");
       expect(yield* Queue.take(probes)).toBe(true);
     }),
+  );
+
+  it.effect(
+    "retires open app-server sessions when auth.json switches accounts, but not on token refresh",
+    () =>
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const codexHome = yield* fs.makeTempDirectoryScoped({ prefix: "t3-codex-auth-retire-" });
+        const authPath = NodePath.join(codexHome, "auth.json");
+        yield* fs.writeFileString(
+          authPath,
+          JSON.stringify({
+            auth_mode: "chatgpt",
+            tokens: { account_id: "acct-1", access_token: "access-1" },
+          }),
+        );
+        const homeEvents = yield* Queue.unbounded<FileSystem.WatchEvent>();
+        const watchedReady = yield* Deferred.make<void>();
+        const stubClient: CodexClient.CodexAppServerClient["Service"] = {
+          raw: {} as CodexClient.CodexAppServerClient["Service"]["raw"],
+          awaitTermination: Effect.never,
+          request: (() => Effect.succeed({})) as CodexClient.CodexAppServerClient["Service"]["request"],
+          notify: () => Effect.void,
+          handleServerNotification: () => Effect.void,
+          handleServerRequest: () => Effect.void,
+          handleUnknownServerNotification: () => Effect.void,
+          handleUnknownServerRequest: () => Effect.void,
+        };
+        const instance = yield* CodexDriver.create({
+          instanceId: ProviderInstanceId.make("codex-auth-retire"),
+          displayName: "Codex auth retire",
+          enabled: true,
+          environment: [],
+          config: { ...CodexDriver.defaultConfig(), homePath: codexHome },
+        }).pipe(
+          Effect.provideService(
+            CodexAdapterV2.CodexAppServerClientFactory,
+            CodexAdapterV2.CodexAppServerClientFactory.of({
+              open: () => Effect.succeed(stubClient),
+            }),
+          ),
+          Effect.provideService(FileSystem.FileSystem, {
+            ...fs,
+            watch: () =>
+              Stream.unwrap(
+                Deferred.succeed(watchedReady, undefined).pipe(
+                  Effect.as(Stream.fromQueue(homeEvents)),
+                ),
+              ),
+          }),
+          Effect.provideService(
+            ChildProcessSpawner.ChildProcessSpawner,
+            ChildProcessSpawner.make(() =>
+              PlatformError.badArgument({
+                module: "ChildProcessSpawner",
+                method: "spawn",
+                description: "The fixture has no Codex executable",
+              }),
+            ),
+          ),
+        );
+        yield* Deferred.await(watchedReady);
+
+        const runtime = yield* instance.orchestrationAdapter.openSession({
+          threadId: ThreadId.make("thread-auth-retire"),
+          providerSessionId: ProviderSessionId.make("session-auth-retire"),
+          modelSelection: { instanceId: instance.instanceId, model: "gpt-5.4" },
+          runtimePolicy: ProviderAdapter.ProviderAdapterV2RuntimePolicy.make({
+            runtimeMode: "full-access",
+            interactionMode: "default",
+            cwd: codexHome,
+          }),
+        });
+        const events: Array<ProviderAdapter.ProviderAdapterV2Event> = [];
+        const reader = yield* runtime.events.pipe(
+          Stream.runForEach((event) => Effect.sync(() => void events.push(event))),
+          Effect.forkScoped,
+        );
+
+        // Same account_id with refreshed token keeps the open session alive.
+        yield* fs.writeFileString(
+          authPath,
+          JSON.stringify({
+            auth_mode: "chatgpt",
+            tokens: { account_id: "acct-1", access_token: "access-2" },
+          }),
+        );
+        yield* fromTimer(Queue.offer(homeEvents, { _tag: "Update", path: "auth.json" }));
+        yield* TestClock.adjust("251 millis");
+        yield* Effect.yieldNow;
+        expect(events).toHaveLength(0);
+
+        // Switching account_id gracefully stops and ends the session stream.
+        yield* fs.writeFileString(
+          authPath,
+          JSON.stringify({
+            auth_mode: "chatgpt",
+            tokens: { account_id: "acct-2", access_token: "access-3" },
+          }),
+        );
+        yield* fromTimer(Queue.offer(homeEvents, { _tag: "Update", path: "auth.json" }));
+        yield* TestClock.adjust("251 millis");
+        const exit = yield* Fiber.await(reader);
+        expect(Exit.isSuccess(exit)).toBe(true);
+        expect(
+          events.some(
+            (event) =>
+              event.type === "provider_session.updated" && event.providerSession.status === "stopped",
+          ),
+        ).toBe(true);
+      }),
   );
 });

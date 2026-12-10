@@ -1416,10 +1416,11 @@ export function PullRequestsPage() {
   ];
   const sortMenu = (
     <PullRequestCompactFilterMenu
+      segmented
       label={gt`Sort pull requests`}
-      triggerIcon={<ArrowDownUpIcon aria-hidden className="size-4" />}
+      triggerIcon={<ArrowDownUpIcon aria-hidden />}
       triggerLabel={gt({ context: "verb, sort a list" })`Sort`}
-      outlined
+      active={sort !== "ready"}
       value={sort}
       options={resolveFilterOptions(SORT_OPTIONS, resolve)}
       onChange={(next) => updateListScope({ sort: next })}

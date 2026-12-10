@@ -56,22 +56,71 @@ function useBarColor(driver: Driver): string | null {
   return kind ? colors[kind] : null;
 }
 
+function DensePaceBadge({
+  remaining,
+  pace,
+}: {
+  readonly remaining: number;
+  readonly pace: ReturnType<typeof paceOf>;
+}) {
+  const gt = useGT();
+  if (remaining === 0) {
+    return (
+      <View className="rounded bg-danger px-1.5 py-0.5">
+        <Text className="text-3xs font-t3-medium text-danger-foreground">
+          {gt({ context: "usage limit window pace badge when 0% remains" })`Exhausted`}
+        </Text>
+      </View>
+    );
+  }
+  if (remaining <= 10) {
+    return (
+      <View className="rounded bg-danger px-1.5 py-0.5">
+        <Text className="text-3xs font-t3-medium text-danger-foreground">
+          {gt({ context: "usage limit window pace badge when <= 10% remains" })`Low`}
+        </Text>
+      </View>
+    );
+  }
+  if (pace === "ahead") {
+    return (
+      <View className="rounded bg-warning px-1.5 py-0.5">
+        <Text className="text-3xs font-t3-medium text-warning-foreground">
+          {gt({ context: "usage limit window pace badge when spending ahead of pace" })`Fast`}
+        </Text>
+      </View>
+    );
+  }
+  if (pace === "under") {
+    return (
+      <Text className="text-3xs font-t3-medium text-adaptive-emerald-600-400">
+        {gt({ context: "usage limit window pace badge when spending under pace" })`Plentiful`}
+      </Text>
+    );
+  }
+  return null;
+}
+
 function WindowRow(props: {
   readonly window: ServerProviderUsageWindow;
   readonly color: string | null;
   readonly now: number;
+  readonly dense?: boolean;
 }) {
-  const { window, now } = props;
+  const { window, now, dense = false } = props;
   const remaining = remainingPercent(window);
   const timeLeft = paceRemainingPercent(window, now);
   const pace = paceOf(window, now);
   const m = useMessages();
-  const resetsIn = resetLabels(window, now, m)?.full;
+  const labels = resetLabels(window, now, m);
+  const resetsIn = labels?.full;
+  const resetsCompact = labels?.compact;
   const [barWidth, setBarWidth] = useState(0);
   const tickX =
     timeLeft === null || barWidth < 6
       ? null
       : Math.min(Math.max((barWidth * timeLeft) / 100, 3), barWidth - 3);
+  const warningThreshold = dense ? 25 : 30;
   const bar = (
     <View
       className="h-1.5 flex-row overflow-hidden rounded-full bg-subtle"
@@ -81,18 +130,85 @@ function WindowRow(props: {
         className={
           remaining <= 10
             ? "h-full rounded-full bg-red-500"
-            : remaining <= 30
+            : remaining <= warningThreshold
               ? "h-full rounded-full bg-amber-500"
               : "h-full rounded-full bg-foreground"
         }
         style={[
           { flex: remaining },
-          remaining > 30 && props.color ? { backgroundColor: props.color } : null,
+          remaining > warningThreshold && props.color ? { backgroundColor: props.color } : null,
         ]}
       />
       <View style={{ flex: 100 - remaining }} />
     </View>
   );
+  const track = (
+    <View
+      className={dense ? "h-3 flex-1 justify-center" : "h-3 justify-center"}
+      onLayout={(event) => setBarWidth(event.nativeEvent.layout.width)}
+    >
+      {tickX === null ? (
+        bar
+      ) : (
+        <View className="h-1.5">
+          {/* Clip the same full-width bar so neither fill proportions nor corner radii change. */}
+          {(
+            [
+              [0, tickX - 3],
+              [tickX + 3, barWidth],
+            ] as const
+          ).map(([start, end]) => (
+            <View
+              key={start}
+              className="absolute top-0 bottom-0 overflow-hidden"
+              style={{ left: start, width: end - start }}
+            >
+              <View style={{ marginLeft: -start }}>{bar}</View>
+            </View>
+          ))}
+        </View>
+      )}
+      {tickX !== null ? (
+        <View
+          className="absolute top-px bottom-px w-0.5 rounded-full bg-foreground"
+          style={{ left: tickX - 1 }}
+        />
+      ) : null}
+    </View>
+  );
+  if (dense) {
+    return (
+      <View className="gap-1">
+        <View className="flex-row items-center justify-between gap-2">
+          <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+            <Text className="shrink text-xs font-t3-medium text-foreground" numberOfLines={1}>
+              {window.label}
+            </Text>
+            <DensePaceBadge remaining={remaining} pace={pace} />
+          </View>
+          <Text
+            className={
+              remaining <= 10
+                ? "text-xs font-t3-medium tabular-nums text-danger-foreground"
+                : remaining <= 25
+                  ? "text-xs font-t3-medium tabular-nums text-warning-foreground"
+                  : "text-xs font-t3-medium tabular-nums text-foreground"
+            }
+          >
+            <T>
+              <Var>{remaining}</Var>% left
+            </T>
+          </Text>
+        </View>
+        <View className="flex-row items-center gap-2.5">
+          {track}
+          {resetsCompact ? (
+            <Text className="text-2xs tabular-nums text-foreground-tertiary">{resetsCompact}</Text>
+          ) : null}
+        </View>
+      </View>
+    );
+  }
   return (
     <View className="gap-1">
       <View className="flex-row items-baseline justify-between gap-3">
@@ -103,38 +219,7 @@ function WindowRow(props: {
           </T>
         </Text>
       </View>
-      <View
-        className="h-3 justify-center"
-        onLayout={(event) => setBarWidth(event.nativeEvent.layout.width)}
-      >
-        {tickX === null ? (
-          bar
-        ) : (
-          <View className="h-1.5">
-            {/* Clip the same full-width bar so neither fill proportions nor corner radii change. */}
-            {(
-              [
-                [0, tickX - 3],
-                [tickX + 3, barWidth],
-              ] as const
-            ).map(([start, end]) => (
-              <View
-                key={start}
-                className="absolute top-0 bottom-0 overflow-hidden"
-                style={{ left: start, width: end - start }}
-              >
-                <View style={{ marginLeft: -start }}>{bar}</View>
-              </View>
-            ))}
-          </View>
-        )}
-        {tickX !== null ? (
-          <View
-            className="absolute top-px bottom-px w-0.5 rounded-full bg-foreground"
-            style={{ left: tickX - 1 }}
-          />
-        ) : null}
-      </View>
+      {track}
       {pace || resetsIn ? (
         <View className="flex-row justify-between gap-3">
           <Text className="text-xs text-foreground-tertiary">
@@ -191,11 +276,14 @@ export function AccountLimits(props: {
   if (!limits) return null;
   const notice = limitsNotice(limits, m);
   const externalUsage = limits.externalUsage;
-  const padding = dense ? "px-4 py-3" : "p-4";
+  const padding = dense ? "px-3.5 py-2.5" : "p-4";
+  const sectionGap = dense ? "gap-2.5" : "gap-3";
   return (
     <View
       className={
-        props.first ? `gap-3 ${padding}` : `gap-3 border-t border-border-subtle ${padding}`
+        props.first
+          ? `${sectionGap} ${padding}`
+          : `${sectionGap} border-t border-border-subtle ${padding}`
       }
     >
       <View className="flex-row items-center gap-2">
@@ -216,9 +304,9 @@ export function AccountLimits(props: {
       {notice ? (
         <Text className="text-sm text-foreground-muted">{notice}</Text>
       ) : (
-        <View className="gap-3">
+        <View className={dense ? "gap-2.5" : "gap-3"}>
           {limits.windows.map((window) => (
-            <WindowRow key={window.id} window={window} color={color} now={now} />
+            <WindowRow key={window.id} window={window} color={color} now={now} dense={dense} />
           ))}
         </View>
       )}

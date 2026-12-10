@@ -68,6 +68,7 @@ import {
   type SpawnedProcess as ClaudeSpawnedProcess,
   type SDKAssistantMessage,
   type SDKAPIRetryMessage,
+  type SDKControlGetContextUsageResponse,
   type SDKMessage,
   type SDKRateLimitInfo,
   type SDKResultMessage,
@@ -147,6 +148,7 @@ import {
   type ProviderThreadId,
   type RunId,
   type ResolvedMcpServer,
+  type ThreadContextBreakdown,
   type ThreadId,
   resolveIdleCompaction,
   isDelegatedAppThread,
@@ -311,6 +313,108 @@ function claudeAutoCompactThreshold(autoCompactWindow: string, maxTokens: number
   return windowTokens > 0 && (maxTokens === null || windowTokens < maxTokens)
     ? { autoCompactThreshold: windowTokens - CLAUDE_AUTO_COMPACT_RESERVE_TOKENS }
     : {};
+}
+
+const CLAUDE_KNOWN_CONTEXT_CATEGORY_IDS = new Set([
+  "system_prompt",
+  "system_tools",
+  "mcp_tools",
+  "mcp_instructions",
+  "memory_files",
+  "skills",
+  "custom_agents",
+  "messages",
+  "autocompact_buffer",
+  "free_space",
+] as const);
+
+type ClaudeKnownContextCategoryId =
+  typeof CLAUDE_KNOWN_CONTEXT_CATEGORY_IDS extends Set<infer T> ? T : never;
+
+function toContextBreakdownCategoryId(
+  id: string | undefined,
+): ThreadContextBreakdown["categories"][number]["id"] {
+  return id !== undefined &&
+    CLAUDE_KNOWN_CONTEXT_CATEGORY_IDS.has(id as ClaudeKnownContextCategoryId)
+    ? (id as ClaudeKnownContextCategoryId)
+    : "other";
+}
+
+export function mapClaudeContextUsageToBreakdown(
+  response: SDKControlGetContextUsageResponse,
+  updatedAt: string,
+): ThreadContextBreakdown {
+  const maxTokens =
+    response.rawMaxTokens > 0
+      ? Math.round(response.rawMaxTokens)
+      : response.maxTokens > 0
+        ? Math.round(response.maxTokens)
+        : null;
+  const categories = response.categories.map((category) => ({
+    id: toContextBreakdownCategoryId(category.id),
+    label: category.name,
+    tokens: Math.max(0, Math.round(category.tokens)),
+    kind: category.kind,
+  }));
+  const bufferTokens =
+    categories.find((category) => category.id === "autocompact_buffer")?.tokens ?? 0;
+  const autoCompactThreshold =
+    typeof response.autoCompactThreshold === "number" &&
+    Number.isFinite(response.autoCompactThreshold) &&
+    response.autoCompactThreshold > 0
+      ? Math.round(response.autoCompactThreshold)
+      : maxTokens !== null && bufferTokens > 0 && maxTokens > bufferTokens
+        ? Math.round(maxTokens - bufferTokens)
+        : null;
+
+  const details: Array<ThreadContextBreakdown["details"][number]> = [];
+  const pushDetail = (
+    group: ThreadContextBreakdown["details"][number]["group"],
+    name: string,
+    tokens: number,
+    secondary?: string,
+  ) => {
+    const rounded = Math.max(0, Math.round(tokens));
+    if (rounded <= 0) return;
+    details.push({
+      name,
+      tokens: rounded,
+      group,
+      ...(secondary ? { secondary } : {}),
+    });
+  };
+  for (const section of response.systemPromptSections ?? []) {
+    pushDetail("system_prompt", section.name, section.tokens);
+  }
+  for (const tool of response.systemTools ?? []) {
+    pushDetail("system_tools", tool.name, tool.tokens);
+  }
+  for (const tool of response.mcpTools) {
+    pushDetail("mcp_tools", tool.name, tool.tokens, tool.serverName);
+  }
+  for (const instruction of response.mcpInstructions ?? []) {
+    pushDetail("mcp_instructions", instruction.serverName, instruction.tokens);
+  }
+  for (const file of response.memoryFiles) {
+    pushDetail("memory_files", file.path, file.tokens, file.type);
+  }
+  for (const skill of response.skills?.skillFrontmatter ?? []) {
+    pushDetail("skills", skill.name, skill.tokens, skill.source);
+  }
+  for (const agent of response.agents) {
+    pushDetail("custom_agents", agent.agentType, agent.tokens, agent.source);
+  }
+  details.sort((left, right) => right.tokens - left.tokens);
+
+  return {
+    source: "provider",
+    usedTokens: Math.max(0, Math.round(response.totalTokens)),
+    maxTokens,
+    autoCompactThreshold,
+    categories,
+    details,
+    updatedAt,
+  };
 }
 
 function optionalClaudeUsageTokenCount(value: unknown): number | undefined {
@@ -886,6 +990,9 @@ export interface ClaudeAgentSdkQuerySession {
     ReadonlyArray<ClaudeMcpServerStatus>,
     ClaudeAgentSdkQueryRunnerError
   >;
+  readonly getContextUsage?: (opts?: {
+    readonly detail?: "summary" | "full";
+  }) => Effect.Effect<SDKControlGetContextUsageResponse, ClaudeAgentSdkQueryRunnerError>;
   readonly readMcpResource: (input: {
     readonly server: string;
     readonly uri: string;
@@ -2290,6 +2397,11 @@ export const layerQueryRunner: Layer.Layer<
           try: () => queryRuntime.mcpServerStatus(),
           catch: (cause) => queryRunnerError(cause, "mcpServerStatus"),
         }),
+        getContextUsage: (opts) =>
+          Effect.tryPromise({
+            try: () => queryRuntime.getContextUsage(opts),
+            catch: (cause) => queryRunnerError(cause, "getContextUsage"),
+          }),
         readMcpResource: ({ server, uri }) =>
           Effect.tryPromise({
             try: () => queryRuntime.readMcpResource(server, uri),
@@ -16737,6 +16849,31 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
             );
             if (live === undefined) return;
             yield* applySessionTitle(live.query, live.nativeThreadId, title);
+          }),
+          getContextBreakdown: Effect.fn("ClaudeAdapterV2.getContextBreakdown")(function* ({
+            providerThread,
+            detail,
+          }) {
+            const live = Option.getOrUndefined(
+              yield* liveQueryForThread(providerThread).pipe(Effect.option),
+            );
+            if (live === undefined || live.query.getContextUsage === undefined) return null;
+            const response = yield* live.query.getContextUsage({ detail }).pipe(
+              Effect.timeoutOrElse({
+                duration: detail === "full" ? "15 seconds" : "5 seconds",
+                orElse: () => Effect.succeed<SDKControlGetContextUsageResponse | null>(null),
+              }),
+              Effect.catch((cause) =>
+                Effect.logDebug("orchestration-v2.claude-get-context-usage-failed", { cause }).pipe(
+                  Effect.as<SDKControlGetContextUsageResponse | null>(null),
+                ),
+              ),
+            );
+            if (response === null) return null;
+            return mapClaudeContextUsageToBreakdown(
+              response,
+              DateTime.formatIso(yield* DateTime.now),
+            );
           }),
           mcpSignIn: {
             start: Effect.fn("ClaudeAdapterV2.mcpSignIn.start")(function* ({

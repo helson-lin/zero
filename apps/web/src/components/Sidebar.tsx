@@ -161,7 +161,9 @@ import {
   useEnvironmentIdentities,
   useConnectedEnvironmentIds,
   useEnvironmentMachines,
+  useIssuesSupported,
   usePrimaryEnvironmentId,
+  usePullRequestsSupported,
 } from "../state/environments";
 import {
   readThreadShell,
@@ -262,6 +264,7 @@ import {
 } from "./Sidebar.snooze";
 import { ProjectFavicon } from "./ProjectFavicon";
 import { deriveProviderEntriesByEnvironment } from "../providerInstances";
+import { useHiddenNavigationEntries } from "../hooks/useHiddenNavigationEntries";
 import { useStableCallback } from "../hooks/useStableCallback";
 import {
   resolveSidebarRouteReveal,
@@ -285,7 +288,7 @@ import {
   ComboboxTrigger,
   useComboboxFilter,
 } from "./ui/combobox";
-import { SidebarContent, SidebarGroup, useSidebarMobile } from "./ui/sidebar";
+import { SidebarContent, SidebarGroup, SidebarMenuButton, useSidebarMobile } from "./ui/sidebar";
 import {
   joinableGroups,
   openThreadGroupDialog,
@@ -299,9 +302,27 @@ import {
   useSidebarOutlines,
 } from "./sidebar/SidebarThreadGroup";
 import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrome";
+import { SidebarWorkspaceNav } from "./sidebar/SidebarWorkspaceNav";
+import {
+  buildSidebarIssuesSearch,
+  buildSidebarPullRequestsSearch,
+  groupSupportsIssues,
+  resolvePrimaryPullRequestProjectMember,
+  resolveProjectScopeTriggerLabel,
+} from "./sidebar/sidebarWorkspaceNavigation.logic";
+import {
+  issueListPreferences,
+  readIssueListPreferences,
+  type IssueListPreferences,
+} from "./issue/issueListPreferences";
+import {
+  pullRequestListPreferences,
+  readPullRequestListPreferences,
+  type PullRequestListPreferences,
+} from "./pullRequest/pullRequestListPreferences";
 import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
-import { SidebarHeaderIconButton, SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
+import { SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
 import { TooltipScrollDismissArea } from "./ui/tooltip";
 import {
   composerDraftHasUserContent,
@@ -1099,6 +1120,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const boringSidebarEnabled = useClientSettings((settings) => settings.boringSidebarEnabled);
   const folderRowsMultiline = useClientSettings((settings) => settings.boringSidebarMultilineRows);
   const storedRowLayout = useClientSettings((settings) => settings.sidebarRowLayout);
+  const pullRequestsSupported = usePullRequestsSupported();
+  const issuesSupported = useIssuesSupported();
+  const [hiddenNavigationEntries] = useHiddenNavigationEntries();
+  const showPullRequestsNav =
+    pullRequestsSupported && !hiddenNavigationEntries.includes("pullRequests");
+  const showIssuesNav = issuesSupported && !hiddenNavigationEntries.includes("issues");
   const newThreadContext = useHandleNewThread();
   // Row callbacks capture only the handler; the rest of the context changes with the route.
   const { handleNewThread } = newThreadContext;
@@ -1280,12 +1307,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   });
   const projectScopeKeys = revealWidensScope ? [] : chosenProjectScopeKeys;
   const projectScopeKey = projectScopeKeys.length === 0 ? null : projectScopeKeys.join("\n");
-  const toggleProjectScopeKey = (key: string) =>
-    setProjectScopeKeys(
-      projectScopeKeys.includes(key)
-        ? projectScopeKeys.filter((candidate) => candidate !== key)
-        : [...projectScopeKeys, key],
-    );
   // The widened scope outlives the reveal, so it is written back to the persisted
   // scope. Route changes arrive from history, links and the palette, and only this
   // component holds the project groups that decide a widening, so no single
@@ -1326,6 +1347,113 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const scopedProjectGroups = revealWidensScope ? [] : chosenProjectGroups;
   const scopedProjectRefs = scopedProjectGroups.flatMap((project) => project.memberProjectRefs);
   const scopedProjectKeys = revealWidensScope ? null : chosenScopeProjectKeys;
+  const prCapableEnvironmentIds = new Set(serverConfigs.keys());
+  const issueCapableEnvironmentIds = new Set(
+    [...serverConfigs.entries()].flatMap(([envId, cfg]) =>
+      cfg?.environment?.capabilities?.issues === true ? [envId] : [],
+    ),
+  );
+  const issueCapableProjects = projects.filter((project) =>
+    issueCapableEnvironmentIds.has(project.environmentId),
+  );
+  const openPullRequestsForGroups = useStableCallback(
+    (
+      targetGroups: ReadonlyArray<SidebarProjectSnapshot>,
+      options?: { readonly clearWhenUnscoped?: boolean },
+    ) => {
+      if (isMobile) setOpenMobile(false);
+      void router.navigate({
+        to: "/pull-requests",
+        search: buildSidebarPullRequestsSearch({
+          base: readPullRequestListPreferences(),
+          targetGroups,
+          capableEnvironmentIds: prCapableEnvironmentIds,
+          clearWhenUnscoped: options?.clearWhenUnscoped ?? false,
+        }),
+      });
+    },
+  );
+  const openIssuesForGroups = useStableCallback(
+    (
+      targetGroups: ReadonlyArray<SidebarProjectSnapshot>,
+      options?: { readonly clearWhenUnscoped?: boolean },
+    ) => {
+      if (isMobile) setOpenMobile(false);
+      void router.navigate({
+        to: "/issues",
+        search: buildSidebarIssuesSearch({
+          base: readIssueListPreferences(),
+          targetGroups,
+          allCapableProjects: issueCapableProjects,
+          clearWhenUnscoped: options?.clearWhenUnscoped ?? false,
+        }),
+      });
+    },
+  );
+  const openScopedPullRequests = useStableCallback(() => {
+    openPullRequestsForGroups(scopedProjectGroups, {
+      clearWhenUnscoped: router.state.location.pathname === "/pull-requests",
+    });
+  });
+  const openScopedIssues = useStableCallback(() => {
+    openIssuesForGroups(scopedProjectGroups, {
+      clearWhenUnscoped: router.state.location.pathname === "/issues",
+    });
+  });
+  const openPullRequestsForProjectFolder = useStableCallback((group: SidebarProjectSnapshot) => {
+    openPullRequestsForGroups([group]);
+  });
+  const openIssuesForProjectFolder = useStableCallback((group: SidebarProjectSnapshot) => {
+    openIssuesForGroups([group]);
+  });
+  const applyProjectScopeKeys = (nextKeys: readonly string[]) => {
+    setProjectScopeKeys(nextKeys);
+    const nextGroups = scopeGroups.filter((project) => nextKeys.includes(project.projectKey));
+    const pathname = router.state.location.pathname;
+    if (pathname === "/pull-requests") {
+      const defaults = readPullRequestListPreferences();
+      const currentSearch = router.state.location.search as Partial<PullRequestListPreferences>;
+      void router.navigate({
+        to: "/pull-requests",
+        replace: true,
+        search: buildSidebarPullRequestsSearch({
+          base: pullRequestListPreferences({
+            ...defaults,
+            ...currentSearch,
+            involvement: currentSearch.involvement ?? defaults.involvement,
+            state: currentSearch.state ?? defaults.state,
+          }),
+          targetGroups: nextGroups,
+          capableEnvironmentIds: prCapableEnvironmentIds,
+          clearWhenUnscoped: true,
+        }),
+      });
+    } else if (pathname === "/issues") {
+      const defaults = readIssueListPreferences();
+      const currentSearch = router.state.location.search as Partial<IssueListPreferences>;
+      void router.navigate({
+        to: "/issues",
+        replace: true,
+        search: buildSidebarIssuesSearch({
+          base: issueListPreferences({
+            ...defaults,
+            ...currentSearch,
+            who: currentSearch.who ?? defaults.who,
+            status: currentSearch.status ?? defaults.status,
+          }),
+          targetGroups: nextGroups,
+          allCapableProjects: issueCapableProjects,
+          clearWhenUnscoped: true,
+        }),
+      });
+    }
+  };
+  const toggleProjectScopeKey = (key: string) =>
+    applyProjectScopeKeys(
+      projectScopeKeys.includes(key)
+        ? projectScopeKeys.filter((candidate) => candidate !== key)
+        : [...projectScopeKeys, key],
+    );
   const searchEnvironmentLabels =
     environmentLabelById.size > 1
       ? Object.fromEntries(
@@ -1401,11 +1529,28 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     ) => {
       const api = readLocalApi();
       if (!api) return;
+      const showPrAction =
+        showPullRequestsNav &&
+        resolvePrimaryPullRequestProjectMember(group, prCapableEnvironmentIds) !== null;
+      const showIssueAction =
+        showIssuesNav && groupSupportsIssues(group, issueCapableEnvironmentIds);
       void (async () => {
         const clicked = await settlePromise(() =>
           api.contextMenu.show(
             [
               { id: "new-thread", label: gt`New thread` },
+              ...(showPrAction
+                ? [{ id: "pull-requests", label: gt`Pull requests`, icon: "git-pull-request" }]
+                : []),
+              ...(showIssueAction
+                ? [
+                    {
+                      id: "issues",
+                      label: gt({ context: "sidebar link to the list of issues" })`Issues`,
+                      icon: "circle-dot",
+                    },
+                  ]
+                : []),
               { id: "copy-path", label: gt`Copy path` },
               ...(canPinProject(group)
                 ? [
@@ -1424,6 +1569,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         switch (clicked.value) {
           case "new-thread":
             startThreadInProjectFolder(group);
+            return;
+          case "pull-requests":
+            openPullRequestsForGroups([group]);
+            return;
+          case "issues":
+            openIssuesForGroups([group]);
             return;
           case "copy-path":
             copyPathToClipboard(group.workspaceRoot, { path: group.workspaceRoot });
@@ -3599,7 +3750,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       dispatchProjectScopeMenu({ type: "open-changed", open: false });
                       openAddProjectCommandPalette();
                     } else if (item.value === "all") {
-                      setProjectScopeKeys([]);
+                      applyProjectScopeKeys([]);
                     } else if (
                       eventDetails.event instanceof MouseEvent &&
                       eventDetails.event.shiftKey
@@ -3608,14 +3759,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       eventDetails.cancel();
                       toggleProjectScopeKey(item.value);
                     } else {
-                      setProjectScopeKeys([item.value]);
+                      applyProjectScopeKeys([item.value]);
                     }
                   }}
                 >
                   <ComboboxTrigger
                     render={
-                      <SidebarHeaderIconButton
-                        label={
+                      <SidebarMenuButton
+                        variant="outline"
+                        aria-label={
                           scopedProjectGroups.length > 0
                             ? gt`Projects: ${{
                                 projects: scopedProjectGroups
@@ -3658,8 +3810,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         />
                       </span>
                     ) : (
-                      <FolderIcon className="size-4" />
+                      <FolderIcon className="size-4 shrink-0" />
                     )}
+                    <span className="min-w-0 flex-1 truncate text-sidebar-foreground">
+                      {resolveProjectScopeTriggerLabel(scopedProjectGroups, messages)}
+                    </span>
+                    <ChevronDownIcon
+                      aria-hidden
+                      className="size-3.5 shrink-0 text-sidebar-muted-foreground"
+                    />
                   </ComboboxTrigger>
                   {/* Refocusing the trigger after a pointer close shows its focus ring and opens its tooltip. */}
                   <ComboboxPopup
@@ -3834,6 +3993,28 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               searchResultCount={threadSearchResults.length}
               activeSearchResultIndex={activeSearchResultIndex}
               onClearSearch={clearThreadSearch}
+              workspaceNav={
+                isSearchingThreads ? null : (
+                  <SidebarWorkspaceNav
+                    scopedProjectName={
+                      scopedProjectGroups.length === 1 ? scopedProjectGroups[0]!.displayName : null
+                    }
+                    pullRequestsScoped={
+                      scopedProjectGroups.length === 1 &&
+                      resolvePrimaryPullRequestProjectMember(
+                        scopedProjectGroups[0]!,
+                        prCapableEnvironmentIds,
+                      ) !== null
+                    }
+                    issuesScoped={
+                      scopedProjectGroups.length === 1 &&
+                      groupSupportsIssues(scopedProjectGroups[0]!, issueCapableEnvironmentIds)
+                    }
+                    onOpenPullRequests={openScopedPullRequests}
+                    onOpenIssues={openScopedIssues}
+                  />
+                )
+              }
             />
           </SidebarGroup>
         }
@@ -3953,7 +4134,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   </span>
                   <button
                     type="button"
-                    onClick={() => setProjectScopeKeys([])}
+                    onClick={() => applyProjectScopeKeys([])}
                     className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-sidebar-border px-2.5 py-1 text-2xs font-medium text-sidebar-muted-foreground transition-colors hover:bg-sidebar-row-hover hover:text-sidebar-foreground"
                   >
                     <T>Show all projects</T>
@@ -4254,6 +4435,21 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               hiddenThreads={folder.hiddenThreads}
                               onToggle={toggleProjectFolder}
                               onNewThread={startThreadInProjectFolder}
+                              onOpenPullRequests={
+                                showPullRequestsNav &&
+                                resolvePrimaryPullRequestProjectMember(
+                                  folder.group,
+                                  prCapableEnvironmentIds,
+                                ) !== null
+                                  ? openPullRequestsForProjectFolder
+                                  : undefined
+                              }
+                              onOpenIssues={
+                                showIssuesNav &&
+                                groupSupportsIssues(folder.group, issueCapableEnvironmentIds)
+                                  ? openIssuesForProjectFolder
+                                  : undefined
+                              }
                               onContextMenu={handleProjectFolderContextMenu}
                             />,
                           );

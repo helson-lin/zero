@@ -1,7 +1,6 @@
-import { msg, useMessages } from "gt-react";
+import { msg } from "gt-react";
 import { m } from "~/i18n/messages";
 import type {
-  EnvironmentId,
   ProviderInstanceId,
   ServerProvider,
   UsageLimitSourceSnapshots,
@@ -10,11 +9,9 @@ import { collectProviderUsageLimits, hasProviderUsageLimits } from "@t3tools/sha
 import { useState } from "react";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { toastManager } from "../ui/toast";
-import { usageLimitsBannerItem } from "./ComposerUsageLimits";
 
 /** Keep opened data live. Retain hidden panels during reconnect; clear when quota-spending work resumes. */
 export function useUsageLimitsPanel(input: {
-  readonly environmentId: EnvironmentId;
   readonly threadKey: string;
   readonly panelKey: string | null;
   readonly providerInstanceId: ProviderInstanceId | null;
@@ -23,17 +20,8 @@ export function useUsageLimitsPanel(input: {
   readonly providers: readonly ServerProvider[];
   readonly sources: UsageLimitSourceSnapshots;
 }) {
-  const {
-    environmentId,
-    threadKey,
-    panelKey,
-    providerInstanceId,
-    model,
-    providerDriver,
-    providers,
-    sources,
-  } = input;
-  const messages = useMessages();
+  const { threadKey, panelKey, providerInstanceId, model, providerDriver, providers, sources } =
+    input;
   const [panel, setPanel] = useState<{
     readonly key: string;
     readonly threadKey: string;
@@ -46,17 +34,7 @@ export function useUsageLimitsPanel(input: {
     panel !== null && panelKey !== null && panel.key === panelKey && providerInstanceId !== null
       ? collectProviderUsageLimits(providerInstanceId, providers, sources, panel.now, model)
       : null;
-  const banner =
-    report !== null && panel !== null
-      ? // A fresh id per opening: the stack keeps the last dismissed id as "exiting".
-        usageLimitsBannerItem(
-          `usage-limits:${panel.key}:${panel.now}`,
-          report,
-          environmentId,
-          () => setPanel(null),
-          messages,
-        )
-      : null;
+  const isOpen = report !== null && panel !== null;
   // Intercept /usage-limits only when Limits has selected-provider data.
   const offered =
     providerDriver !== null && hasProviderUsageLimits(providerDriver, providers, sources);
@@ -78,6 +56,26 @@ export function useUsageLimitsPanel(input: {
     });
     return false;
   });
+  const close = useStableCallback(() => {
+    setPanel(null);
+  });
+  const toggle = useStableCallback(() => {
+    if (isOpen) {
+      setPanel(null);
+      return false;
+    }
+    return open();
+  });
+  const setOpen = useStableCallback((nextOpen: boolean) => {
+    if (nextOpen) {
+      open();
+    } else {
+      setPanel(null);
+    }
+  });
+  const refreshNow = useStableCallback(() => {
+    setPanel((current) => (current === null ? null : { ...current, now: Date.now() }));
+  });
   // Async responses may clear only their originating thread's panel.
   const clearFor = useStableCallback((originThreadKey: string) =>
     setPanel((current) =>
@@ -85,5 +83,16 @@ export function useUsageLimitsPanel(input: {
     ),
   );
 
-  return { banner, offered, open, clearFor };
+  return {
+    report,
+    now: panel?.now ?? null,
+    isOpen,
+    offered,
+    open,
+    close,
+    toggle,
+    setOpen,
+    refreshNow,
+    clearFor,
+  };
 }
