@@ -45,7 +45,13 @@ jobs:
               runner: macos-26,
               rust: aarch64-apple-darwin,
             }
-          - { platform: mac, target: dmg, arch: x64, runner: macos-26, rust: x86_64-apple-darwin }
+          - {
+              platform: mac,
+              target: dmg,
+              arch: x64,
+              runner: macos-26-intel,
+              rust: x86_64-apple-darwin,
+            }
           - {
               platform: linux,
               target: AppImage,
@@ -97,14 +103,6 @@ jobs:
         with:
           toolchain: stable
           targets: ${{ matrix.rust }}
-
-      - name: Ensure Rosetta for macOS x64 bytecode generation
-        if: matrix.platform == 'mac' && matrix.arch == 'x64'
-        shell: bash
-        run: |
-          if [[ "$(uname -m)" == "arm64" ]] && ! /usr/bin/arch -x86_64 /usr/bin/true; then
-            sudo /usr/sbin/softwareupdate --install-rosetta --agree-to-license
-          fi
 
       - name: Package Zero
         shell: bash
