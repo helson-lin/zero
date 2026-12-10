@@ -3279,7 +3279,10 @@ function collectUnpackedAsarFiles(
   return output;
 }
 
-const countPayloadFiles = Effect.fn("desktopArtifact.countPayloadFiles")(function* (root: string) {
+const countPayloadFiles = Effect.fn("desktopArtifact.countPayloadFiles")(function* (
+  root: string,
+  excludedDirectories: ReadonlySet<string> = new Set(),
+) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const pendingDirectories = [root];
@@ -3291,6 +3294,7 @@ const countPayloadFiles = Effect.fn("desktopArtifact.countPayloadFiles")(functio
     const entries = yield* fs.readDirectory(directory);
     for (const entry of entries) {
       const entryPath = path.join(directory, entry);
+      if (excludedDirectories.has(entryPath)) continue;
       const stat = yield* fs.stat(entryPath);
       if (stat.type === "Directory") {
         pendingDirectories.push(entryPath);
@@ -3610,7 +3614,12 @@ export const validateWindowsPackagedPayload = Effect.fn(
     }
   }
 
-  const fileCount = yield* countPayloadFiles(packagedAppDir);
+  // Native Windows builds generate one V8 bytecode cache file per server chunk in afterPack;
+  // exclude that directory so the file-count budget still guards against loose dependency trees.
+  const fileCount = yield* countPayloadFiles(
+    packagedAppDir,
+    new Set([path.join(resourcesDir, "server-compile-cache")]),
+  );
   if (fileCount > fileLimit) {
     return yield* new WindowsPackagedPayloadValidationError({
       reason: "file-limit-exceeded",
@@ -4057,8 +4066,14 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
 
   const repoEnv =
     options.platform === "mac" && options.signed ? loadRepoEnv({ repoRoot }) : undefined;
+  const hasMacPasskeyConfig =
+    Boolean(repoEnv?.T3CODE_MACOS_PROVISIONING_PROFILE?.trim()) &&
+    Boolean(
+      repoEnv?.T3CODE_CLERK_PASSKEY_RP_DOMAINS?.trim() ||
+      repoEnv?.T3CODE_CLERK_PUBLISHABLE_KEY?.trim(),
+    );
   const configuredMacPasskeySigning =
-    repoEnv && repoEnv.T3CODE_MACOS_PROVISIONING_PROFILE?.trim()
+    repoEnv && hasMacPasskeyConfig
       ? yield* Effect.try({
           try: () => resolveMacPasskeySigningConfiguration(repoEnv),
           catch: MacPasskeySigningConfigurationResolutionError.fromCause,
