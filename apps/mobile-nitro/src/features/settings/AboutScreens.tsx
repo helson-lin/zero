@@ -37,20 +37,11 @@ export function AboutScreen() {
   const navigation = useNavigation<StackNavigationProp<SettingsRoutes>>();
   const presentations = useAtomValue(environmentPresentations.presentationsAtom);
   const m = useMessages();
-  const isAndroid = Platform.OS === "android";
   return (
     <SettingsPage>
       <GroupedSection
         title={m(msg({ context: "settings section about this mobile app" })`App`)}
-        footer={
-          isAndroid
-            ? m(
-                msg`${{ product: "T3 Code" }} for Android, built on NitroUI. It shares ${{ package: "@t3tools/client-runtime" }} with the other clients.`,
-              )
-            : m(
-                msg`${{ product: "T3 Code" }} for iOS, built on NitroUI. It shares ${{ package: "@t3tools/client-runtime" }} with the other clients.`,
-              )
-        }
+        footer={m(msg("Zero is an independently maintained, unofficial fork."))}
       >
         <GroupedRow
           icon="info.circle"
@@ -89,7 +80,7 @@ export function AboutScreen() {
         />
         <GroupedRow
           icon="doc.text"
-          title={m(msg("Legal"))}
+          title={m(msg("Upstream service policies"))}
           chevron
           onPress={() => navigation.push("Legal", undefined)}
         />
@@ -104,7 +95,7 @@ export function AboutScreen() {
               detail={
                 presentation.serverConfig === null
                   ? m(msg("Not connected"))
-                  : `T3 Code ${presentation.serverConfig.environment.serverVersion}`
+                  : `Zero ${presentation.serverConfig.environment.serverVersion}`
               }
             />
           ))}
