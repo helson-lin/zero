@@ -2504,6 +2504,10 @@ export function AboutSettingsPanel() {
   return (
     <SettingsPageContainer>
       <SettingsSection id="about" title={gt`App`}>
+        <SettingsRow
+          title={gt`Zero`}
+          description={gt`An independently maintained, unofficial fork.`}
+        />
         {primaryPolicy ? (
           <SettingsRow
             title={gt`Organization`}
@@ -2551,10 +2555,9 @@ export function AboutSettingsPanel() {
       <SettingsSection id="legal" title={gt`Legal`}>
         <SettingsRow
           {...setting("privacy-policy")}
+          title={gt`Upstream privacy policy`}
           description={
-            telemetryOff === undefined
-              ? gt`How we handle your data, including the pseudonymous product usage data T3 Code collects.`
-              : gt`How we handle your data. ${{ telemetryOff }}`
+            telemetryOff ?? gt`Privacy information for upstream services such as T3 Connect.`
           }
           control={
             <Button
@@ -2568,7 +2571,7 @@ export function AboutSettingsPanel() {
         />
         <SettingsRow
           {...setting("open-source-licenses")}
-          description={gt`Notices for dependencies, assets, and optional tools used by T3 Code.`}
+          description={gt`Notices for dependencies, assets, and optional tools used by Zero.`}
           control={
             <Button
               render={<Link to="/settings/open-source-licenses" />}

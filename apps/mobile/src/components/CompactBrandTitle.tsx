@@ -57,7 +57,6 @@ export function CompactBrandTitle(
         className="font-t3-bold text-foreground"
         style={{ fontSize: 21 * scale, letterSpacing: -0.5 * scale }}
       >
-        {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}
         {"Zero"}
       </Text>
       {showStage ? (
