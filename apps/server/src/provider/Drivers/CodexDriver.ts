@@ -11,6 +11,8 @@ import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import type * as PlatformError from "effect/PlatformError";
+import * as PubSub from "effect/PubSub";
+import * as Ref from "effect/Ref";
 import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
@@ -68,6 +70,7 @@ import {
   codexContinuationIdentity,
   codexHomeLaunchArgs,
   materializeCodexShadowHome,
+  readCodexAuthFingerprint,
   resolveCodexHomeLayout,
 } from "./CodexHomeLayout.ts";
 import { makeManagedCodexProvider } from "./CodexManagedProvider.ts";
@@ -192,6 +195,7 @@ export const CodexDriver: ProviderDriver<
         config,
       });
     const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+    const digest = yield* Digest.Digest;
     const resetCreditCoordinator = yield* ResetCreditCoordinator.ResetCreditCoordinator;
     const fileSystem = yield* FileSystem.FileSystem;
     const pathService = yield* Path.Path;
@@ -210,6 +214,12 @@ export const CodexDriver: ProviderDriver<
         ? { ...config, homePath: environmentHome }
         : config;
     const homeLayout = yield* resolveCodexHomeLayout(homeConfig);
+    const accountKey = homeLayout.effectiveHomePath ?? homeLayout.sharedHomePath;
+    const authJsonPath = pathService.join(accountKey, "auth.json");
+    const authInvalidationsPubSub = yield* PubSub.unbounded<{ readonly immediate: boolean }>();
+    const lastAuthFingerprint = yield* Ref.make(
+      yield* readCodexAuthFingerprint(fileSystem, authJsonPath),
+    );
     const continuationIdentity = codexContinuationIdentity(homeLayout);
     const stampInstance = withInstanceIdentity({
       instanceId,
@@ -278,6 +288,9 @@ export const CodexDriver: ProviderDriver<
           Effect.map((value) => value.models),
         ),
         compatibility: installation.compatibility,
+        subscribeAuthInvalidations: PubSub.subscribe(authInvalidationsPubSub).pipe(
+          Effect.map(Stream.fromSubscription),
+        ),
       },
     ).pipe(
       Effect.mapError(
@@ -353,7 +366,6 @@ export const CodexDriver: ProviderDriver<
     );
     // The auth.json directory. Auth overlays use effectiveHomePath; the continuation key would
     // conflate them with shared homes.
-    const accountKey = homeLayout.effectiveHomePath ?? homeLayout.sharedHomePath;
     const auth = yield* makeCodexCliAuth({
       instanceId,
       credentialKey: `codex:${accountKey}`,
@@ -363,10 +375,13 @@ export const CodexDriver: ProviderDriver<
         launchArgs: resolveCodexLaunchArgs(effectiveConfig.launchArgs, processEnv),
         environment: processEnv,
       },
-      onChanged: codexHelper.invalidateAll.pipe(
-        Effect.andThen(snapshot.refresh),
-        Effect.ignoreCause({ log: true }),
-      ),
+      onChanged: Effect.gen(function* () {
+        const nextFingerprint = yield* readCodexAuthFingerprint(fileSystem, authJsonPath);
+        yield* Ref.set(lastAuthFingerprint, nextFingerprint);
+        yield* PubSub.publish(authInvalidationsPubSub, { immediate: true });
+        yield* codexHelper.invalidateAll;
+        yield* snapshot.refresh;
+      }).pipe(Effect.provideService(Digest.Digest, digest), Effect.ignoreCause({ log: true })),
     }).pipe(Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner));
     const textGeneration = yield* makeCodexTextGeneration(
       effectiveConfig,
@@ -490,10 +505,18 @@ export const CodexDriver: ProviderDriver<
       yield* homeChanges.pipe(
         Stream.debounce(Duration.millis(250)),
         Stream.runForEach(() =>
-          codexHelper.invalidateAll.pipe(
-            Effect.andThen(snapshot.refresh),
-            Effect.ignoreCause({ log: true }),
-          ),
+          Effect.gen(function* () {
+            const nextFingerprint = yield* readCodexAuthFingerprint(fileSystem, authJsonPath);
+            const changed = yield* Ref.modify(lastAuthFingerprint, (previous) => [
+              previous !== nextFingerprint,
+              nextFingerprint,
+            ]);
+            if (changed) {
+              yield* PubSub.publish(authInvalidationsPubSub, { immediate: false });
+            }
+            yield* codexHelper.invalidateAll;
+            yield* snapshot.refresh;
+          }).pipe(Effect.ignoreCause({ log: true })),
         ),
         Effect.ignoreCause({ log: true }),
         Effect.forkScoped,

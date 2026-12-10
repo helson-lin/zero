@@ -8,6 +8,7 @@ import type {
 } from "@t3tools/contracts";
 import {
   collectProviderUsageLimits,
+  type LimitPace,
   paceOf,
   paceRemainingPercent,
   remainingPercent,
@@ -28,12 +29,6 @@ import { paceTickFraction, resetLabels } from "../usage/limitLabels.ts";
 import { ResetCredits } from "../usage/UsageAccountScreen.tsx";
 import { useProviderColors } from "../usage/usageColors.ts";
 import { usageProviderKind } from "../usage/usageProviders.ts";
-
-const PACE_LABEL = {
-  ahead: msg("ahead of pace"),
-  on: msg("on pace"),
-  under: msg("under pace"),
-} as const;
 
 type Account = UsageLimitsReport["accounts"][number];
 
@@ -150,8 +145,8 @@ function AccountLimits(props: {
     account.resetCreditInput ??
     (account.instanceId ? { instanceId: account.instanceId } : undefined);
   return (
-    <View layout={{ gap: 12, padding: 16 }}>
-      <View layout={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+    <View layout={{ gap: 8, padding: 12 }}>
+      <View layout={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
         <ProviderIcon driver={account.driver} size={16} />
         <Text fontSize={16} fontWeight="medium" color={theme.foreground}>
           {driverLabel}
@@ -212,6 +207,55 @@ function InstanceLabel(props: { readonly value: string }) {
   );
 }
 
+function PaceBadge(props: { readonly remaining: number; readonly pace: LimitPace | null }) {
+  const theme = useTheme();
+  const m = useMessages();
+  if (props.remaining === 0) {
+    return (
+      <View
+        layout={{ paddingLeft: 5, paddingRight: 5, paddingTop: 1, paddingBottom: 1 }}
+        style={{ background: theme.dangerBackground, cornerRadius: 4 }}
+      >
+        <Text fontSize={10} fontWeight="medium" color={theme.danger}>
+          {m(msg({ context: "usage limit window pace badge when 0% remains" })`Exhausted`)}
+        </Text>
+      </View>
+    );
+  }
+  if (props.remaining <= 10) {
+    return (
+      <View
+        layout={{ paddingLeft: 5, paddingRight: 5, paddingTop: 1, paddingBottom: 1 }}
+        style={{ background: theme.dangerBackground, cornerRadius: 4 }}
+      >
+        <Text fontSize={10} fontWeight="medium" color={theme.danger}>
+          {m(msg({ context: "usage limit window pace badge when <= 10% remains" })`Low`)}
+        </Text>
+      </View>
+    );
+  }
+  if (props.pace === "ahead") {
+    return (
+      <View
+        layout={{ paddingLeft: 5, paddingRight: 5, paddingTop: 1, paddingBottom: 1 }}
+        style={{ background: theme.warningBackground, cornerRadius: 4 }}
+      >
+        <Text fontSize={10} fontWeight="medium" color={theme.warningForeground}>
+          {m(msg({ context: "usage limit window pace badge when spending ahead of pace" })`Fast`)}
+        </Text>
+      </View>
+    );
+  }
+  if (props.pace === "under") {
+    return (
+      <Text fontSize={10} fontWeight="medium" color={theme.done}>
+        {m(msg({ context: "usage limit window pace badge when spending under pace" })`Plentiful`)}
+      </Text>
+    );
+  }
+  return null;
+}
+
 function WindowRow(props: {
   readonly window: ServerProviderUsageWindow;
   readonly color: string;
@@ -223,54 +267,72 @@ function WindowRow(props: {
   const remaining = remainingPercent(window);
   const tick = paceTickFraction(paceRemainingPercent(window, now));
   const pace = paceOf(window, now);
-  const resetsIn = resetLabels(window, now, m)?.full;
-  const fill = remaining <= 10 ? theme.danger : remaining <= 30 ? theme.warning : props.color;
+  const resetsCompact = resetLabels(window, now, m)?.compact;
+  const fill = remaining <= 10 ? theme.danger : remaining <= 25 ? theme.warning : props.color;
+  const valueColor =
+    remaining <= 10 ? theme.danger : remaining <= 25 ? theme.warningForeground : theme.foreground;
   return (
     <View layout={{ gap: 4 }}>
-      <View layout={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
-        <Text fontSize={14} color={theme.foreground} layout={{ flexShrink: 1 }}>
-          {window.label}
-        </Text>
-        <Text fontSize={14} fontWeight="medium" color={theme.foreground}>
+      <View
+        layout={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 8,
+        }}
+      >
+        <View layout={{ flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 1 }}>
+          <Text
+            fontSize={13}
+            fontWeight="medium"
+            color={theme.foreground}
+            layout={{ flexShrink: 1 }}
+            numberOfLines={1}
+          >
+            {window.label}
+          </Text>
+          <PaceBadge remaining={remaining} pace={pace} />
+        </View>
+        <Text fontSize={13} fontWeight="semibold" color={valueColor}>
           {m(msg`${{ remaining }}% left`)}
         </Text>
       </View>
-      <View layout={{ height: 12, justifyContent: "center" }}>
-        <View
-          layout={{ height: 6, flexDirection: "row", overflow: "hidden" }}
-          style={{ background: theme.subtle, cornerRadius: 3 }}
-        >
-          <View layout={{ flex: remaining }} style={{ background: fill, cornerRadius: 3 }} />
-          <View layout={{ flex: 100 - remaining }} />
-        </View>
-        {tick === null ? null : (
+      <View layout={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+        <View layout={{ height: 12, justifyContent: "center", flex: 1 }}>
           <View
-            layout={{
-              position: "absolute",
-              top: 1,
-              bottom: 1,
-              left: 0,
-              right: 0,
-              flexDirection: "row",
-            }}
-            isUserInteractionEnabled={false}
+            layout={{ height: 5, flexDirection: "row", overflow: "hidden" }}
+            style={{ background: theme.subtle, cornerRadius: 3 }}
           >
-            <View layout={{ flex: tick }} />
-            <View layout={{ width: 2 }} style={{ background: theme.foreground, cornerRadius: 1 }} />
-            <View layout={{ flex: 1 - tick }} />
+            <View layout={{ flex: remaining }} style={{ background: fill, cornerRadius: 3 }} />
+            <View layout={{ flex: 100 - remaining }} />
           </View>
-        )}
-      </View>
-      {pace || resetsIn ? (
-        <View layout={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
-          <Text fontSize={12} color={theme.tertiary}>
-            {pace ? m(PACE_LABEL[pace]) : ""}
-          </Text>
-          <Text fontSize={12} color={theme.tertiary}>
-            {resetsIn ?? ""}
-          </Text>
+          {tick === null ? null : (
+            <View
+              layout={{
+                position: "absolute",
+                top: 1,
+                bottom: 1,
+                left: 0,
+                right: 0,
+                flexDirection: "row",
+              }}
+              isUserInteractionEnabled={false}
+            >
+              <View layout={{ flex: tick }} />
+              <View
+                layout={{ width: 2 }}
+                style={{ background: theme.foreground, cornerRadius: 1 }}
+              />
+              <View layout={{ flex: 1 - tick }} />
+            </View>
+          )}
         </View>
-      ) : null}
+        {resetsCompact ? (
+          <Text fontSize={11} color={theme.tertiary}>
+            {resetsCompact}
+          </Text>
+        ) : null}
+      </View>
     </View>
   );
 }

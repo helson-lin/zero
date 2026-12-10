@@ -9,7 +9,7 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import { useBlocker } from "@tanstack/react-router";
 import { T, useGT, Var } from "gt-react";
-import { FileCode2Icon, PlusIcon } from "lucide-react";
+import { ChevronRightIcon, FileCode2Icon, PlusIcon } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 
@@ -31,6 +31,7 @@ import {
   isSaveChord,
   staleAfterSave,
 } from "./WorkflowDefinitionEditor.logic";
+import { WorkspacePageContainer } from "../WorkspacePageContainer";
 import { WorkflowsEmpty } from "./WorkflowsEmpty";
 
 type DefinitionEditor = Editor<"file", undefined, undefined>;
@@ -257,7 +258,7 @@ function Surface({
           : null;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col" onKeyDown={onKeyDown}>
+    <div className="flex min-h-0 flex-1 flex-col border-t border-border/60" onKeyDown={onKeyDown}>
       {actions === null
         ? null
         : createPortal(
@@ -267,7 +268,7 @@ function Surface({
               </span>
               {canSave && onDelete !== undefined ? (
                 <Button
-                  size="sm"
+                  size="xs"
                   variant="ghost"
                   disabled={saving || deleting || offline}
                   onClick={() => void deleteNow()}
@@ -277,7 +278,7 @@ function Surface({
               ) : null}
               {canSave ? (
                 <Button
-                  size="sm"
+                  size="xs"
                   disabled={!dirty || saving || deleting || offline}
                   onClick={() => void saveNow()}
                 >
@@ -480,11 +481,11 @@ export default function WorkflowDefinitionEditor({
     </>
   );
 
-  if (file !== null) {
-    const shown = files.find((candidate) => candidate.name === file) ?? null;
-    return (
-      <div className="flex min-h-0 flex-1 flex-col">
-        {between}
+  const shown = file === null ? null : (files.find((candidate) => candidate.name === file) ?? null);
+  return (
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
+      {between}
+      {file !== null ? (
         <DiffWorkerPoolProvider>
           <Surface
             key={file}
@@ -501,92 +502,91 @@ export default function WorkflowDefinitionEditor({
             actions={actions}
           />
         </DiffWorkerPoolProvider>
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      {between}
-      <div className="scrollbar-gutter-both min-h-0 flex-1 overflow-auto">
-        <div className="mx-auto w-full max-w-3xl space-y-3 p-4 sm:p-6">
-          <div className="flex items-start gap-3">
-            <p className="min-w-0 flex-1 text-xs text-muted-foreground">
-              <T>
-                Every file in{" "}
-                <code className="font-mono text-foreground">
-                  <Var>{directory}</Var>
-                </code>{" "}
-                defines workflows. A change to one is picked up without a restart.
-              </T>
-            </p>
-            {single || !canChange ? null : naming === null ? (
-              <Button size="sm" variant="outline" onClick={() => setNaming("")}>
-                <PlusIcon />
-                <T>New file</T>
-              </Button>
-            ) : (
-              <form
-                className="flex shrink-0 items-center gap-1"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  begin();
-                }}
-              >
-                <Input
-                  autoFocus
-                  size="sm"
-                  aria-label={gt`File name`}
-                  placeholder="release.ts"
-                  value={naming}
-                  onChange={(event) => setNaming(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Escape") setNaming(null);
-                  }}
-                />
-                <Button size="sm" type="submit" variant="outline">
-                  <T context="verb, create the workflow file">Create</T>
+      ) : (
+        <div className="topbar-scroll-fade scrollbar-gutter-both min-h-0 flex-1 overflow-y-auto">
+          <WorkspacePageContainer width="expanded" className="min-h-full gap-4 pt-4 pb-10">
+            <div className="flex items-start gap-3">
+              <p className="min-w-0 flex-1 text-xs text-muted-foreground">
+                <T>
+                  Every file in{" "}
+                  <code className="font-mono text-foreground">
+                    <Var>{directory}</Var>
+                  </code>{" "}
+                  defines workflows. A change to one is picked up without a restart.
+                </T>
+              </p>
+              {single || !canChange ? null : naming === null ? (
+                <Button size="sm" variant="outline" onClick={() => setNaming("")}>
+                  <PlusIcon />
+                  <T>New file</T>
                 </Button>
-              </form>
+              ) : (
+                <form
+                  className="flex shrink-0 items-center gap-1"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    begin();
+                  }}
+                >
+                  <Input
+                    autoFocus
+                    size="sm"
+                    aria-label={gt`File name`}
+                    placeholder="release.ts"
+                    value={naming}
+                    onChange={(event) => setNaming(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") setNaming(null);
+                    }}
+                  />
+                  <Button size="sm" type="submit" variant="outline">
+                    <T context="verb, create the workflow file">Create</T>
+                  </Button>
+                </form>
+              )}
+            </div>
+            {files.length === 0 ? (
+              <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+                <T>
+                  No workflows yet. Make the first file here, or ask an agent to write one in that
+                  folder.
+                </T>
+              </p>
+            ) : (
+              <ul className="divide-y divide-border/50 overflow-hidden rounded-xl border border-border/60 bg-card">
+                {files.map((candidate) => (
+                  <li key={candidate.name}>
+                    <button
+                      type="button"
+                      className="flex w-full cursor-pointer items-center gap-3 px-3.5 py-3 text-start transition-colors hover:bg-accent/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                      onClick={() => open(candidate.name)}
+                    >
+                      <FileCode2Icon className="size-4 shrink-0 text-muted-foreground" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-mono text-sm">{candidate.name}</span>
+                        <span className="block truncate text-xs text-muted-foreground">
+                          {candidate.workflows.length === 0
+                            ? gt`Defines no workflows`
+                            : candidate.workflows.map((tag) => tag.replace(/@\d+$/, "")).join(", ")}
+                        </span>
+                      </span>
+                      {candidate.problems.length > 0 ? (
+                        <span className="shrink-0 text-xs font-medium text-destructive-foreground">
+                          <T>Does not load</T>
+                        </span>
+                      ) : null}
+                      <ChevronRightIcon
+                        aria-hidden
+                        className="size-4 shrink-0 text-muted-foreground/70"
+                      />
+                    </button>
+                  </li>
+                ))}
+              </ul>
             )}
-          </div>
-          {files.length === 0 ? (
-            <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-              <T>
-                No workflows yet. Make the first file here, or ask an agent to write one in that
-                folder.
-              </T>
-            </p>
-          ) : (
-            <ul className="divide-y rounded-lg border">
-              {files.map((candidate) => (
-                <li key={candidate.name}>
-                  <button
-                    type="button"
-                    className="flex w-full items-center gap-3 px-3 py-2.5 text-start hover:bg-accent/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                    onClick={() => open(candidate.name)}
-                  >
-                    <FileCode2Icon className="size-4 shrink-0 text-muted-foreground" />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-mono text-sm">{candidate.name}</span>
-                      <span className="block truncate text-xs text-muted-foreground">
-                        {candidate.workflows.length === 0
-                          ? gt`Defines no workflows`
-                          : candidate.workflows.map((tag) => tag.replace(/@\d+$/, "")).join(", ")}
-                      </span>
-                    </span>
-                    {candidate.problems.length > 0 ? (
-                      <span className="shrink-0 text-xs font-medium text-destructive-foreground">
-                        <T>Does not load</T>
-                      </span>
-                    ) : null}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+          </WorkspacePageContainer>
         </div>
-      </div>
+      )}
     </div>
   );
 }

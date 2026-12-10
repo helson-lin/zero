@@ -54,6 +54,17 @@ const ICON_PATHS: Record<string, ReadonlyArray<{ tag: string; attrs: Record<stri
     { tag: "circle", attrs: { cx: "6", cy: "18", r: "3" } },
     { tag: "path", attrs: { d: "M18 9a9 9 0 0 1-9 9" } },
   ],
+  "git-pull-request": [
+    { tag: "circle", attrs: { cx: "5", cy: "6", r: "3" } },
+    { tag: "path", attrs: { d: "M5 9v12" } },
+    { tag: "circle", attrs: { cx: "19", cy: "18", r: "3" } },
+    { tag: "path", attrs: { d: "m15 9-3-3 3-3" } },
+    { tag: "path", attrs: { d: "M12 6h5a2 2 0 0 1 2 2v7" } },
+  ],
+  "circle-dot": [
+    { tag: "circle", attrs: { cx: "12", cy: "12", r: "10" } },
+    { tag: "circle", attrs: { cx: "12", cy: "12", r: "1" } },
+  ],
   hash: [
     { tag: "line", attrs: { x1: "4", x2: "20", y1: "9", y2: "9" } },
     { tag: "line", attrs: { x1: "4", x2: "20", y1: "15", y2: "15" } },

@@ -1,6 +1,8 @@
 import { ProviderDriverKind, type CodexSettings } from "@t3tools/contracts";
+import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
+import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as PlatformError from "effect/PlatformError";
@@ -12,6 +14,7 @@ export interface CodexHomeLayout {
   readonly mode: "direct" | "authOverlay";
   readonly sharedHomePath: string;
   readonly effectiveHomePath: string | undefined;
+  readonly isolateCredentials: boolean;
   readonly continuationKey: string;
 }
 
@@ -29,8 +32,13 @@ const KNOWN_SHARED_DIRECTORIES = [
   "thread-writer-locks",
 ] as const;
 
-// auth.lock guards the shadow home's private auth.json.
-const PRIVATE_ENTRY_NAMES = new Set(["auth.json", "auth.lock", "models_cache.json"]);
+// auth.lock and auth.json.lock guard the shadow home's private auth.json.
+const PRIVATE_ENTRY_NAMES = new Set([
+  "auth.json",
+  "auth.lock",
+  "auth.json.lock",
+  "models_cache.json",
+]);
 // Codex writes originator-partitioned catalogs as models_cache.<originator>.json.
 const PARTITIONED_MODELS_CACHE_PATTERN = /^models_cache\.[^.]+\.json$/;
 
@@ -38,8 +46,15 @@ function isPrivateEntryName(entryName: string): boolean {
   return PRIVATE_ENTRY_NAMES.has(entryName) || PARTITIONED_MODELS_CACHE_PATTERN.test(entryName);
 }
 
-// Finder maintains metadata separately for each directory, including shadow homes.
-const SHADOW_LOCAL_ENTRY_NAMES = new Set(["log", "memories", "tmp", ".DS_Store"]);
+// Finder and Codex maintain runtime/process metadata separately per home, including shadow homes.
+const SHADOW_LOCAL_ENTRY_NAMES = new Set([
+  "log",
+  "memories",
+  "tmp",
+  ".DS_Store",
+  "app-server-daemon",
+  "ipc",
+]);
 // Shadow homes may create local runtime locks first; replace them with shared links because they guard shared state.
 const REPLACEABLE_SHARED_RUNTIME_ENTRIES = new Set([
   "mcp-oauth-locks",
@@ -58,13 +73,16 @@ export const resolveCodexHomeLayout = Effect.fn("resolveCodexHomeLayout")(functi
 ): Effect.fn.Return<CodexHomeLayout, never, Path.Path> {
   const path = yield* Path.Path;
   const home = yield* HostProcess.HomeDirectory;
+  const defaultHomePath = path.resolve(path.join(home, ".codex"));
   const sharedHomePath = resolveHomePath(path, home, config.homePath);
   const shadowHomePath = config.shadowHomePath.trim();
   if (shadowHomePath.length === 0) {
+    const effectiveHomePath = config.homePath.trim().length > 0 ? sharedHomePath : undefined;
     return {
       mode: "direct",
       sharedHomePath,
-      effectiveHomePath: config.homePath.trim().length > 0 ? sharedHomePath : undefined,
+      effectiveHomePath,
+      isolateCredentials: effectiveHomePath !== undefined && effectiveHomePath !== defaultHomePath,
       continuationKey: `codex:home:${sharedHomePath}`,
     };
   }
@@ -74,6 +92,7 @@ export const resolveCodexHomeLayout = Effect.fn("resolveCodexHomeLayout")(functi
     mode: "authOverlay",
     sharedHomePath,
     effectiveHomePath,
+    isolateCredentials: true,
     continuationKey: `codex:home:${sharedHomePath}`,
   };
 });
@@ -85,13 +104,21 @@ const BUNDLED_MARKETPLACE = "openai-bundled";
 const quoteCliArg = (value: string) => `"${value.replace(/["\\$`]/g, "\\$&")}"`;
 
 export function codexHomeLaunchArgs(path: Path.Path, layout: CodexHomeLayout, launchArgs: string) {
+  const overrides: Array<string> = [];
   const homePath = layout.effectiveHomePath;
-  if (layout.mode !== "authOverlay" || homePath === undefined) return launchArgs;
-  const source = path.join(homePath, ".tmp", "bundled-marketplaces", BUNDLED_MARKETPLACE);
-  const setting = `marketplaces.${BUNDLED_MARKETPLACE}.source=${JSON.stringify(source)}`;
-  const override = `-c ${quoteCliArg(setting)}`;
-  // User launch args come last so an explicit source still wins.
-  return launchArgs.length > 0 ? `${override} ${launchArgs}` : override;
+  if (layout.mode === "authOverlay" && homePath !== undefined) {
+    const source = path.join(homePath, ".tmp", "bundled-marketplaces", BUNDLED_MARKETPLACE);
+    const setting = `marketplaces.${BUNDLED_MARKETPLACE}.source=${JSON.stringify(source)}`;
+    overrides.push(`-c ${quoteCliArg(setting)}`);
+  }
+  if (layout.isolateCredentials) {
+    // Keep isolated homes out of the OS keyring so multi-account logins cannot overwrite each other.
+    overrides.push(`-c ${quoteCliArg('cli_auth_credentials_store="file"')}`);
+  }
+  if (overrides.length === 0) return launchArgs;
+  const prefix = overrides.join(" ");
+  // User launch args come last so an explicit override still wins.
+  return launchArgs.length > 0 ? `${prefix} ${launchArgs}` : prefix;
 }
 
 const CodexShadowHomeContext = {
@@ -135,7 +162,7 @@ export class CodexShadowHomeEntryConflictError extends Schema.TaggedError<CodexS
   },
 ) {
   override get message(): string {
-    return `Cannot create Codex shadow home entry '${this.entryName}' because '${this.linkPath}' already exists and is not a symlink.`;
+    return `Cannot create Codex shadow home entry '${this.entryName}' because '${this.linkPath}' already exists and is not a symlink. Use an empty directory for Shadow home path, or set CODEX_HOME path to this directory and leave Shadow home path empty.`;
   }
 }
 
@@ -241,6 +268,41 @@ const removePrivateSymlink = Effect.fn("CodexHomeLayout.removePrivateSymlink")(f
     );
   }
 });
+
+const removeSharedLocalSymlink = Effect.fn("CodexHomeLayout.removeSharedLocalSymlink")(
+  function* (input: {
+    readonly fileSystem: FileSystem.FileSystem;
+    readonly sharedHomePath: string;
+    readonly effectiveHomePath: string;
+    readonly entryName: string;
+  }): Effect.fn.Return<void, CodexShadowHomeError, Path.Path> {
+    const path = yield* Path.Path;
+    const localPath = path.join(input.effectiveHomePath, input.entryName);
+    const state = yield* readLinkState({
+      ...input,
+      linkPath: localPath,
+    });
+    if (
+      state._tag === "Symlink" &&
+      path.resolve(path.dirname(localPath), state.target) ===
+        path.join(input.sharedHomePath, input.entryName)
+    ) {
+      yield* input.fileSystem.remove(localPath).pipe(
+        Effect.catchTags({
+          PlatformError: (cause) =>
+            new CodexShadowHomeFileSystemError({
+              sharedHomePath: input.sharedHomePath,
+              effectiveHomePath: input.effectiveHomePath,
+              operation: "remove",
+              path: localPath,
+              entryName: input.entryName,
+              cause,
+            }),
+        }),
+      );
+    }
+  },
+);
 
 const ensureSymlink = Effect.fn("CodexHomeLayout.ensureSymlink")(function* (input: {
   readonly fileSystem: FileSystem.FileSystem;
@@ -446,7 +508,14 @@ export const materializeCodexShadowHome = Effect.fn("materializeCodexShadowHome"
             effectiveHomePath,
             entryName,
           })
-        : Effect.void,
+        : SHADOW_LOCAL_ENTRY_NAMES.has(entryName)
+          ? removeSharedLocalSymlink({
+              fileSystem,
+              sharedHomePath: layout.sharedHomePath,
+              effectiveHomePath,
+              entryName,
+            })
+          : Effect.void,
     { discard: true },
   );
 
@@ -479,3 +548,66 @@ export function codexContinuationIdentity(layout: CodexHomeLayout) {
     continuationKey: layout.continuationKey,
   };
 }
+
+const decodeUnknownJson = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Unknown));
+
+const sha256Hex = Effect.fn("CodexHomeLayout.sha256Hex")(function* (value: string) {
+  const digest = yield* Digest.Digest;
+  const bytes = yield* digest.digest(Digest.sha256, new TextEncoder().encode(value));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+});
+
+function jwtAccountIdentity(token: unknown): string {
+  if (typeof token !== "string") return "";
+  const parts = token.split(".");
+  const payloadSegment = parts[1];
+  if (!payloadSegment) return "";
+  const decoded = decodeUnknownJson(Buffer.from(payloadSegment, "base64url").toString("utf8"));
+  if (Option.isNone(decoded)) return "";
+  const parsed = decoded.value;
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return "";
+  const record = parsed as Record<string, unknown>;
+  if (typeof record.sub === "string" && record.sub.trim().length > 0) return record.sub.trim();
+  if (typeof record.email === "string" && record.email.trim().length > 0) {
+    return record.email.trim();
+  }
+  return "";
+}
+
+/** Non-secret account fingerprint so token refreshes do not restart active sessions. */
+export const readCodexAuthFingerprint = Effect.fn("CodexHomeLayout.readCodexAuthFingerprint")(
+  function* (fileSystem: FileSystem.FileSystem, authJsonPath: string) {
+    const raw = yield* fileSystem
+      .readFileString(authJsonPath)
+      .pipe(Effect.orElseSucceed(() => null));
+    if (raw === null) return "missing";
+    const decoded = decodeUnknownJson(raw);
+    if (Option.isNone(decoded)) {
+      return `invalid:${yield* sha256Hex(raw)}`;
+    }
+    const parsed = decoded.value;
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+      return `invalid:${yield* sha256Hex(raw)}`;
+    }
+    const record = parsed as Record<string, unknown>;
+    const authMode = typeof record.auth_mode === "string" ? record.auth_mode.trim() : "";
+    const apiKeyHash =
+      typeof record.OPENAI_API_KEY === "string" && record.OPENAI_API_KEY.trim().length > 0
+        ? yield* sha256Hex(record.OPENAI_API_KEY.trim())
+        : "";
+    const tokens =
+      typeof record.tokens === "object" && record.tokens !== null && !Array.isArray(record.tokens)
+        ? (record.tokens as Record<string, unknown>)
+        : undefined;
+    const explicitAccountId =
+      typeof tokens?.account_id === "string" ? tokens.account_id.trim() : "";
+    const accountId =
+      explicitAccountId ||
+      jwtAccountIdentity(tokens?.id_token) ||
+      jwtAccountIdentity(tokens?.access_token);
+    if (authMode.length > 0 || accountId.length > 0 || apiKeyHash.length > 0) {
+      return `account:${authMode}:${accountId}:${apiKeyHash}`;
+    }
+    return `unknown:${yield* sha256Hex(raw)}`;
+  },
+);

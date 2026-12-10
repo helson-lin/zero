@@ -11,6 +11,8 @@ import { contextMenuSourceOf } from "../../contextMenuSource";
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
 import { useUiStateStore } from "../../uiStateStore";
 import { resolveSidebarFolderDot, resolveThreadLastVisitedAt } from "../Sidebar.logic";
+import { IssueGlyph } from "../issue/issuePresentation";
+import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
 import { ProjectFavicon } from "../ProjectFavicon";
 import { Button } from "../ui/button";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -45,6 +47,8 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
   hiddenThreads: readonly EnvironmentThreadShell[];
   onToggle: (group: SidebarProjectSnapshot) => void;
   onNewThread: (group: SidebarProjectSnapshot) => void;
+  onOpenPullRequests?: ((group: SidebarProjectSnapshot) => void) | undefined;
+  onOpenIssues?: ((group: SidebarProjectSnapshot) => void) | undefined;
   onContextMenu: (
     group: SidebarProjectSnapshot,
     position: { x: number; y: number },
@@ -53,7 +57,7 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
 }) {
   const gt = useGT();
   const m = useMessages();
-  const { group, collapsed, hiddenThreads } = props;
+  const { group, collapsed, hiddenThreads, onOpenPullRequests, onOpenIssues } = props;
   const rowId = sidebarFolderRowId(group.projectKey);
   const localLastVisitedAtById = useUiStateStore((state) => state.threadLastVisitedAtById);
   const hasHiddenThreads = hiddenThreads.length > 0;
@@ -71,6 +75,13 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
       )
     : null;
   const hasCount = collapsed && hiddenThreads.length > 0;
+  const actionCount = 1 + (onOpenPullRequests ? 1 : 0) + (onOpenIssues ? 1 : 0);
+  const spacerHoverWidthClass =
+    actionCount >= 3
+      ? "group-hover/project-folder:min-w-18 group-has-[[data-sidebar-action-for]:focus]/project-folder:min-w-18"
+      : actionCount === 2
+        ? "group-hover/project-folder:min-w-12 group-has-[[data-sidebar-action-for]:focus]/project-folder:min-w-12"
+        : "group-hover/project-folder:min-w-6 group-has-[[data-sidebar-action-for]:focus]/project-folder:min-w-6";
   return (
     <li
       data-testid="sidebar-project-folder"
@@ -104,10 +115,11 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
             <span className="sr-only">{m(FOLDER_DOT_LABEL[dot])}</span>
           </span>
         ) : null}
-        {/* Widens to the new-thread button while it shows; empty, it also gives back its flex gap. */}
+        {/* Widens to the trailing action buttons while they show; empty, it also gives back its flex gap. */}
         <span
           className={cn(
-            "flex min-w-0 shrink-0 justify-end group-hover/project-folder:min-w-4 group-has-[[data-sidebar-action-for]:focus]/project-folder:min-w-4 pointer-coarse:min-w-4",
+            "flex min-w-0 shrink-0 justify-end pointer-coarse:min-w-6",
+            spacerHoverWidthClass,
             !hasCount &&
               "-ml-2.5 group-hover/project-folder:ml-0 group-has-[[data-sidebar-action-for]:focus]/project-folder:ml-0 pointer-coarse:ml-0",
           )}
@@ -128,6 +140,54 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
       </button>
       {/* Sits over the count, which hides on hover or focus, and left of the chevron. */}
       <span className="absolute inset-y-0 right-6 flex items-center opacity-0 focus-within:opacity-100 group-hover/project-folder:opacity-100 pointer-coarse:opacity-100">
+        {onOpenPullRequests ? (
+          <span className="pointer-coarse:hidden">
+            <SharedTooltipTrigger
+              render={
+                <Button
+                  data-sidebar-action-for={rowId}
+                  size="icon-xs"
+                  variant="ghost-muted"
+                  aria-label={gt`Pull requests in ${{ project: group.displayName }}`}
+                  onClick={() => onOpenPullRequests(group)}
+                />
+              }
+              label={
+                <>
+                  <T>
+                    Pull requests in <Var>{group.displayName}</Var>
+                  </T>
+                </>
+              }
+            >
+              <PullRequestGlyph.pullRequest aria-hidden />
+            </SharedTooltipTrigger>
+          </span>
+        ) : null}
+        {onOpenIssues ? (
+          <span className="pointer-coarse:hidden">
+            <SharedTooltipTrigger
+              render={
+                <Button
+                  data-sidebar-action-for={rowId}
+                  size="icon-xs"
+                  variant="ghost-muted"
+                  aria-label={gt`Issues in ${{ project: group.displayName }}`}
+                  onClick={() => onOpenIssues(group)}
+                />
+              }
+              label={
+                <>
+                  <T>
+                    Issues in <Var>{group.displayName}</Var>
+                  </T>
+                </>
+              }
+            >
+              <IssueGlyph.issue aria-hidden />
+            </SharedTooltipTrigger>
+          </span>
+        ) : null}
         <SharedTooltipTrigger
           render={
             <Button

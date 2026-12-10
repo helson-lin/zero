@@ -45,6 +45,8 @@ import type {
   ScopedThreadRef,
   ServerProvider,
   ThreadId,
+  UsageLimitSourceSnapshots,
+  UsageLimitsReport,
 } from "@t3tools/contracts";
 import {
   EnvironmentRequestInvalidError,
@@ -59,6 +61,7 @@ import {
   PRIMARY_LOCAL_ENVIRONMENT_ID,
 } from "@t3tools/contracts";
 import type { EnvironmentConnectionPresentation } from "@t3tools/client-runtime/connection";
+import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
 import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
@@ -344,9 +347,13 @@ import {
 } from "./preparingComposerImages";
 import { HELD_COMPOSER_SEND_BANNER_ID } from "./ComposerHeldSendBanner";
 import { ComposerControlsBar } from "./ComposerControlsBar";
+import { ComposerStatusMetrics } from "./ComposerStatusMetrics";
+import { ComposerUsageLimitsPopover } from "./ComposerUsageLimits";
 import { composerCommandKeyHandler } from "./composerCommandKey";
 import { promptSuggestionToAccept, usePromptSuggestion } from "./usePromptSuggestion";
 import { useFreshSessionArmed } from "./freshSessionArms";
+
+const EMPTY_USAGE_LIMIT_SOURCES: UsageLimitSourceSnapshots = [];
 
 function consumePasteAsTextShortcut(deadline: { current: number }): boolean {
   const armed = Date.now() <= deadline.current;
@@ -468,6 +475,16 @@ export interface ChatComposerProps {
   keepFullHistory: boolean;
   onToggleKeepFullHistory: () => void;
   onUsageLimitsCommand?: (() => void) | undefined;
+  contextWindow?: ContextWindowSnapshot | null | undefined;
+  usageLimitSources?: UsageLimitSourceSnapshots | undefined;
+  usageModel?: string | null | undefined;
+  canCompactContext?: boolean | undefined;
+  usageLimitsReport?: UsageLimitsReport | null | undefined;
+  usageLimitsNow?: number | null | undefined;
+  usageLimitsOpen?: boolean | undefined;
+  onOpenUsageLimits?: (() => void) | undefined;
+  onUsageLimitsOpenChange?: ((open: boolean) => void) | undefined;
+  onUsageLimitsRefreshNow?: (() => void) | undefined;
   sideChatAvailable?: boolean;
   sideChatDisabledReason?: string | null;
   /** Arms a fresh session for the next message; absent where `/clear` is unavailable. */
@@ -687,6 +704,16 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     onPageScrollKeyUp,
     onPageScrollRelease,
     onCompactContext,
+    contextWindow,
+    usageLimitSources,
+    usageModel,
+    canCompactContext,
+    usageLimitsReport,
+    usageLimitsNow,
+    usageLimitsOpen,
+    onOpenUsageLimits,
+    onUsageLimitsOpenChange,
+    onUsageLimitsRefreshNow,
     onSend,
     onSteerNextQueuedMessage,
     captureDetachedSend,
@@ -1237,6 +1264,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const [isComposerFocused, setIsComposerFocused] = useState(false);
   const [composerSubmissionError, setComposerSubmissionError] = useState<string | null>(null);
   const [composerMenuAnchor, setComposerMenuAnchor] = useState<HTMLDivElement | null>(null);
+  const [limitPillsAnchorEl, setLimitPillsAnchorEl] = useState<HTMLElement | null>(null);
+  const [rightActionsAnchorEl, setRightActionsAnchorEl] = useState<HTMLElement | null>(null);
   const [hasWrappedPrompt, observeWrappedPrompt] = useComposerMultilinePrompt();
   const hasMultilinePrompt = prompt.includes("\n") || hasWrappedPrompt;
   // A pending question stays expanded: its card moves into the banner dock,
@@ -4308,7 +4337,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
             data-chat-composer-surface="true"
             data-chat-composer-mobile-collapsed={isComposerCollapsedMobile ? "true" : "false"}
             className={cn(
-              "rounded-2xl transition-[background-color] duration-200",
+              "rounded-2xl transition-[background-color] duration-200 group-data-context-row/composer-surface:rounded-xl",
               "in-data-[thread-context-over]:bg-accent/45 in-data-[thread-context-over]:ring-1 in-data-[thread-context-over]:ring-inset in-data-[thread-context-over]:ring-primary/70",
               isDragOverComposer ? "bg-accent/45 ring-1 ring-inset ring-primary/70" : null,
               projectSelectionRequired ? "opacity-75" : null,
@@ -4408,7 +4437,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
               }}
               data-chat-composer-body="true"
               className={cn(
-                "relative px-4 pb-2",
+                "relative px-4 pb-2.5",
                 "pt-3.5 sm:pt-4",
                 isComposerCollapsedMobile && "hidden",
               )}
@@ -4627,7 +4656,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
               <div
                 data-chat-composer-footer="true"
                 className={cn(
-                  "flex min-w-0 flex-nowrap items-center overflow-visible px-2 pb-2",
+                  "flex min-w-0 flex-nowrap items-center justify-between gap-2 overflow-visible px-2.5 pb-2",
                   pendingUserInputs.length > 0 && "pt-2",
                   showMobilePendingAnswerActions &&
                     speechInput.state.phase === "idle" &&
@@ -4635,27 +4664,49 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                 )}
               >
                 {composerAttachButton && !dictationTakesFooter ? (
-                  <div className="me-2">{composerAttachButton}</div>
+                  <div className="shrink-0">{composerAttachButton}</div>
                 ) : null}
                 <div
+                  ref={attachExpandedComposerControls}
+                  data-chat-composer-controls="footer"
+                  data-chat-composer-footer-controls="true"
+                  className={cn(
+                    "relative flex min-w-0 flex-1 items-center justify-start gap-1",
+                    dictationTakesFooter && "hidden",
+                  )}
+                >
+                  {composerControls}
+                </div>
+                <div
+                  ref={setRightActionsAnchorEl}
                   data-chat-composer-actions="right"
                   data-chat-composer-transition-actions="true"
                   data-chat-composer-primary-actions-compact={
                     isComposerPrimaryActionsCompact ? "true" : "false"
                   }
-                  className="flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-2"
+                  className={cn(
+                    "flex shrink-0 flex-nowrap items-center justify-end gap-1.5",
+                    dictationTakesFooter && "min-w-0 flex-1",
+                  )}
                 >
-                  <div
-                    ref={attachExpandedComposerControls}
-                    data-chat-composer-controls="footer"
-                    data-chat-composer-footer-controls="true"
-                    className={cn(
-                      "relative flex min-w-0 flex-1 items-center justify-end gap-0.5",
-                      dictationTakesFooter && "hidden",
-                    )}
-                  >
-                    {composerControls}
-                  </div>
+                  {!dictationTakesFooter ? (
+                    <ComposerStatusMetrics
+                      environmentId={environmentId}
+                      threadId={activeThreadId}
+                      isServerThread={routeKind === "server"}
+                      providerInstanceId={selectedInstanceId ?? null}
+                      model={usageModel ?? selectedModel ?? null}
+                      providers={providerStatuses}
+                      sources={usageLimitSources ?? EMPTY_USAGE_LIMIT_SOURCES}
+                      contextWindow={contextWindow ?? null}
+                      canCompactContext={canCompactContext ?? false}
+                      compactDisabled={compactDisabled}
+                      onCompactContext={onCompactContext}
+                      usageLimitsOpen={usageLimitsOpen}
+                      onLimitPillsRef={setLimitPillsAnchorEl}
+                      {...(onOpenUsageLimits ? { onOpenUsageLimits } : {})}
+                    />
+                  ) : null}
                   <ComposerFooterPrimaryActions
                     // Stop state belongs to one thread; the composer stays mounted across threads.
                     key={`${environmentId}:${activeThreadId ?? "new"}`}
@@ -4768,6 +4819,20 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
             }
           />
         </Suspense>
+      ) : null}
+      {onUsageLimitsOpenChange ? (
+        <ComposerUsageLimitsPopover
+          open={Boolean(usageLimitsOpen)}
+          onOpenChange={onUsageLimitsOpenChange}
+          report={usageLimitsReport ?? null}
+          now={usageLimitsNow ?? 0}
+          environmentId={environmentId}
+          providers={providerStatuses}
+          sources={usageLimitSources ?? EMPTY_USAGE_LIMIT_SOURCES}
+          pillsAnchorEl={limitPillsAnchorEl}
+          fallbackAnchorEl={rightActionsAnchorEl}
+          onRefreshNow={onUsageLimitsRefreshNow ?? (() => {})}
+        />
       ) : null}
     </>
   );

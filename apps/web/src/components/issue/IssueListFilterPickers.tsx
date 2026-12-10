@@ -73,13 +73,15 @@ export function IssueFiltersMenu(props: {
   const scopes = open ? props.scopes : [];
   return (
     <Menu onOpenChange={setOpen}>
-      <MenuTrigger render={<Button variant="outline" />}>
-        <ListFilterIcon className="size-4" />
+      <MenuTrigger
+        render={<Button variant="segmented" size="compact" data-active={count > 0 || undefined} />}
+      >
+        <ListFilterIcon />
         <span>
           <T>Filters</T>
         </span>
         {count > 0 ? (
-          <span className="rounded-full bg-muted px-1.5 text-xs text-muted-foreground tabular-nums">
+          <span className="rounded-full bg-muted px-1.5 text-2xs font-medium text-foreground tabular-nums">
             {count}
           </span>
         ) : null}

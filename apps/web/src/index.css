@@ -128,7 +128,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --glass-opacity: 80%;
   --glass-saturation: 1.14;
   --desktop-window-right-resize-inset: 0px;
-  --workspace-topbar-height: 52px;
+  --workspace-window-topbar-height: 52px;
+  --workspace-topbar-height: var(--workspace-window-topbar-height);
   --workspace-controls-top: 0px;
   --workspace-titlebar-control-size: 2rem;
   --workspace-titlebar-control-gap: 0.75rem;
@@ -140,7 +141,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --workspace-controls-right: calc(env(safe-area-inset-right) + 0.75rem);
   --workspace-native-controls-inset: 0px;
   --workspace-titlebar-scroll-fade-height: 1.5rem;
-  --chat-content-max-width: 46rem;
+  --chat-content-max-width: 48rem;
   --html-preview-max-width: var(--chat-content-max-width);
   --thread-details-panel-width: 17.5rem;
   /* The prompt on phones: iOS zooms into any input under 16px on focus. */
@@ -168,7 +169,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
 
 .wco {
   --native-titlebar-height: env(titlebar-area-height, 0px);
-  --workspace-topbar-height: max(40px, env(titlebar-area-height, 52px));
+  --workspace-window-topbar-height: max(40px, env(titlebar-area-height, 52px));
+  --workspace-topbar-height: var(--workspace-window-topbar-height);
   --workspace-controls-top: env(titlebar-area-y, 0px);
   --workspace-controls-left: calc(env(titlebar-area-x, 0px) + var(--workspace-controls-left-inset));
   --workspace-controls-right: calc(
@@ -177,6 +179,12 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --workspace-native-controls-inset: calc(
     100vw - env(titlebar-area-width, 100vw) - env(titlebar-area-x, 0px) + 0.75rem
   );
+}
+
+@media (width >= 48rem) {
+  [data-variant="inset"] ~ [data-slot="sidebar-inset"] {
+    --workspace-topbar-height: max(2rem, calc(var(--workspace-window-topbar-height) - 18px));
+  }
 }
 
 /* The font tokens are declared outside the inline theme so utilities reference
@@ -210,8 +218,9 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   /* The composer's elevation: a soft drop pulled in under the surface, shared
      by the composer, its context strip and attached banners. */
-  --shadow-composer: 0 1px 2px rgb(0 0 0 / 5%);
-  --shadow-composer-dark: 0 14px 32px -18px rgb(0 0 0 / 75%);
+  --shadow-composer: 0 6px 20px -8px rgb(15 23 42 / 11%), 0 1px 4px rgb(15 23 42 / 5%);
+  --shadow-composer-dark: 0 4px 16px -6px rgb(0 0 0 / 34%), 0 12px 28px -14px rgb(0 0 0 / 42%);
+  --shadow-inset-canvas: var(--inset-canvas-shadow);
   /* Overlap the lower toolbar backdrop by one pixel to cover the composer seam. */
   --spacing-composer-seam: calc(var(--spacing) * 4 - 1px);
   /* Dark-mode shade where an attached surface meets the composer: 10px of
@@ -298,6 +307,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --color-message-action-foreground: var(--message-action-foreground);
   --color-message-action-hover: var(--message-action-hover);
   --color-sidebar: var(--sidebar);
+  --color-inset-canvas: var(--inset-canvas-bg);
   --color-sidebar-foreground: var(--contrast-sidebar-foreground);
   --color-sidebar-muted-foreground: var(--contrast-sidebar-muted-foreground);
   --color-sidebar-control-surface: var(--sidebar-control-surface);
@@ -543,10 +553,11 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   );
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  box-shadow: var(--dropdown-glass-shadow);
   border: 1px solid
     color-mix(
       in srgb,
-      color-mix(in srgb, var(--contrast-foreground) 10%, transparent),
+      color-mix(in srgb, var(--contrast-foreground) 5%, transparent),
       var(--foreground) var(--appearance-contrast-border-boost)
     );
 
@@ -616,8 +627,14 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
    behavior composable without tying it to the global components layer. */
 @utility sidebar-stage-backdrop {
   --stage-fade: var(--sidebar-stage-fade, var(--app-chrome-background));
-  mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 92%);
-  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 92%);
+  mask-image:
+    linear-gradient(to bottom, black 0%, black 55%, transparent 92%),
+    linear-gradient(to right, black 0%, black 70%, transparent 100%);
+  mask-composite: intersect;
+  -webkit-mask-image:
+    linear-gradient(to bottom, black 0%, black 55%, transparent 92%),
+    linear-gradient(to right, black 0%, black 70%, transparent 100%);
+  -webkit-mask-composite: source-in;
 
   &::after {
     content: "";
@@ -1214,9 +1231,9 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
 :root {
   color-scheme: light;
   --radius: 0.5rem;
-  --background: var(--color-zinc-25);
-  --app-chrome-background: var(--background);
-  --toolbar-background: var(--app-chrome-background);
+  --background: #ffffff;
+  --app-chrome-background: var(--sidebar);
+  --toolbar-background: var(--background);
   --toolbar-foreground: var(--foreground);
   --toolbar-border: var(--border);
   --toolbar-control: var(--popover);
@@ -1251,6 +1268,9 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --error-surface: color-mix(in srgb, var(--error) 8%, transparent);
   --destructive: var(--error);
   --border: var(--color-zinc-200);
+  --inset-canvas-shadow: 0 2px 10px -2px rgb(15 23 42 / 8%), 0 1px 2px rgb(15 23 42 / 4%);
+  --dropdown-glass-shadow:
+    0 10px 26px -10px rgb(15 23 42 / 12%), 0 24px 52px -18px rgb(15 23 42 / 14%);
   --input: var(--color-zinc-300);
   --ring: var(--primary);
   --destructive-foreground: var(--error-foreground);
@@ -1272,11 +1292,12 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --update-foreground: var(--primary);
   /* Keep every sidebar primitive on the same light surface hierarchy, including
      portaled mobile sheets and settings navigation outside the app sidebar. */
-  --sidebar: var(--color-zinc-50);
+  --sidebar: #f3f3f3;
+  --inset-canvas-bg: var(--background);
   --sidebar-foreground: var(--foreground);
   --sidebar-muted-foreground: var(--muted-foreground);
-  --sidebar-control-surface: var(--color-zinc-100);
-  --sidebar-row-hover: var(--color-zinc-25);
+  --sidebar-control-surface: #e8e8e8;
+  --sidebar-row-hover: #eaeaea;
   --sidebar-row-active: var(--color-white);
   --sidebar-row-selected: var(--color-white);
   --sidebar-border: var(--border);
@@ -1290,31 +1311,30 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
 
   @variant dark {
     color-scheme: dark;
-    /* The canvas is true black, matching the sidebar. Raised surfaces keep the tone they had
-       over neutral-950, so cards, popovers, and the composer still lift. Borders and hover
-       states provide separation without milky gray fills. */
-    --background: #000;
-    --surface-raised: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
+    --background: #282a36;
+    --surface-raised: color-mix(in srgb, #282a36 93%, var(--color-white));
     --foreground: var(--color-neutral-100);
-    --card: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
+    --card: color-mix(in srgb, #282a36 93%, var(--color-white));
     --card-foreground: var(--color-neutral-100);
-    --popover: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
+    --popover: color-mix(in srgb, #282a36 93%, var(--color-white));
     --popover-foreground: var(--color-neutral-100);
     --primary: oklch(0.571 0.21 264);
-    --secondary: --alpha(var(--color-white) / 3%);
+    --secondary: --alpha(var(--color-white) / 5%);
     --secondary-foreground: var(--color-neutral-100);
-    --muted: --alpha(var(--color-white) / 3%);
-    --muted-foreground: var(--color-neutral-400);
-    --accent: --alpha(var(--color-white) / 4%);
+    --muted: --alpha(var(--color-white) / 5%);
+    --muted-foreground: #9aa0b8;
+    --accent: --alpha(var(--color-white) / 7%);
     --accent-foreground: var(--color-neutral-100);
     /* A user turn sits above the composer tone, level with the selected sidebar row. */
-    --message-surface: color-mix(in srgb, var(--color-neutral-950) 92%, var(--color-white));
+    --message-surface: color-mix(in srgb, #282a36 88%, var(--color-white));
     --error: color-mix(in srgb, var(--color-red-500) 90%, var(--color-white));
     --error-foreground: var(--color-red-400);
     --tool-error-icon: #fca5a5;
     --error-surface: color-mix(in srgb, var(--error) 16%, transparent);
     --border: --alpha(var(--color-white) / 8%);
-    --input: --alpha(var(--color-white) / 11%);
+    --inset-canvas-shadow: 0 2px 10px -2px rgb(0 0 0 / 30%), 0 1px 2px rgb(0 0 0 / 18%);
+    --dropdown-glass-shadow: 0 10px 28px -10px rgb(0 0 0 / 52%), 0 28px 64px -18px rgb(0 0 0 / 68%);
+    --input: --alpha(var(--color-white) / 14%);
     --info-foreground: var(--color-blue-400);
     --read-aloud-block: color-mix(in srgb, var(--info) 22%, transparent);
     --read-aloud-word: color-mix(in srgb, var(--info) 55%, transparent);
@@ -1323,12 +1343,13 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     --warning-foreground: var(--color-amber-400);
     --warning-surface: color-mix(in srgb, var(--warning) 16%, transparent);
     --update-foreground: var(--color-blue-400);
-    --sidebar: var(--card);
-    --sidebar-control-surface: var(--muted);
-    --sidebar-row-hover: var(--accent);
-    --sidebar-row-active: var(--accent);
-    --sidebar-row-selected: var(--muted);
-    --sidebar-stage-fade: var(--card);
+    --inset-canvas-bg: var(--background);
+    --sidebar: #21222c;
+    --sidebar-control-surface: #2d2f3d;
+    --sidebar-row-hover: --alpha(var(--color-white) / 6%);
+    --sidebar-row-active: --alpha(var(--color-white) / 11%);
+    --sidebar-row-selected: --alpha(var(--color-white) / 9%);
+    --sidebar-stage-fade: #21222c;
     --terminal-cursor: rgb(180 203 255);
     --terminal-selection-background: rgb(180 203 255 / 25%);
   }
@@ -1338,7 +1359,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
    zinc hierarchy: zinc-50 navigation, zinc-25 hover, and white selected/raised
    surfaces. */
 [data-app-sidebar] {
-  --background: var(--color-zinc-25);
+  --background: #ffffff;
   --foreground: var(--color-zinc-900);
   --card: var(--color-white);
   --card-foreground: var(--color-zinc-900);
@@ -1348,38 +1369,38 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --muted-foreground: var(--color-zinc-500);
   --border: var(--color-zinc-200);
   --input: var(--color-zinc-300);
-  --sidebar: var(--color-zinc-50);
+  --sidebar: #f3f3f3;
   --sidebar-foreground: var(--color-zinc-900);
   --sidebar-muted-foreground: var(--color-zinc-500);
-  --sidebar-control-surface: var(--color-zinc-100);
-  --sidebar-row-hover: var(--color-zinc-25);
+  --sidebar-control-surface: #e8e8e8;
+  --sidebar-row-hover: #eaeaea;
   --sidebar-row-active: var(--color-white);
   --sidebar-row-selected: var(--color-white);
   --sidebar-border: var(--color-zinc-200);
   --sidebar-stage-fade: var(--sidebar);
 
   @variant dark {
-    --background: #000;
+    --background: #282a36;
     --foreground: #f1f3f7;
-    --card: #000;
+    --card: color-mix(in srgb, #282a36 93%, var(--color-white));
     --card-foreground: var(--foreground);
-    --accent: #191a1d;
+    --accent: #343746;
     --accent-foreground: #f7f9ff;
-    --muted: #0a0a0a;
-    --muted-foreground: #a3a3a3;
+    --muted: #2d2f3d;
+    --muted-foreground: #9aa0b8;
     --border: rgb(255 255 255 / 8%);
-    --input: rgb(255 255 255 / 18%);
-    --sidebar: var(--card);
+    --input: rgb(255 255 255 / 16%);
+    --sidebar: #21222c;
     --sidebar-foreground: var(--foreground);
     --sidebar-muted-foreground: var(--muted-foreground);
-    --sidebar-control-surface: var(--muted);
-    --sidebar-row-hover: color-mix(in srgb, var(--contrast-foreground) 8%, transparent);
+    --sidebar-control-surface: #2d2f3d;
+    --sidebar-row-hover: color-mix(in srgb, var(--contrast-foreground) 7%, transparent);
     --sidebar-row-active: color-mix(in srgb, var(--contrast-foreground) 11%, transparent);
-    --sidebar-row-selected: color-mix(in srgb, var(--contrast-foreground) 7%, transparent);
+    --sidebar-row-selected: color-mix(in srgb, var(--contrast-foreground) 9%, transparent);
     --sidebar-border: var(--border);
-    --sidebar-stage-fade: var(--card);
+    --sidebar-stage-fade: #21222c;
     /* Row metadata sits a step below read titles (75% white). */
-    --secondary-label: #8f8f8f;
+    --secondary-label: #8a90a8;
   }
 }
 
@@ -1474,7 +1495,7 @@ html[data-theme-id]:not([data-theme-id=""]) {
   --warning-surface: var(--app-theme-warning-surface);
   --update: var(--app-theme-update);
   --update-foreground: var(--app-theme-update-foreground);
-  --border: var(--app-theme-border);
+  --border: color-mix(in srgb, var(--app-theme-border) 55%, transparent);
   --input: var(--app-theme-input);
   --ring: var(--app-theme-focus);
   --sidebar: var(--app-theme-sidebar);
@@ -1492,6 +1513,12 @@ html[data-theme-id]:not([data-theme-id=""]) {
   --terminal-foreground: var(--app-theme-terminal-foreground);
   --terminal-cursor: var(--app-theme-terminal-cursor);
   --terminal-selection-background: var(--app-theme-terminal-selection-background);
+  --inset-canvas-bg: var(--app-theme-canvas);
+
+  @variant dark {
+    --sidebar: color-mix(in srgb, var(--app-theme-canvas) 88%, black);
+    --sidebar-stage-fade: var(--sidebar);
+  }
 }
 
 /* Theme-token dependency probes are restored synchronously, before paint. Keep
@@ -1667,7 +1694,7 @@ html[data-theme-id] [data-app-sidebar] {
   --muted: var(--app-theme-muted);
   --muted-foreground: var(--app-theme-muted-foreground);
   --secondary-label: var(--app-theme-secondary-label);
-  --border: var(--app-theme-border);
+  --border: color-mix(in srgb, var(--app-theme-border) 55%, transparent);
   --input: var(--app-theme-input);
   --sidebar: var(--app-theme-sidebar);
   --sidebar-foreground: var(--app-theme-sidebar-foreground);
@@ -1678,9 +1705,12 @@ html[data-theme-id] [data-app-sidebar] {
   --sidebar-row-selected: var(--app-theme-sidebar-row-selected);
   --sidebar-border: var(--app-theme-sidebar-border);
   --sidebar-stage-fade: var(--app-theme-sidebar);
+  --inset-canvas-bg: var(--app-theme-canvas);
   border-color: color-mix(in srgb, var(--contrast-sidebar-foreground) 10%, transparent);
 
   @variant dark {
+    --sidebar: color-mix(in srgb, var(--app-theme-canvas) 88%, black);
+    --sidebar-stage-fade: var(--sidebar);
     border-color: color-mix(in srgb, var(--contrast-sidebar-foreground) 8%, transparent);
   }
 }

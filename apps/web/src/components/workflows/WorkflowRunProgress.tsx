@@ -7,7 +7,7 @@ import { useGT, useMessages } from "gt-react";
 
 import { cn } from "../../lib/utils";
 
-const SLOTS = 8;
+const SLOTS = 6;
 // Past this long without a change, a run that says it is working is worth a second look.
 const QUIET_MS = 15 * 60_000;
 
@@ -17,6 +17,13 @@ const DOT_TONE: Record<WorkflowRunTone, string> = {
   working: "bg-info border-info",
   quiet: "bg-muted-foreground border-muted-foreground",
   done: "bg-success border-success",
+};
+const ACTIVE_HALO: Record<WorkflowRunTone, string> = {
+  input: "ring-warning/25",
+  failed: "ring-destructive/25",
+  working: "ring-info/25",
+  quiet: "ring-muted-foreground/20",
+  done: "ring-success/25",
 };
 export const WORKFLOW_TONE_TEXT: Record<WorkflowRunTone, string> = {
   input: "text-warning-foreground",
@@ -41,18 +48,18 @@ export function WorkflowRunTrack({
   return (
     <span
       aria-hidden
-      className={cn("relative flex w-14 shrink-0 items-center justify-between", className)}
+      className={cn("relative flex w-16 shrink-0 items-center justify-between", className)}
     >
-      <span className="absolute inset-x-0.5 top-1/2 h-px -translate-y-1/2 bg-border" />
+      <span className="absolute inset-x-1 top-1/2 h-px -translate-y-1/2 bg-border/80" />
       {Array.from({ length: SLOTS }, (_, index) => (
         <span
           key={index}
           className={cn(
             "relative rounded-full border",
             !ended && index === filled
-              ? cn("size-2 bg-background bg-clip-content p-px ring-2", DOT_TONE[tone])
+              ? cn("size-2 border-background ring-3", DOT_TONE[tone], ACTIVE_HALO[tone])
               : index < filled
-                ? cn("size-1.5", ended ? DOT_TONE[tone] : "border-foreground/70 bg-foreground/70")
+                ? cn("size-1.5", ended ? DOT_TONE[tone] : "border-foreground/65 bg-foreground/65")
                 : "size-1.5 border-border bg-background",
           )}
         />

@@ -759,8 +759,8 @@ export function IssuesPage() {
 
           <div className="topbar-scroll-fade scrollbar-gutter-both min-h-0 flex-1 overflow-y-auto">
             <WorkspacePageContainer width="expanded" className="min-h-full gap-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="min-w-0 basis-full @lg/issue-list:min-w-48 @lg/issue-list:basis-0 @lg/issue-list:flex-1">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                <div className="min-w-0 basis-full @2xl/issue-list:min-w-48 @2xl/issue-list:basis-0 @2xl/issue-list:flex-1">
                   <PullRequestSearchInput
                     value={search.q ?? ""}
                     label={gt`Search issues`}
@@ -773,67 +773,73 @@ export function IssuesPage() {
                     onSubmit={(q) => updateSearch({ q: q || undefined })}
                   />
                 </div>
-                <PullRequestCompactFilterMenu
-                  label={gt`Sort issues`}
-                  triggerIcon={<ArrowDownUpIcon aria-hidden className="size-4" />}
-                  triggerLabel={gt({ context: "verb, button that sorts a list" })`Sort`}
-                  outlined
-                  value={search.order ?? "updated"}
-                  options={resolveFilterOptions(SORT_OPTIONS, resolve)}
-                  onChange={(order) =>
-                    updateSearch({ order: order === "created" ? "created" : undefined })
-                  }
-                />
-                <IssueFiltersMenu
-                  state={search.status}
-                  stateOptions={resolveFilterOptions(STATE_TABS, resolve)}
-                  onState={(status) => updateSearch({ status })}
-                  involvement={search.who}
-                  involvementOptions={resolveFilterOptions(INVOLVEMENT_TABS, resolve)}
-                  onInvolvement={(who) => updateSearch({ who })}
-                  scopes={filterScopes}
-                  labels={search.label ?? []}
-                  onLabels={(label) => updateSearch({ label })}
-                  assignee={search.assignee}
-                  onAssignee={(assignee) => updateSearch({ assignee })}
-                  projects={filterProjects}
-                  hiddenProjects={hiddenProjects}
-                  onHiddenProjects={(hideProjects) => updateSearch({ hideProjects })}
-                />
-                <SavedViewsMenu
-                  kind={ISSUE_SAVED_VIEWS}
-                  preferences={search}
-                  onApply={(view) =>
-                    // Explicit clears replace the old list scope; the selected issue stays open.
-                    updateSearch({
-                      who: view.who,
-                      status: view.status,
-                      hideProjects: view.hideProjects,
-                      host: view.host,
-                      q: view.q,
-                      label: view.label,
-                      assignee: view.assignee,
-                      order: view.order,
-                    })
-                  }
-                />
-                {hostOptions.length > 1 ? (
-                  <FilterMenu
-                    label={gt`Filter by tracker`}
-                    value={search.host ?? ""}
-                    options={hostOptions}
-                    onChange={(host) => updateSearch({ host: host || undefined })}
-                  />
-                ) : null}
-                <Button
-                  size="icon"
-                  variant="outline"
-                  aria-label={gt`Refresh issues`}
-                  onClick={list.refresh}
-                  disabled={list.isPending}
-                >
-                  <RefreshIcon size="md" refreshing={list.isPending} />
-                </Button>
+                <div className="flex min-w-0 flex-1 items-center gap-1.5 @2xl/issue-list:flex-none">
+                  <div className="flex min-w-0 flex-wrap items-center gap-0.5 rounded-lg bg-input/40 p-0.5">
+                    <PullRequestCompactFilterMenu
+                      segmented
+                      label={gt`Sort issues`}
+                      triggerIcon={<ArrowDownUpIcon aria-hidden />}
+                      triggerLabel={gt({ context: "verb, button that sorts a list" })`Sort`}
+                      active={search.order === "created"}
+                      value={search.order ?? "updated"}
+                      options={resolveFilterOptions(SORT_OPTIONS, resolve)}
+                      onChange={(order) =>
+                        updateSearch({ order: order === "created" ? "created" : undefined })
+                      }
+                    />
+                    <IssueFiltersMenu
+                      state={search.status}
+                      stateOptions={resolveFilterOptions(STATE_TABS, resolve)}
+                      onState={(status) => updateSearch({ status })}
+                      involvement={search.who}
+                      involvementOptions={resolveFilterOptions(INVOLVEMENT_TABS, resolve)}
+                      onInvolvement={(who) => updateSearch({ who })}
+                      scopes={filterScopes}
+                      labels={search.label ?? []}
+                      onLabels={(label) => updateSearch({ label })}
+                      assignee={search.assignee}
+                      onAssignee={(assignee) => updateSearch({ assignee })}
+                      projects={filterProjects}
+                      hiddenProjects={hiddenProjects}
+                      onHiddenProjects={(hideProjects) => updateSearch({ hideProjects })}
+                    />
+                    <SavedViewsMenu
+                      kind={ISSUE_SAVED_VIEWS}
+                      preferences={search}
+                      onApply={(view) =>
+                        // Explicit clears replace the old list scope; the selected issue stays open.
+                        updateSearch({
+                          who: view.who,
+                          status: view.status,
+                          hideProjects: view.hideProjects,
+                          host: view.host,
+                          q: view.q,
+                          label: view.label,
+                          assignee: view.assignee,
+                          order: view.order,
+                        })
+                      }
+                    />
+                    {hostOptions.length > 1 ? (
+                      <FilterMenu
+                        label={gt`Filter by tracker`}
+                        value={search.host ?? ""}
+                        options={hostOptions}
+                        onChange={(host) => updateSearch({ host: host || undefined })}
+                      />
+                    ) : null}
+                  </div>
+                  <Button
+                    size="icon"
+                    variant="ghost-muted"
+                    className="ms-auto @2xl/issue-list:ms-0"
+                    aria-label={gt`Refresh issues`}
+                    onClick={list.refresh}
+                    disabled={list.isPending}
+                  >
+                    <RefreshIcon size="sm" refreshing={list.isPending} />
+                  </Button>
+                </div>
               </div>
               {listBody}
             </WorkspacePageContainer>
@@ -971,9 +977,14 @@ function FilterMenu<Value extends string>({
   if (!current) return null;
   return (
     <Menu>
-      <MenuTrigger aria-label={`${label}: ${current.label}`} render={<Button variant="outline" />}>
+      <MenuTrigger
+        aria-label={`${label}: ${current.label}`}
+        render={
+          <Button variant="segmented" size="compact" data-active={value !== "" || undefined} />
+        }
+      >
         <PullRequestFilterOptionIcon option={current} />
-        <span className="truncate">{current.label}</span>
+        <span className="max-w-40 truncate">{current.label}</span>
       </MenuTrigger>
       <MenuPopup align="start">
         <MenuRadioGroup value={value} onValueChange={(next) => onChange(next as Value)}>

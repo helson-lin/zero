@@ -132,6 +132,23 @@ export const WorkflowSummary = Schema.Struct({
   version: Schema.Number,
   /** In words: "every 1h", "daily at 09:00", "webhook issues". Empty when only started by hand. */
   triggers: Schema.Array(Schema.String),
+  schedules: Schema.optional(
+    Schema.Array(
+      Schema.Struct({
+        schedule: Schema.Union([
+          Schema.Struct({ type: Schema.Literal("interval"), everyMs: Schema.Number }),
+          Schema.Struct({
+            type: Schema.Literal("fixed_time"),
+            timeOfDay: Schema.String,
+            weekdays: Schema.optional(Schema.Array(Schema.Number)),
+          }),
+        ]),
+        nextAt: Schema.optional(Schema.String),
+      }),
+    ),
+  ),
+  timeZone: Schema.optional(Schema.String),
+  acceptsSchedule: Schema.optional(Schema.Boolean),
   /** The kinds of question it declares, in that order, each with its label. Absent when none. */
   asks: Schema.optional(Schema.Array(Schema.Struct({ kind: Schema.String, label: Schema.String }))),
 });
@@ -179,6 +196,7 @@ export type WorkflowDefinitionFiles = typeof WorkflowDefinitionFiles.Type;
 export const WorkflowDefinitionGetInput = Schema.Struct({});
 /** A file by its name in the folder. Saving a name that is not there yet makes the file. */
 export const WorkflowDefinitionSaveInput = Schema.Struct({
+  expectedSource: Schema.optional(Schema.String),
   name: Schema.String,
   source: Schema.String,
 });
@@ -225,6 +243,7 @@ export type WorkflowRunsSnapshot = typeof WorkflowRunsSnapshot.Type;
 
 /** What changed in the runs list since the last frame a watcher was sent. */
 export const WorkflowRunsChange = Schema.TaggedStruct("changed", {
+  workflows: Schema.optional(Schema.Array(WorkflowSummary)),
   /** Runs new to the list or different from what was last sent. */
   runs: Schema.Array(WorkflowRun),
   /** Runs that left the list. */
@@ -241,7 +260,7 @@ export const WorkflowRunsChange = Schema.TaggedStruct("changed", {
  * A frame of `workflows.subscribe`: the whole list, or with `changes` asked for, what changed
  * since the last frame. A server older than `changes` ignores it and sends whole lists.
  */
-export const WorkflowRunsUpdate = Schema.Union([WorkflowRunsSnapshot, WorkflowRunsChange]);
+export const WorkflowRunsUpdate = Schema.Union([WorkflowRunsChange, WorkflowRunsSnapshot]);
 export type WorkflowRunsUpdate = typeof WorkflowRunsUpdate.Type;
 
 /** The list once `update` is applied, in the order the server lists runs: newest first. */
@@ -270,6 +289,7 @@ export function applyWorkflowRunsUpdate(
   );
   return {
     ...base,
+    workflows: update.workflows ?? base.workflows,
     runs,
     questions,
     ...(update.unlisted === undefined ? {} : { unlisted: update.unlisted }),

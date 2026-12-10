@@ -1,5 +1,7 @@
+import { Schema } from "effect";
 import {
   applyWorkflowRunsUpdate,
+  WorkflowRunsUpdate,
   type WorkflowQuestion,
   type WorkflowRun,
   type WorkflowStep,
@@ -28,6 +30,8 @@ import {
   workflowSaidStart,
   workflowTriggerLine,
 } from "./workflows.ts";
+
+const decodeWorkflowRunsUpdate = Schema.decodeUnknownSync(WorkflowRunsUpdate);
 
 const two = (value: number) => String(value).padStart(2, "0");
 const at = (minute: number, second = 0) => `2026-11-01T00:${two(minute)}:${two(second)}.000Z`;
@@ -233,6 +237,34 @@ describe("applyWorkflowRunsUpdate", () => {
       ["b", "completed"],
     ]);
     expect(next.questions).toEqual([question("c", { title: "Ship now?" }), later]);
+  });
+
+  it("decodes a changed update containing workflows without losing held runs", () => {
+    const first = applyWorkflowRunsUpdate(undefined, {
+      workflows: [{ name: "daily-digest", version: 1, triggers: ["daily at 09:00"] }],
+      runs: [run("r1", { startedAt: at(1) })],
+      questions: [question("r1")],
+    });
+    const decoded = decodeWorkflowRunsUpdate({
+      _tag: "changed",
+      workflows: [
+        {
+          name: "daily-digest",
+          version: 1,
+          triggers: ["daily at 18:00"],
+          schedules: [{ schedule: { type: "fixed_time", timeOfDay: "18:00" } }],
+        },
+      ],
+      runs: [],
+      removed: [],
+      questions: [],
+      closed: [],
+    });
+    expect("_tag" in decoded && decoded._tag).toBe("changed");
+    const next = applyWorkflowRunsUpdate(first, decoded);
+    expect(next.workflows[0]?.triggers).toEqual(["daily at 18:00"]);
+    expect(next.runs.map((entry) => entry.runId)).toEqual(["r1"]);
+    expect(next.questions.map((entry) => entry.runId)).toEqual(["r1"]);
   });
 });
 

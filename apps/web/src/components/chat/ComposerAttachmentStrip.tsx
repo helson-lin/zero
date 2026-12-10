@@ -788,7 +788,7 @@ export function ComposerAttachButton({
           <Button
             type="button"
             variant="ghost"
-            size="icon-sm"
+            size="icon-sm-pill"
             onPointerDown={(event) => event.preventDefault()}
             onClick={onOpenPicker}
             aria-label={gt`Attach files`}
@@ -813,7 +813,7 @@ export function ComposerAttachButton({
               <Button
                 type="button"
                 variant="ghost"
-                size="icon-sm"
+                size="icon-sm-pill"
                 aria-label={gt`Attach files or a folder`}
               />
             }

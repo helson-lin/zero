@@ -75,7 +75,7 @@ export function SubagentPaneHeader(props: {
 }) {
   const gt = useGT();
   return (
-    <div className="flex h-9 shrink-0 items-center gap-1.5 border-b border-border/60 pr-1.5 pl-2">
+    <div className="flex h-9 shrink-0 items-center gap-1.5 pr-1.5 pl-2">
       {props.onBackToSubagents ? (
         <SharedTooltipTrigger
           render={
@@ -341,7 +341,7 @@ export default function SideThreadPane(props: {
       className="flex h-full min-h-0 flex-col"
     >
       {isSideChat ? (
-        <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border pr-1 pl-3">
+        <div className="flex h-9 shrink-0 items-center gap-1 pr-1 pl-3">
           <h2 className="min-w-0 flex-1 truncate text-xs font-medium">{title}</h2>
           <SharedTooltipTrigger
             render={

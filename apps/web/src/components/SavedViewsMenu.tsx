@@ -148,11 +148,20 @@ export function SavedViewsMenu<Preferences extends Stored, Stored, Encoded>({
       <Menu>
         <SharedTooltipTrigger
           render={
-            <MenuTrigger render={<Button variant="outline" />} aria-label={savedViewsLabel} />
+            <MenuTrigger
+              render={
+                <Button
+                  variant="segmented"
+                  size="compact"
+                  data-active={selectedView ? true : undefined}
+                />
+              }
+              aria-label={savedViewsLabel}
+            />
           }
           label={selectedView?.name ?? savedViewsLabel}
         >
-          <BookmarkIcon aria-hidden className="size-4" />
+          <BookmarkIcon aria-hidden />
           <span className="max-w-40 truncate">
             {selectedView?.name ?? gt({ context: "saved filter views menu" })`Views`}
           </span>

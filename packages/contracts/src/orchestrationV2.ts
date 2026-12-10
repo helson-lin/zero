@@ -97,7 +97,7 @@ import {
   ToolActivityIcon,
   ToolActivitySource,
 } from "./providerRuntime.ts";
-import { ThreadTokenUsageSnapshot } from "./providerRuntime.ts";
+import { ThreadContextBreakdown, ThreadTokenUsageSnapshot } from "./providerRuntime.ts";
 
 export const OrchestrationV2Actor = Schema.Literals(["user", "agent", "system"]);
 export type OrchestrationV2Actor = typeof OrchestrationV2Actor.Type;
@@ -4549,6 +4549,7 @@ export const ORCHESTRATION_V2_WS_METHODS = {
   stopWorkflow: "orchestration.stopWorkflow",
   forceStopThread: "orchestration.forceStopThread",
   getTurnItem: "orchestration.getTurnItem",
+  getThreadContextBreakdown: "orchestration.getThreadContextBreakdown",
   launchThread: "orchestration.launchThread",
   subscribeShell: "orchestration.subscribeShell",
   subscribeThread: "orchestration.subscribeThread",
@@ -5323,6 +5324,20 @@ export class OrchestrationV2SearchThreadError extends Schema.TaggedError<Orchest
   }
 }
 
+export const OrchestrationV2GetThreadContextBreakdownInput = Schema.Struct({
+  threadId: ThreadId,
+  detail: Schema.optional(Schema.Literals(["summary", "full"])),
+  revision: Schema.optional(Schema.String),
+});
+export type OrchestrationV2GetThreadContextBreakdownInput =
+  typeof OrchestrationV2GetThreadContextBreakdownInput.Type;
+
+export const OrchestrationV2GetThreadContextBreakdownResult = Schema.Struct({
+  breakdown: Schema.NullOr(ThreadContextBreakdown),
+});
+export type OrchestrationV2GetThreadContextBreakdownResult =
+  typeof OrchestrationV2GetThreadContextBreakdownResult.Type;
+
 export const OrchestrationV2RpcSchemas = {
   searchThread: {
     input: OrchestrationV2SearchThreadInput,
@@ -5387,6 +5402,10 @@ export const OrchestrationV2RpcSchemas = {
   getTurnItem: {
     input: OrchestrationV2GetTurnItemInput,
     output: OrchestrationV2GetTurnItemResult,
+  },
+  getThreadContextBreakdown: {
+    input: OrchestrationV2GetThreadContextBreakdownInput,
+    output: OrchestrationV2GetThreadContextBreakdownResult,
   },
   launchThread: {
     input: OrchestrationV2ThreadLaunchInput,

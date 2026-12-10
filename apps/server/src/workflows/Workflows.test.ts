@@ -2282,11 +2282,24 @@ it.effect("a watcher is sent the runs again when one changes", () =>
         );
         assert.deepStrictEqual([first.runs, first.questions], [[], []]);
         // What exists is listed before anything has run, with what starts it.
-        assert.deepInclude(first.workflows, {
-          name: "inbound",
-          version: 1,
-          triggers: ["webhook push"],
-        });
+        const inbound = first.workflows.find((entry) => entry.name === "inbound");
+        assert.isDefined(inbound);
+        assert.deepStrictEqual(
+          {
+            name: inbound.name,
+            version: inbound.version,
+            acceptsSchedule: inbound.acceptsSchedule,
+            schedules: inbound.schedules,
+            triggers: inbound.triggers,
+          },
+          {
+            name: "inbound",
+            version: 1,
+            acceptsSchedule: false,
+            schedules: [],
+            triggers: ["webhook push"],
+          },
+        );
         const { runId } = yield* workflows.start(
           "review",
           { change: "c9", timeout: "1 hour" },

@@ -13,8 +13,8 @@ function getDiffPanelHeaderRowClassName(mode: DiffPanelMode) {
     "@container/diff-header flex items-center justify-between gap-2",
     mode === "embedded" ? "px-2" : "px-4",
     shouldUseDragRegion
-      ? "drag-region h-[var(--workspace-topbar-height)] border-b border-border wco:pr-(--workspace-native-controls-inset)"
-      : "flex h-10 min-h-10 shrink-0 items-center border-b border-border/60 bg-background in-data-[preview-panel-mode=inline]:mb-3 in-data-[preview-panel-mode=inline]:h-7 in-data-[preview-panel-mode=inline]:min-h-7 in-data-[preview-panel-mode=inline]:border-b-transparent",
+      ? "drag-region h-[var(--workspace-topbar-height)] border-b border-border/40 wco:pr-(--workspace-native-controls-inset)"
+      : "flex h-10 min-h-10 shrink-0 items-center bg-transparent in-data-[preview-panel-mode=inline]:mb-3 in-data-[preview-panel-mode=inline]:h-7 in-data-[preview-panel-mode=inline]:min-h-7",
   );
 }
 
@@ -28,10 +28,10 @@ export function DiffPanelShell(props: {
   return (
     <div
       className={cn(
-        "flex h-full min-w-0 flex-col bg-background",
+        "flex h-full min-w-0 flex-col",
         props.mode === "inline"
-          ? "w-[42vw] min-w-[360px] max-w-[560px] shrink-0 border-l border-border"
-          : "w-full",
+          ? "w-[42vw] min-w-[360px] max-w-[560px] shrink-0 border-l border-border/50 bg-muted/20"
+          : "w-full bg-transparent",
       )}
     >
       {shouldUseDragRegion ? (

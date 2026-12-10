@@ -170,14 +170,22 @@ const WORKFLOW_TONE_CLASS: Record<WorkflowRunTone, string> = {
   done: "text-success-foreground",
 };
 
+const WORKFLOW_PILL_CLASS: Record<WorkflowRunTone, string> = {
+  input: "bg-warning/15 text-warning-foreground",
+  failed: "bg-error-surface text-destructive-foreground",
+  working: "bg-info/12 text-info-foreground",
+  quiet: "bg-muted text-muted-foreground",
+  done: "bg-success/12 text-success-foreground",
+};
+
 export function WorkflowStateWord({ node }: { readonly node: WorkflowRunNode }) {
   const m = useMessages();
   const state = workflowRunState(node, m);
   return (
     <span
       className={cn(
-        "flex shrink-0 items-center gap-1 text-xs font-medium whitespace-nowrap",
-        WORKFLOW_TONE_CLASS[state.tone],
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap",
+        WORKFLOW_PILL_CLASS[state.tone],
       )}
     >
       {state.tone === "working" ? (
@@ -503,8 +511,8 @@ export function WorkflowRunFeed({
 
   return (
     <AnswerDrafts.Provider value={answerDrafts}>
-      <article aria-label={run.title} className="flex w-full min-w-0 flex-col px-5 pt-5 pb-10">
-        <header className="space-y-1">
+      <article aria-label={run.title} className="flex w-full min-w-0 flex-col px-6 pt-5 pb-10">
+        <header className="space-y-1 pb-3">
           {context}
           <Button
             size="sm"
@@ -604,7 +612,7 @@ export function WorkflowRunFeed({
             ) : null}
             {/* A question the run already asks is answerable without its step history. */}
             {run.status === "paused" ? (
-              <div className="mt-4 border-t border-border pt-4">
+              <div className="mt-4">
                 <div className="max-w-2xl">{pause(null, run.pauses, run.detail)}</div>
               </div>
             ) : null}
@@ -645,7 +653,7 @@ export function WorkflowRunFeed({
             <section
               ref={panel}
               aria-label={gt`What happened`}
-              className="min-w-0 flex-1 border-t border-border pt-4 @2xl/feed:sticky @2xl/feed:top-4 @2xl/feed:self-stretch @2xl/feed:border-t-0 @2xl/feed:border-s @2xl/feed:ps-6 @2xl/feed:pt-1"
+              className="min-w-0 flex-1 border-t border-border/45 pt-4 @2xl/feed:sticky @2xl/feed:top-4 @2xl/feed:self-stretch @2xl/feed:border-t-0 @2xl/feed:border-s @2xl/feed:border-border/45 @2xl/feed:ps-6 @2xl/feed:pt-1"
             >
               {shownBeat !== undefined ? (
                 // Keyed by the step: a reason typed for one question must not follow to the next.
@@ -857,7 +865,7 @@ function TimelineRow({
         className={cn(
           "pointer-events-none absolute inset-y-0 end-0 rounded-lg",
           "start-6",
-          selected ? "bg-accent" : "group-hover/row:bg-accent/60",
+          selected ? "bg-accent/80" : "group-hover/row:bg-accent/50",
         )}
       />
       {sub ? (
@@ -1215,7 +1223,10 @@ function WorkflowTimeline({
   }
   const live = end === null;
   return (
-    <nav aria-label={gt`Steps so far`} className="w-full shrink-0 @2xl/feed:w-[max(24rem,40%)]">
+    <nav
+      aria-label={gt`Steps so far`}
+      className="w-full shrink-0 @2xl/feed:w-[clamp(16rem,36%,22rem)]"
+    >
       <ol>
         {items.map((item, index) => (
           <li key={item.key} className="relative">
@@ -1409,8 +1420,8 @@ function WorkflowBeatRow({
 const CARD_TONE = {
   plain: "",
   quiet: "",
-  ask: "rounded-xl border border-warning/30 bg-warning-surface px-3 py-2.5",
-  failed: "",
+  ask: "rounded-xl border border-warning/30 bg-warning-surface px-4 py-3",
+  failed: "rounded-xl border border-destructive/25 bg-error-surface px-4 py-3",
   done: "",
 } as const;
 

@@ -141,7 +141,7 @@ export function ThreadDetailsBlocks(props: {
         // shifting blocks across sections cannot show. A line marks where the block lands.
         strategy={() => null}
       >
-        <div ref={listRef} className="contents">
+        <div ref={listRef} className="flex flex-col gap-1.5 px-2 pb-2">
           {runs.map((run, index) => {
             const group = run[0]!.group;
             const rows = run.map((block) => (
@@ -169,12 +169,7 @@ export function ThreadDetailsBlocks(props: {
                     : `${group}-${runs.slice(0, index).filter((other) => other[0]!.group === group).length}`
                 }
                 data-thread-details-unit
-                // A unit hides when its blocks render nothing; a divider follows only a unit that shows.
-                className={cn(
-                  "not-has-[[data-thread-details-block]:not(:empty)]:hidden",
-                  (group !== "versionControl" || props.density === "full") &&
-                    "border-border/65 [[data-thread-details-unit]:has([data-thread-details-block]:not(:empty))~&]:border-t",
-                )}
+                className="rounded-xl bg-muted/40 p-0.5 not-has-[[data-thread-details-block]:not(:empty)]:hidden"
               >
                 {group === null ? (
                   rows
@@ -182,7 +177,7 @@ export function ThreadDetailsBlocks(props: {
                   <ThreadDetailsSection
                     headingId={`thread-details-${run[0]!.id}-group-heading`}
                     title={groupTitles[group]}
-                    showHeading={false}
+                    showHeading={props.density === "full"}
                     separated={false}
                   >
                     <div className="flex flex-col">{rows}</div>

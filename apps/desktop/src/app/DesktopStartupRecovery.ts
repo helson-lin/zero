@@ -288,7 +288,7 @@ export const listen: Effect.Effect<
           show: false,
           title: m(msg("T3 Code could not start")),
           autoHideMenuBar: true,
-          backgroundColor: shouldUseDarkColors ? "#000000" : "#ffffff",
+          backgroundColor: shouldUseDarkColors ? "#282a36" : "#f3f3f3",
           webPreferences: {
             contextIsolation: true,
             nodeIntegration: false,

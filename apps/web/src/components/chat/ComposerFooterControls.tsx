@@ -2,6 +2,7 @@ import type { ModelSelection, ProviderInstanceId, RuntimeMode } from "@t3tools/c
 import { createModelSelection } from "@t3tools/shared/model";
 import { T, useGT, useMessages } from "gt-react";
 import { type ComponentProps, memo, use, useId, useRef, useState } from "react";
+import { cn } from "~/lib/utils";
 
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { Menu, MenuPopup, MenuTrigger } from "../ui/menu";
@@ -60,8 +61,11 @@ export const ComposerFooterModeControls = memo(function ComposerFooterModeContro
                   ref={permissionsChipRef}
                   data-composer-shortcut="composer.mode"
                   size={size}
-                  // Mirrors the model trigger's trailing pe-1 so the gaps on both sides of the chip match.
-                  className="ps-1.5"
+                  className={cn(
+                    size === "sm"
+                      ? "rounded-full border-border/55 bg-background/85 px-2.5 shadow-2xs hover:border-border hover:bg-background data-popup-open:border-primary/30 data-popup-open:bg-primary/8 data-popup-open:text-foreground dark:border-white/8 dark:bg-white/4 dark:hover:border-white/14 dark:hover:bg-white/8 dark:data-popup-open:border-primary/35 dark:data-popup-open:bg-primary/12"
+                      : "ps-1.5",
+                  )}
                   aria-label={gt`Permissions: ${{ mode: runtimeModeOption.label }}`}
                 />
               }

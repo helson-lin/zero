@@ -16,6 +16,8 @@ export function PullRequestCompactFilterMenu<Value extends string>({
   triggerIcon,
   triggerLabel,
   outlined = false,
+  segmented = false,
+  active = false,
   iconOnly = false,
   value,
   options,
@@ -26,6 +28,8 @@ export function PullRequestCompactFilterMenu<Value extends string>({
   triggerIcon?: ReactNode;
   triggerLabel?: string;
   outlined?: boolean;
+  segmented?: boolean;
+  active?: boolean;
   iconOnly?: boolean;
   value: Value;
   options: ReadonlyArray<PullRequestFilterOption<Value>>;
@@ -45,14 +49,23 @@ export function PullRequestCompactFilterMenu<Value extends string>({
         render={
           outlined ? (
             <Button variant="outline" size={iconOnly ? "icon" : "default"} />
+          ) : segmented ? (
+            <Button
+              variant="segmented"
+              size={iconOnly ? "icon-compact" : "compact"}
+              data-active={active || undefined}
+            />
           ) : (
-            <Button variant="ghost-muted" size="sm" />
+            <Button
+              variant={active ? "secondary" : "ghost-muted"}
+              size={iconOnly ? "icon-sm" : "compact"}
+            />
           )
         }
         className={cn("min-w-0", className)}
       >
         {iconOnly ? (
-          <current.Icon aria-hidden className="size-4" />
+          <current.Icon aria-hidden className="size-3.5" />
         ) : triggerLabel ? (
           <>
             {triggerIcon}
