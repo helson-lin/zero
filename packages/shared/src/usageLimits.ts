@@ -24,6 +24,11 @@ import { isLocalLoopbackHost, isWildcardHost } from "./hostClassification.ts";
 
 const MINUTE = 60_000;
 
+/** Grok, Composer, and Auto spend Cursor's model pool. Every other model spends the API pool. */
+export function cursorModelUsesAutoPool(model: string): boolean {
+  return /^(auto|default|grok|composer)/.test(model);
+}
+
 export function exhaustedUsageWindow(
   provider: ServerProvider | undefined,
   now: number,
@@ -46,7 +51,8 @@ export function exhaustedUsageWindow(
     case "cursor": {
       const api = exhausted.find((window) => window.id === "apiPercentUsed");
       const auto = exhausted.find((window) => window.id === "autoPercentUsed");
-      return /^(auto|default|grok|composer)/.test(model) ? auto && api : api;
+      // These models can keep going on the API pool, so both pools must be spent.
+      return cursorModelUsesAutoPool(model) ? auto && api : api;
     }
     case "antigravity": {
       // `agy usage` meters Gemini and Claude/GPT ("3p-") models in separate buckets.

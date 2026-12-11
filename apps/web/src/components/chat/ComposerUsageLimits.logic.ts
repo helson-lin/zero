@@ -22,7 +22,7 @@ import { msg } from "gt-react";
 
 import { m, type MessageResolver } from "../../i18n/messages";
 import { providerClients } from "../settings/providerDriverMeta";
-import { formatShortWindowLabel } from "./ComposerStatusMetrics.logic";
+import { composerVisibleUsageWindows, formatShortWindowLabel } from "./ComposerStatusMetrics.logic";
 
 export type PopoverWindowTone = "error" | "warning" | "default";
 
@@ -281,6 +281,7 @@ function buildPooledWindows(
 
 export function resolveComposerUsagePopoverModel(input: {
   readonly report: UsageLimitsReport;
+  readonly model?: string | null | undefined;
   readonly providers: readonly ServerProvider[];
   readonly sources: UsageLimitSourceSnapshots;
   readonly now: number;
@@ -317,20 +318,22 @@ export function resolveComposerUsagePopoverModel(input: {
     const shortMetrics: PopoverAccountShortMetric[] =
       notice !== null
         ? []
-        : account.limits.windows.slice(0, 2).map((window) => {
-            const left = remainingPercent(window);
-            return {
-              key: window.id,
-              shortLabel: formatShortWindowLabel(
-                window.kind,
-                window.label,
-                window.windowDurationMins,
-                resolve,
-              ),
-              remainingPercent: left,
-              tone: windowTone(left),
-            };
-          });
+        : composerVisibleUsageWindows(account.limits.windows, input.model ?? null)
+            .slice(0, 2)
+            .map((window) => {
+              const left = remainingPercent(window);
+              return {
+                key: window.id,
+                shortLabel: formatShortWindowLabel(
+                  window.kind,
+                  window.label,
+                  window.windowDurationMins,
+                  resolve,
+                ),
+                remainingPercent: left,
+                tone: windowTone(left),
+              };
+            });
 
     return {
       id: account.id,

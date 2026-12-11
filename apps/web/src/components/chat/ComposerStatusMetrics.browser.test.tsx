@@ -153,6 +153,7 @@ function MetricsWithPopover({
         open={open}
         onOpenChange={setOpen}
         report={report}
+        model="gpt-5.4"
         now={now}
         environmentId={environmentId}
         providers={providers}

@@ -399,6 +399,7 @@ export function ComposerUsageLimitsPopover({
   open,
   onOpenChange,
   report,
+  model: selectedModel,
   now,
   environmentId,
   providers,
@@ -410,6 +411,7 @@ export function ComposerUsageLimitsPopover({
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly report: UsageLimitsReport | null;
+  readonly model: string | null;
   readonly now: number;
   readonly environmentId: EnvironmentId;
   readonly providers: readonly ServerProvider[];
@@ -472,6 +474,7 @@ export function ComposerUsageLimitsPopover({
     report !== null
       ? resolveComposerUsagePopoverModel({
           report,
+          model: selectedModel,
           providers,
           sources,
           now,

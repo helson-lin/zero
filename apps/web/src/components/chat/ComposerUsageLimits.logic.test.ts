@@ -309,4 +309,116 @@ describe("resolveComposerUsagePopoverModel", () => {
       expect(model.firstCreditAccountId).toBe(workInstanceId);
     }
   });
+
+  it("picks each multi-account Grok Build summary pool from the selected model", () => {
+    const cursor = ProviderDriverKind.make("cursor");
+    const primaryId = ProviderInstanceId.make("cursor-primary");
+    const backupId = ProviderInstanceId.make("cursor-backup");
+    const report: UsageLimitsReport = {
+      createdAt: checkedAt,
+      accounts: [
+        {
+          id: primaryId,
+          driver: cursor,
+          label: "Grok Build [cursor-primary]",
+          instanceId: primaryId,
+          limits: {
+            checkedAt,
+            windows: [
+              {
+                id: "totalPercentUsed",
+                kind: "monthly",
+                label: "Overall",
+                usedPercent: 50,
+              },
+              {
+                id: "autoPercentUsed",
+                kind: "monthly",
+                label: "Grok Build Models",
+                usedPercent: 20,
+              },
+              {
+                id: "apiPercentUsed",
+                kind: "monthly",
+                label: "Other Models",
+                usedPercent: 85,
+              },
+            ],
+          },
+        },
+        {
+          id: backupId,
+          driver: cursor,
+          label: "Grok Build [cursor-backup]",
+          instanceId: backupId,
+          limits: {
+            checkedAt,
+            windows: [
+              {
+                id: "totalPercentUsed",
+                kind: "monthly",
+                label: "Overall",
+                usedPercent: 40,
+              },
+              {
+                id: "autoPercentUsed",
+                kind: "monthly",
+                label: "Grok Build Models",
+                usedPercent: 100,
+              },
+              {
+                id: "apiPercentUsed",
+                kind: "monthly",
+                label: "Other Models",
+                usedPercent: 30,
+              },
+            ],
+          },
+        },
+      ],
+      notices: [],
+    };
+
+    const apiModel = resolveComposerUsagePopoverModel({
+      report,
+      model: "claude-opus-4-6",
+      providers: [],
+      sources: [],
+      now,
+      resolve: mFallback,
+    });
+    expect(apiModel.kind).toBe("multi");
+    if (apiModel.kind === "multi") {
+      expect(apiModel.pooledWindows.map((entry) => entry.window.id)).not.toContain(
+        "totalPercentUsed",
+      );
+      expect(apiModel.pooledWindows.map((entry) => entry.window.id)).toEqual(
+        expect.arrayContaining(["autoPercentUsed", "apiPercentUsed"]),
+      );
+      expect(apiModel.accountSummaries[0]?.shortMetrics).toEqual([
+        { key: "apiPercentUsed", shortLabel: "Mo", remainingPercent: 15, tone: "warning" },
+      ]);
+      expect(apiModel.accountSummaries[1]?.shortMetrics).toEqual([
+        { key: "apiPercentUsed", shortLabel: "Mo", remainingPercent: 70, tone: "default" },
+      ]);
+    }
+
+    const autoModel = resolveComposerUsagePopoverModel({
+      report,
+      model: "composer-2.5",
+      providers: [],
+      sources: [],
+      now,
+      resolve: mFallback,
+    });
+    expect(autoModel.kind).toBe("multi");
+    if (autoModel.kind === "multi") {
+      expect(autoModel.accountSummaries[0]?.shortMetrics).toEqual([
+        { key: "autoPercentUsed", shortLabel: "Mo", remainingPercent: 80, tone: "default" },
+      ]);
+      expect(autoModel.accountSummaries[1]?.shortMetrics).toEqual([
+        { key: "apiPercentUsed", shortLabel: "Mo", remainingPercent: 70, tone: "default" },
+      ]);
+    }
+  });
 });
