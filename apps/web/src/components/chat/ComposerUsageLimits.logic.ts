@@ -317,7 +317,7 @@ export function resolveComposerUsagePopoverModel(input: {
     const shortMetrics: PopoverAccountShortMetric[] =
       notice !== null
         ? []
-        : composerVisibleUsageWindows(account.driver, account.limits.windows)
+        : composerVisibleUsageWindows(account.limits.windows)
             .slice(0, 2)
             .map((window) => {
               const left = remainingPercent(window);
