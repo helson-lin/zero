@@ -1,19 +1,41 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { cliArchiveTarCommand, newestCliReleaseVersion, parseChecksums } from "./cliRelease.ts";
+import {
+  CLI_RELEASE_BASE_URL_ENV,
+  CLI_RELEASES_PAGE_URL,
+  cliArchiveFileName,
+  cliArchiveTarCommand,
+  cliReleaseAssetUrl,
+  cliReleaseIndexPageUrl,
+  newestCliReleaseVersion,
+  parseChecksums,
+} from "./cliRelease.ts";
 
 describe("cliRelease", () => {
+  it("points release URLs and archive names at helson-lin/zero", () => {
+    expect(CLI_RELEASES_PAGE_URL).toBe("https://github.com/helson-lin/zero/releases");
+    expect(CLI_RELEASE_BASE_URL_ENV).toBe("ZERO_RELEASE_BASE_URL");
+    expect(cliReleaseIndexPageUrl(1)).toBe(
+      "https://api.github.com/repos/helson-lin/zero/releases?per_page=100&page=1",
+    );
+    expect(cliArchiveFileName("1.2.3", "linux-x64")).toBe("zero-1.2.3-linux-x64.tar.gz");
+    expect(cliArchiveFileName("1.2.3", "win32-x64")).toBe("zero-1.2.3-win32-x64.zip");
+    expect(cliReleaseAssetUrl("1.2.3", "SHA256SUMS")).toBe(
+      "https://github.com/helson-lin/zero/releases/download/v1.2.3/SHA256SUMS",
+    );
+  });
+
   it("parses sha256sum output including binary-mode markers", () => {
     const checksums = parseChecksums(
       [
-        `${"a".repeat(64)}  t3-1.2.3-linux-x64.tar.gz`,
-        `${"B".repeat(64)} *t3-1.2.3-win32-x64.zip`,
+        `${"a".repeat(64)}  zero-1.2.3-linux-x64.tar.gz`,
+        `${"B".repeat(64)} *zero-1.2.3-win32-x64.zip`,
         "not a checksum line",
         "",
       ].join("\n"),
     );
-    expect(checksums.get("t3-1.2.3-linux-x64.tar.gz")).toBe("a".repeat(64));
-    expect(checksums.get("t3-1.2.3-win32-x64.zip")).toBe("b".repeat(64));
+    expect(checksums.get("zero-1.2.3-linux-x64.tar.gz")).toBe("a".repeat(64));
+    expect(checksums.get("zero-1.2.3-win32-x64.zip")).toBe("b".repeat(64));
     expect(checksums.size).toBe(2);
   });
 

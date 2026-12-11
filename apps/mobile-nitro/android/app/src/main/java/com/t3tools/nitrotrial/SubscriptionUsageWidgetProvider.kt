@@ -165,8 +165,14 @@ class SubscriptionUsageWidgetProvider : AppWidgetProvider() {
     views.setTextViewText(R.id.widget_footer, footer)
     views.setTextColor(R.id.widget_footer, secondaryColor)
 
-    val url = snapshot?.optString("url")?.takeIf { it.isNotBlank() }
-      ?: "t3nitro://settings/usage?tab=limits"
+    val isDebug = (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    val scheme = if (isDebug) "zero-dev" else "zero"
+    val rawUrl = snapshot?.optString("url")?.takeIf { it.isNotBlank() }
+    val url = when {
+      rawUrl == null -> "$scheme://settings/usage?tab=limits"
+      isDebug && rawUrl.startsWith("zero://") -> "zero-dev://${rawUrl.removePrefix("zero://")}"
+      else -> rawUrl
+    }
     val openIntent = Intent(context, MainActivity::class.java).apply {
       action = Intent.ACTION_VIEW
       data = Uri.parse(url)

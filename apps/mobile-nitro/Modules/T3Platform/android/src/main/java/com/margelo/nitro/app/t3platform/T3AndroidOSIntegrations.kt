@@ -371,8 +371,10 @@ internal object T3AndroidAppShortcutsStore {
         val launchIntent = appContext.packageManager.getLaunchIntentForPackage(appContext.packageName)
           ?: return@mapNotNull null
         launchIntent.action = Intent.ACTION_VIEW
+        val isDebug = (appContext.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        val scheme = if (isDebug) "zero-dev" else "zero"
         val cleanHref = if (item.href.startsWith("/")) item.href else "/${item.href}"
-        launchIntent.data = Uri.parse("t3nitro:/$cleanHref")
+        launchIntent.data = Uri.parse("$scheme:/$cleanHref")
         launchIntent.putExtra(EXTRA_SHORTCUT_HREF, cleanHref)
         launchIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 

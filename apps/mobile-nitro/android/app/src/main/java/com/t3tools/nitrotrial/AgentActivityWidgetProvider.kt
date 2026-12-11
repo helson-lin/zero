@@ -138,11 +138,13 @@ class AgentActivityWidgetProvider : AppWidgetProvider() {
       views.setViewVisibility(R.id.activity_widget_empty, View.VISIBLE)
     }
 
+    val isDebug = (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    val scheme = if (isDebug) "zero-dev" else "zero"
     val rawLink = rows.firstOrNull()?.deepLink
     val targetUrl = if (rawLink != null && rawLink.startsWith("/") && !rawLink.startsWith("//")) {
-      "t3nitro://${rawLink.removePrefix("/")}"
+      "$scheme://${rawLink.removePrefix("/")}"
     } else {
-      "t3nitro://"
+      "$scheme://"
     }
     val openIntent = Intent(context, MainActivity::class.java).apply {
       action = Intent.ACTION_VIEW
