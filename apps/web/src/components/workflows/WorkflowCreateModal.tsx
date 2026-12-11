@@ -1,9 +1,11 @@
+import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { useAtomValue } from "@effect/atom-react";
+import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId, WorkflowDefinitionProblem } from "@t3tools/contracts";
 import { T, useGT, useLocale } from "gt-react";
 import {
   CircleAlertIcon,
@@ -18,7 +20,7 @@ import { Suspense, useId, useState } from "react";
 
 import { useRenderedAppearance } from "../../hooks/useTheme";
 import { cn } from "../../lib/utils";
-import { useProjects } from "../../state/entities";
+import { useProjects, useServerConfigs } from "../../state/entities";
 import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -35,9 +37,11 @@ import {
   DialogTitle,
 } from "../ui/dialog";
 import { Input } from "../ui/input";
+import { RadioGroup } from "../ui/radio-group";
 import { ScrollArea } from "../ui/scroll-area";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Textarea } from "../ui/textarea";
+import { Toggle, ToggleGroup } from "../ui/toggle-group";
 import {
   buildWorkflowTemplateSource,
   createInitialWorkflowDraft,
@@ -80,7 +84,11 @@ export default function WorkflowCreateModal({
 }: {
   readonly environmentId: EnvironmentId;
   readonly close: () => void;
-  readonly onCreated: (workflowName: string, fileName: string) => void;
+  readonly onCreated: (
+    workflowName: string,
+    fileName: string,
+    problems: ReadonlyArray<WorkflowDefinitionProblem>,
+  ) => void;
   readonly onOpenInEditor: (fileName: string, draftSource: string) => void;
   readonly onOpenDefinitions: () => void;
 }) {
@@ -106,6 +114,8 @@ export default function WorkflowCreateModal({
   });
 
   const allProjects = useProjects();
+  const serverConfigs = useServerConfigs();
+  const scratchWorkspaceRoot = serverConfigs.get(environmentId)?.scratchWorkspaceRoot;
   const environmentProjects: Array<{
     readonly title: string;
     readonly workspaceRoot: string;
@@ -113,7 +123,13 @@ export default function WorkflowCreateModal({
   }> = [];
   const seenRoots = new Set<string>();
   for (const project of allProjects) {
-    if (project.environmentId !== environmentId || project.archivedAt != null) continue;
+    if (
+      project.environmentId !== environmentId ||
+      project.archivedAt != null ||
+      isScratchProject(project, scratchWorkspaceRoot)
+    ) {
+      continue;
+    }
     if (seenRoots.has(project.workspaceRoot)) continue;
     seenRoots.add(project.workspaceRoot);
     environmentProjects.push({
@@ -240,9 +256,10 @@ export default function WorkflowCreateModal({
             ? gt`Enter a valid schedule time or interval.`
             : null;
 
-  const canCreate =
-    !busy && defs.data !== undefined && !isSingle && canSave && validationError === null;
-  const canOpenInEditor = !busy && !isSingle && canSave && validationError === null;
+  const definitionsLoadError = defs.data === null && defs.error !== null;
+  const definitionsLoaded = defs.data !== null;
+  const canCreate = !busy && definitionsLoaded && !isSingle && canSave && validationError === null;
+  const canOpenInEditor = canCreate;
 
   const handleCreate = async () => {
     if (!canCreate) return;
@@ -266,12 +283,12 @@ export default function WorkflowCreateModal({
       setError(message || gt`Could not create workflow`);
       return;
     }
-    if (!result.value.changed || result.value.problems.length > 0) {
+    if (!result.value.changed) {
       const problemsText = result.value.problems.map((problem) => problem.message).join("\n");
       setError(problemsText || gt`Could not create workflow`);
       return;
     }
-    onCreated(generated.workflowName, generated.fileName);
+    onCreated(generated.workflowName, generated.fileName, result.value.problems);
   };
 
   return (
@@ -328,6 +345,22 @@ export default function WorkflowCreateModal({
                 <T context="workflow definition files">View definitions</T>
               </Button>
             </div>
+          ) : definitionsLoadError ? (
+            <div
+              role="alert"
+              className="space-y-3 rounded-xl border border-destructive/30 bg-error-surface p-4 text-xs text-destructive-foreground"
+            >
+              <div className="flex items-start gap-2.5">
+                <CircleAlertIcon className="mt-0.5 size-4 shrink-0" />
+                <div className="min-w-0 space-y-1">
+                  <p className="font-medium">{gt`Could not read the workflow files`}</p>
+                  <p className="whitespace-pre-wrap">{defs.error}</p>
+                </div>
+              </div>
+              <Button size="sm" variant="outline" disabled={defs.isPending} onClick={defs.refresh}>
+                <T>Retry</T>
+              </Button>
+            </div>
           ) : (
             <>
               <div className="space-y-1.5">
@@ -336,49 +369,48 @@ export default function WorkflowCreateModal({
                     <T>Starter template</T>
                   </span>
                 </div>
-                <div
-                  role="radiogroup"
+                <RadioGroup
                   aria-label={gt`Starter template`}
-                  className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:auto-rows-fr"
+                  disabled={busy}
+                  value={template}
+                  onValueChange={(value) => {
+                    if (
+                      value === "scheduled-agent" ||
+                      value === "approval" ||
+                      value === "event" ||
+                      value === "blank"
+                    ) {
+                      selectTemplate(value);
+                    }
+                  }}
+                  className="grid grid-cols-1 sm:grid-cols-2 sm:auto-rows-fr"
                 >
-                  {templates.map((item) => {
-                    const active = template === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        disabled={busy}
-                        onClick={() => selectTemplate(item.id)}
+                  {templates.map((item) => (
+                    <RadioPrimitive.Root
+                      key={item.id}
+                      value={item.id}
+                      className="flex h-full w-full cursor-pointer items-start gap-2.5 rounded-lg border border-border bg-background px-2.5 py-2 text-start transition-colors hover:border-primary/45 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-checked:border-primary data-checked:bg-primary/8 data-checked:shadow-xs data-disabled:pointer-events-none data-disabled:opacity-50"
+                    >
+                      <span
+                        aria-hidden
                         className={cn(
-                          "flex h-full w-full cursor-pointer items-start gap-2.5 rounded-lg border px-2.5 py-2 text-start transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
-                          active
-                            ? "border-primary bg-primary/8 shadow-xs"
-                            : "border-border bg-background hover:border-primary/45",
+                          "grid size-6.5 shrink-0 place-items-center rounded-md",
+                          TEMPLATE_TILE_CLASSES[item.id],
                         )}
                       >
-                        <span
-                          aria-hidden
-                          className={cn(
-                            "grid size-6.5 shrink-0 place-items-center rounded-md",
-                            TEMPLATE_TILE_CLASSES[item.id],
-                          )}
-                        >
-                          <TemplateIcon template={item.id} />
+                        <TemplateIcon template={item.id} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-xs leading-tight font-semibold text-foreground">
+                          {item.title}
                         </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-xs leading-tight font-semibold text-foreground">
-                            {item.title}
-                          </span>
-                          <span className="mt-0.5 line-clamp-2 block text-2xs leading-snug text-muted-foreground">
-                            {item.description}
-                          </span>
+                        <span className="mt-0.5 line-clamp-2 block text-2xs leading-snug text-muted-foreground">
+                          {item.description}
                         </span>
-                      </button>
-                    );
-                  })}
-                </div>
+                      </span>
+                    </RadioPrimitive.Root>
+                  ))}
+                </RadioGroup>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
@@ -457,36 +489,30 @@ export default function WorkflowCreateModal({
                     )}
                   </div>
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <div
-                      role="radiogroup"
+                    <ToggleGroup
                       aria-label={gt`Trigger`}
-                      className="inline-grid h-8 grid-cols-4 items-center gap-0.5 rounded-lg border border-border bg-muted/50 p-0.5"
+                      variant="segmented"
+                      size="segmented-lg"
+                      disabled={busy}
+                      value={[frequency]}
+                      onValueChange={([next]) => {
+                        if (
+                          next === "daily" ||
+                          next === "weekdays" ||
+                          next === "interval" ||
+                          next === "manual"
+                        ) {
+                          setError("");
+                          setFrequency(next);
+                        }
+                      }}
                     >
-                      {frequencyOptions.map((option) => {
-                        const active = frequency === option.id;
-                        return (
-                          <button
-                            key={option.id}
-                            type="button"
-                            role="radio"
-                            aria-checked={active}
-                            disabled={busy}
-                            onClick={() => {
-                              setError("");
-                              setFrequency(option.id);
-                            }}
-                            className={cn(
-                              "inline-flex h-6.5 cursor-pointer items-center justify-center rounded-md px-2.5 text-xs transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
-                              active
-                                ? "border border-primary/25 bg-background font-semibold text-primary shadow-xs"
-                                : "font-medium text-muted-foreground hover:text-foreground",
-                            )}
-                          >
-                            {option.label}
-                          </button>
-                        );
-                      })}
-                    </div>
+                      {frequencyOptions.map((option) => (
+                        <Toggle key={option.id} value={option.id}>
+                          {option.label}
+                        </Toggle>
+                      ))}
+                    </ToggleGroup>
 
                     {frequency === "daily" || frequency === "weekdays" ? (
                       <div className="flex items-center gap-2">
@@ -619,12 +645,12 @@ export default function WorkflowCreateModal({
                 ) : null}
               </div>
 
-              {validationMessage !== null || error !== "" ? (
+              {validationMessage !== null || error !== "" || defs.error !== null ? (
                 <p
                   role="alert"
                   className="rounded-lg border border-destructive/30 bg-error-surface px-3 py-2 text-xs whitespace-pre-wrap text-destructive-foreground"
                 >
-                  {error !== "" ? error : validationMessage}
+                  {error !== "" ? error : (validationMessage ?? defs.error)}
                 </p>
               ) : null}
             </>
@@ -632,7 +658,7 @@ export default function WorkflowCreateModal({
         </DialogPanel>
 
         <DialogFooter>
-          {!isSingle && canSave ? (
+          {!isSingle && canSave && !definitionsLoadError ? (
             <div className="sm:-ms-2 sm:me-auto">
               <Button
                 variant="ghost-muted"
@@ -648,7 +674,7 @@ export default function WorkflowCreateModal({
           <Button variant="outline" size="sm" onClick={close} disabled={busy}>
             <T>Cancel</T>
           </Button>
-          {!isSingle && canSave ? (
+          {!isSingle && canSave && !definitionsLoadError ? (
             <Button size="sm" disabled={!canCreate} onClick={() => void handleCreate()}>
               {busy ? <T>Creating…</T> : <T>Create workflow</T>}
             </Button>

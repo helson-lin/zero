@@ -95,7 +95,7 @@ import {
   WorkspaceListSegments,
   WorkspaceListToolbar,
 } from "~/components/WorkspaceListLayout";
-import { groupWorkspaceRows, type WorkspaceListGrouping } from "../workspaceListGrouping";
+import { groupWorkspaceRows } from "../workspaceListGrouping";
 import { PanelLayoutControls } from "~/components/chat/PanelLayoutControls";
 import { Button } from "~/components/ui/button";
 import {
@@ -367,7 +367,7 @@ export function IssuesPage() {
           ]),
         )
       : held;
-  const [grouping, setGrouping] = useState<WorkspaceListGrouping>("repository");
+  const grouping = search.groupBy ?? "repository";
   const order = search.order ?? "updated";
   const groups = groupIssues(shown, debouncedQuery, projects, order);
   const filterScopes = issueFilterScopes(
@@ -392,6 +392,7 @@ export function IssuesPage() {
       ...(merged.label?.length ? { label: merged.label } : {}),
       ...(merged.assignee ? { assignee: merged.assignee } : {}),
       ...(merged.order ? { order: merged.order } : {}),
+      ...(merged.groupBy && merged.groupBy !== "repository" ? { groupBy: merged.groupBy } : {}),
       ...(merged.selectedEnvironmentId
         ? { selectedEnvironmentId: merged.selectedEnvironmentId }
         : {}),
@@ -681,10 +682,10 @@ export function IssuesPage() {
       ) : null}
       {grouping !== "host" &&
       resultCount === 0 &&
-      groups.some((group) => group.tracker.configured) ? (
+      groups.some((group) => group.tracker.configured && group.errors.length === 0) ? (
         <WorkspaceListGroup>
           <p className="px-3 py-3 text-sm text-muted-foreground">
-            <T>No issues under these filters.</T>
+            {debouncedQuery ? <T>Nothing matches that.</T> : <T>No issues under these filters.</T>}
           </p>
         </WorkspaceListGroup>
       ) : null}
@@ -909,7 +910,9 @@ export function IssuesPage() {
                 <WorkspaceListGroupingMenu
                   value={grouping}
                   options={["repository", "host", "none"]}
-                  onChange={setGrouping}
+                  onChange={(groupBy) =>
+                    updateSearch({ groupBy: groupBy === "repository" ? undefined : groupBy })
+                  }
                 />
                 <PullRequestCompactFilterMenu
                   label={gt`Sort issues`}
@@ -946,6 +949,7 @@ export function IssuesPage() {
                       label: view.label,
                       assignee: view.assignee,
                       order: view.order,
+                      groupBy: view.groupBy,
                     })
                   }
                 />

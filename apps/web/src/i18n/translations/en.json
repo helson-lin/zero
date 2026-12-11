@@ -12910,9 +12910,9 @@
     },
     " Showing the issues that loaded."
   ],
+  "952ef13679903db1": "Nothing matches that.",
   "50d0eefcbc70f840": "No issues under these filters.",
   "c9cae7bac5f42342": "Load more",
-  "952ef13679903db1": "Nothing matches that.",
   "54f59582f641cbaf": "Issues",
   "2d9e7431743c70a5": "Unavailable trackers",
   "0de9e9ab6fe3bb66": "This tracker cannot be read right now.",
@@ -22362,6 +22362,7 @@
   ],
   "e3eb26868ec03f73": "Enter a valid schedule time or interval.",
   "db28cff1bf12d78d": "Could not create workflow",
+  "a35e203303a6dbf6": "Could not read the workflow files",
   "be14682c7770a486": "Starter template",
   "579aee6d3c03fabd": "Target project",
   "7d0b77f5a0a6e80e": "Trigger",
@@ -22394,7 +22395,6 @@
   "aa9de22e6979bf06": "Could not save",
   "eb70fb86f07d8766": [["name"], " is not connected"],
   "afa988b92bfd930b": "Its workflows show again when it reconnects. Pick another environment to see its runs.",
-  "a35e203303a6dbf6": "Could not read the workflow files",
   "d06916c7f844b313": ["Delete ", ["file"], "? The workflows it defines can no longer be started."],
   "a2ffa16af33852b3": [
     ["name"],
@@ -22403,7 +22403,6 @@
   "b84ceb271c31d4d2": "Deleted, but what runs has not caught up yet.",
   "26fbf055c91139cc": "Not deleted. Nothing changed on the server.",
   "975bae8637348e11": "These files do not fit together. What ran before keeps running.",
-  "f1b07f6969cbae2f": "File name",
   "3a7cb50c01031bdc": "Defines no workflows",
   "40fb3e84f3a54aca": [
     "Line ",
@@ -22432,8 +22431,6 @@
     " ",
     "defines workflows. A change to one is picked up without a restart."
   ],
-  "0c165251a06f10f1": "New file",
-  "8e97cf734b4463e7": "Create",
   "2ec0d5108fd6cebe": "No workflows yet. Make the first file here, or ask an agent to write one in that folder.",
   "5601350626e8cfe9": "Does not load",
   "83efb570f1e48e8a": "Could not load workflows",
@@ -22974,6 +22971,7 @@
   "b51e94657ff345d9": "Loading schedule editor…",
   "16f1a3f1b6ae2035": "This thread is no longer there.",
   "4963c6955bddfb92": "Loading the thread…",
+  "e2e34e4135c80ff1": "Workflow created, but it does not run yet.",
   "62e1e499708d3529": "Workflow created",
   "11dd359b78813cb2": "Workflows breadcrumb",
   "c4591a69f9e9c90b": "Environment",

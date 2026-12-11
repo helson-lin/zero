@@ -45,4 +45,23 @@ describe("saved PR views", () => {
       selectedProjectId: "other",
     });
   });
+
+  it("preserves non-default grouping and omits default repository grouping", () => {
+    expect(
+      pullRequestListPreferences({ involvement: "all", state: "open", group: "host" }),
+    ).toEqual({
+      involvement: "all",
+      state: "open",
+      group: "host",
+    });
+    expect(
+      pullRequestListPreferences({ involvement: "all", state: "open", group: "repository" }),
+    ).toEqual({
+      involvement: "all",
+      state: "open",
+    });
+    expect(
+      pullRequestSavedViewPatch({ involvement: "all", state: "open", group: "none" }),
+    ).toMatchObject({ group: "none" });
+  });
 });

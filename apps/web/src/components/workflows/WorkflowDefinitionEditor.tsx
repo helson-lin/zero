@@ -25,7 +25,6 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { DiffWorkerPoolProvider } from "../DiffWorkerPoolProvider";
 import { useEditableAfterHighlight } from "../files/useEditableAfterHighlight";
 import { Button } from "../ui/button";
-import { Input } from "../ui/input";
 import { ScrollArea } from "../ui/scroll-area";
 import {
   type DiskChange,
@@ -395,7 +394,6 @@ export default function WorkflowDefinitionEditor({
     label: "workflow definition delete",
   });
   const gt = useGT();
-  const [naming, setNaming] = useState<string | null>(null);
   // What the last delete said, on the page it belongs to: the file, or the list once it is gone.
   const [refusal, setRefusal] = useState<{
     readonly at: string | null;
@@ -427,12 +425,6 @@ export default function WorkflowDefinitionEditor({
   const open = (next: string | null) => {
     setRefusal(null);
     onOpen(next);
-  };
-  const begin = () => {
-    const wanted = (naming ?? "").trim();
-    if (wanted === "") return;
-    setNaming(null);
-    open(/\.(ts|mts|js|mjs)$/.test(wanted) ? wanted : `${wanted}.ts`);
   };
   const removeFile = async (target: string) => {
     const confirmed = await (requestConfirmDialog(
@@ -522,39 +514,11 @@ export default function WorkflowDefinitionEditor({
                   defines workflows. A change to one is picked up without a restart.
                 </T>
               </p>
-              {hideCreateAction || single || !canChange ? null : onCreateWorkflow !== undefined ? (
+              {hideCreateAction || single || !canChange || onCreateWorkflow === undefined ? null : (
                 <Button size="xs" variant="default" onClick={onCreateWorkflow}>
                   <PlusIcon />
                   <T>New workflow</T>
                 </Button>
-              ) : naming === null ? (
-                <Button size="sm" variant="outline" onClick={() => setNaming("")}>
-                  <PlusIcon />
-                  <T>New file</T>
-                </Button>
-              ) : (
-                <form
-                  className="flex shrink-0 items-center gap-1"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    begin();
-                  }}
-                >
-                  <Input
-                    autoFocus
-                    size="sm"
-                    aria-label={gt`File name`}
-                    placeholder="release.ts"
-                    value={naming}
-                    onChange={(event) => setNaming(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Escape") setNaming(null);
-                    }}
-                  />
-                  <Button size="sm" type="submit" variant="outline">
-                    <T context="verb, create the workflow file">Create</T>
-                  </Button>
-                </form>
               )}
             </div>
             {files.length === 0 ? (

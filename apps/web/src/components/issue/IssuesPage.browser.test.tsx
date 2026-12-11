@@ -207,4 +207,52 @@ describe("IssuesPage selection", () => {
     await expect.element(row).toHaveAttribute("aria-current", "true");
     expect(panelOpen()).toBe(true);
   });
+
+  it("shows tracker errors without the empty-list card and distinguishes search misses under repository grouping", async () => {
+    using setupState = setup();
+    const emptyBase = issuePage("7", "Selected issue", "next");
+    setupState.registry.set(answers, [
+      [
+        environmentId,
+        {
+          ...emptyBase,
+          entries: [],
+          nextCursors: {},
+          errors: [
+            {
+              projectId: ProjectId.make("project-1"),
+              projectTitle: "repo",
+              message: "API rate limit exceeded",
+            },
+          ],
+        },
+      ],
+    ]);
+    state.search = { who: "all", status: "open" };
+    const ui = () => (
+      <RegistryContext value={setupState.registry}>
+        <IssuesPage />
+      </RegistryContext>
+    );
+    await using screen = await render(ui());
+    await expect.element(screen.getByText(/API rate limit exceeded/)).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain("No issues under these filters.");
+    await screen.unmount();
+
+    setupState.registry.set(answers, [
+      [
+        environmentId,
+        {
+          ...emptyBase,
+          entries: [],
+          errors: [],
+          nextCursors: {},
+        },
+      ],
+    ]);
+    state.search = { who: "all", status: "open", q: "missing" };
+    await using searchScreen = await render(ui());
+    await expect.element(searchScreen.getByText("Nothing matches that.")).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain("No issues under these filters.");
+  });
 });

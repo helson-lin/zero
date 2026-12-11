@@ -44,11 +44,13 @@ function PullRequestGroupHeader({
   count: number;
 }) {
   const resolve = useMessages();
-  const Icon = GROUP_ICONS[group.key] ?? LayersIcon;
+  const icon = Object.hasOwn(GROUP_ICONS, group.key) ? GROUP_ICONS[group.key] : undefined;
+  const Icon = icon ?? LayersIcon;
+  const label = icon !== undefined ? resolve(group.label) : group.label;
   return (
     <>
       <Icon aria-hidden className="size-3.5 shrink-0" />
-      <span className="min-w-0 flex-1 truncate">{resolve(group.label)}</span>
+      <span className="min-w-0 flex-1 truncate">{label}</span>
       <WorkspaceListCount count={count} />
     </>
   );

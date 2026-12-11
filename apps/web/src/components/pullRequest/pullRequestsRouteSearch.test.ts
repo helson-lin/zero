@@ -50,4 +50,12 @@ describe("pull requests route search", () => {
       selectedEnvironmentId: "env-2",
     });
   });
+
+  it("keeps valid group values and drops invalid ones", () => {
+    expect(matchedSearch("/pull-requests?group=host")?.group).toBe("host");
+    expect(matchedSearch("/pull-requests?group=none")?.group).toBe("none");
+    expect(matchedSearch("/pull-requests?group=involvement")?.group).toBe("involvement");
+    expect(matchedSearch("/pull-requests?group=repository")?.group).toBe("repository");
+    expect(matchedSearch("/pull-requests?group=invalid")?.group).toBeUndefined();
+  });
 });

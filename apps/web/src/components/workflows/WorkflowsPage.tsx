@@ -5,7 +5,11 @@ import {
   workflowReferenceThreadId,
   workflowRunLists,
 } from "@t3tools/client-runtime/workflows";
-import { EnvironmentId, type WorkflowRunSubject } from "@t3tools/contracts";
+import {
+  EnvironmentId,
+  type WorkflowDefinitionProblem,
+  type WorkflowRunSubject,
+} from "@t3tools/contracts";
 import { Link, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { T, useGT } from "gt-react";
 import { PlusIcon } from "lucide-react";
@@ -232,24 +236,50 @@ export function WorkflowsPage() {
     if (environmentId === null) return;
     setPendingDraft({ environmentId, file: fileName, source: draftSource });
     setCreateOpen(false);
-    go({ ...env, definitions: true, file: fileName });
+    const next: WorkflowsSearch = { ...env, definitions: true, file: fileName };
+    if (search.create) select(next);
+    else go(next);
   };
-  const handleWorkflowCreated = (workflowName: string, fileName: string) => {
+  const openDefinitionsFromModal = () => {
+    setCreateOpen(false);
+    const next: WorkflowsSearch = { ...env, definitions: true };
+    if (search.create) select(next);
+    else go(next);
+  };
+  const handleWorkflowCreated = (
+    workflowName: string,
+    fileName: string,
+    problems: ReadonlyArray<WorkflowDefinitionProblem>,
+  ) => {
     setCreateOpen(false);
     setPendingDraft(null);
     setHighlightedWorkflow((current) => ({
       name: workflowName,
       token: (current?.token ?? 0) + 1,
     }));
+    if (problems.length > 0) {
+      toastManager.add({
+        type: "warning",
+        title: gt`Workflow created, but it does not run yet.`,
+        description: `${fileName}: ${problems.map((problem) => problem.message).join(" ")}`,
+      });
+      const next: WorkflowsSearch = { ...env, definitions: true };
+      if (search.create) {
+        select(next);
+      } else if (!editingList) {
+        go(next);
+      }
+      return;
+    }
     toastManager.add({
       type: "success",
       title: gt`Workflow created`,
       description: fileName,
     });
-    if (!workflowsTab) {
-      go(env);
-    } else if (search.create) {
+    if (search.create) {
       select(env);
+    } else if (!workflowsTab) {
+      go(env);
     }
   };
   const fileMenu = useFileContextMenu(fileEnvironmentId);
@@ -665,10 +695,7 @@ export function WorkflowsPage() {
             close={closeCreateModal}
             onCreated={handleWorkflowCreated}
             onOpenInEditor={openDraftInEditor}
-            onOpenDefinitions={() => {
-              closeCreateModal();
-              openDefinitions(null);
-            }}
+            onOpenDefinitions={openDefinitionsFromModal}
           />
         </Suspense>
       ) : null}

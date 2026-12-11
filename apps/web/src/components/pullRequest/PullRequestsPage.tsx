@@ -65,7 +65,6 @@ import {
 } from "./pullRequestListPreferences";
 import { SavedViewsMenu } from "../SavedViewsMenu";
 import { WorkspaceListFilterChips, WorkspaceListGroupingMenu } from "../WorkspaceListLayout";
-import type { WorkspaceListGrouping } from "../workspaceListGrouping";
 import { PULL_REQUEST_SAVED_VIEWS, pullRequestSavedViewPatch } from "./pullRequestSavedViews";
 import { environmentMachineIcon } from "../EnvironmentMachineIcon";
 import { PullRequestDetailPanel } from "./PullRequestDetailPanel";
@@ -201,7 +200,7 @@ export function PullRequestsPage() {
   const resolve = useMessages();
   const search = useSearch({ from: "/_chat/pull-requests" });
   const sort = search.sort ?? "ready";
-  const [grouping, setGrouping] = useState<WorkspaceListGrouping | "involvement">("repository");
+  const grouping = search.group ?? "repository";
   const statsPolicy: PullRequestStatsPolicy =
     sort === "ready" || sort === "largest" || sort === "smallest" ? "eager" : "visible";
   const navigate = useNavigate({ from: "/pull-requests" });
@@ -279,6 +278,7 @@ export function PullRequestsPage() {
           involvement: next.involvement ?? previous.involvement,
           state: next.state ?? previous.state,
           ...(next.sort && next.sort !== "ready" ? { sort: next.sort } : {}),
+          ...(next.group && next.group !== "repository" ? { group: next.group } : {}),
           ...(next.repository ? { repository: next.repository } : {}),
           ...(next.number ? { number: next.number } : {}),
           ...(next.projectId ? { projectId: next.projectId } : {}),
@@ -1467,10 +1467,7 @@ export function PullRequestsPage() {
     refreshing,
     onRefresh: () => void refreshFromHost(),
     searchValue: search.q ?? "",
-    resultCount:
-      listData === null && displayGroups.length === 0
-        ? undefined
-        : displayGroups.reduce((count, group) => count + group.entries.length, 0),
+    resultCount: listData === null && shownCount === 0 ? undefined : shownCount,
     involvement: search.involvement,
     state: search.state,
     host: search.host,
@@ -1483,7 +1480,7 @@ export function PullRequestsPage() {
       <WorkspaceListGroupingMenu
         value={grouping}
         options={["repository", "host", "none", "involvement"]}
-        onChange={setGrouping}
+        onChange={(group) => updateListScope({ group })}
       />
     ),
     sortMenu,

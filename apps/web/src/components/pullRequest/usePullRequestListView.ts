@@ -396,13 +396,14 @@ export function usePullRequestDisplayGroups({
             text,
             measuredSize,
           )[0]?.entries ?? []);
-    if (grouping === "none") return [{ key: "none", label: "", entries: ordered }];
+    if (grouping === "none")
+      return ordered.length === 0 ? [] : [{ key: "none", label: "", entries: ordered }];
     return groupWorkspaceRows(ordered, (entry) => {
       const host = entry.host.toLowerCase();
-      if (grouping === "host") return { key: host, label: entry.host };
+      if (grouping === "host") return { key: `host:${host}`, label: entry.host };
       const distinctHosts = hostEntries.length > 1;
       return {
-        key: `${host}/${entry.repository.toLowerCase()}`,
+        key: `repo:${host}/${entry.repository.toLowerCase()}`,
         label: distinctHosts ? `${entry.repository} · ${entry.host}` : entry.repository,
       };
     });
