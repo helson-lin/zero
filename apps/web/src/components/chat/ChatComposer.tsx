@@ -4825,6 +4825,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           open={Boolean(usageLimitsOpen)}
           onOpenChange={onUsageLimitsOpenChange}
           report={usageLimitsReport ?? null}
+          model={usageModel ?? selectedModel ?? null}
           now={usageLimitsNow ?? 0}
           environmentId={environmentId}
           providers={providerStatuses}

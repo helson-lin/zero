@@ -515,6 +515,87 @@ it.layer(NodeServices.layer)("keybindings", (it) => {
     }).pipe(Effect.provide(layerKeybindings())),
   );
 
+  it.effect("removes a retired unassigned background shortcut during migration", () =>
+    Effect.gen(function* () {
+      const { keybindingsConfigPath } = yield* ServerConfig.ServerConfig;
+      const keybindings = yield* Keybindings.Keybindings;
+      const retiredUnassigned = { ...oldDefaultBackgroundShortcut, when: "false" as const };
+      yield* writeKeybindingsConfig(keybindingsConfigPath, [
+        ...SharedKeybindings.DEFAULT_KEYBINDINGS,
+        retiredUnassigned,
+      ]);
+
+      yield* keybindings.syncDefaultKeybindingsOnStartup;
+
+      assert.deepEqual(
+        yield* readKeybindingsConfig(keybindingsConfigPath),
+        SharedKeybindings.DEFAULT_KEYBINDINGS,
+      );
+      const snapshot = yield* keybindings.getSnapshot;
+      assert.deepEqual(SharedKeybindings.extractKeybindingOverrides(snapshot.keybindings), []);
+    }).pipe(Effect.provide(layerKeybindings())),
+  );
+
+  it.effect(
+    "removes a retired unassigned background shortcut when the retained binding was also unassigned",
+    () =>
+      Effect.gen(function* () {
+        const { keybindingsConfigPath } = yield* ServerConfig.ServerConfig;
+        const keybindings = yield* Keybindings.Keybindings;
+        const retiredUnassigned = { ...oldDefaultBackgroundShortcut, when: "false" as const };
+        const retainedUnassigned = {
+          key: "mod+alt+enter",
+          command: "composer.sendBackground",
+          when: "false",
+        } as const;
+        const expected = SharedKeybindings.DEFAULT_KEYBINDINGS.map((rule) =>
+          rule.command === oldDefaultBackgroundShortcut.command ? retainedUnassigned : rule,
+        );
+        yield* writeKeybindingsConfig(keybindingsConfigPath, [...expected, retiredUnassigned]);
+
+        yield* keybindings.syncDefaultKeybindingsOnStartup;
+
+        assert.deepEqual(yield* readKeybindingsConfig(keybindingsConfigPath), expected);
+        const snapshot = yield* keybindings.getSnapshot;
+        assert.deepEqual(
+          snapshot.keybindings
+            .filter((rule) => rule.command === oldDefaultBackgroundShortcut.command)
+            .map((rule) => ({
+              key: rule.shortcut.key,
+              modKey: rule.shortcut.modKey,
+              altKey: rule.shortcut.altKey,
+              whenAst: rule.whenAst,
+            })),
+          [
+            {
+              key: "enter",
+              modKey: true,
+              altKey: true,
+              whenAst: { type: "identifier", name: "false" },
+            },
+          ],
+        );
+      }).pipe(Effect.provide(layerKeybindings())),
+  );
+
+  it.effect("keeps a retired unassigned background shortcut when it is the only binding", () =>
+    Effect.gen(function* () {
+      const { keybindingsConfigPath } = yield* ServerConfig.ServerConfig;
+      const keybindings = yield* Keybindings.Keybindings;
+      const bindings = [
+        ...SharedKeybindings.DEFAULT_KEYBINDINGS.filter(
+          (rule) => rule.command !== oldDefaultBackgroundShortcut.command,
+        ),
+        { ...oldDefaultBackgroundShortcut, when: "false" as const },
+      ];
+      yield* writeKeybindingsConfig(keybindingsConfigPath, bindings);
+
+      yield* keybindings.syncDefaultKeybindingsOnStartup;
+
+      assert.deepEqual(yield* readKeybindingsConfig(keybindingsConfigPath), bindings);
+    }).pipe(Effect.provide(layerKeybindings())),
+  );
+
   it.effect("keeps existing shortcuts when startup cannot read the migration history", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;

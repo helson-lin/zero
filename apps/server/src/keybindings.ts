@@ -122,6 +122,10 @@ const retiredBackgroundShortcut: KeybindingRule = {
   command: "composer.sendBackground",
   when: "composerFocus && draftThreadRoute",
 };
+const retiredUnassignedBackgroundShortcut: KeybindingRule = {
+  ...retiredBackgroundShortcut,
+  when: "false",
+};
 const retainedBackgroundShortcut = { ...retiredBackgroundShortcut, key: "mod+alt+enter" };
 
 function keybindingShortcutContext(rule: KeybindingRule): string | null {
@@ -528,13 +532,31 @@ const make = Effect.gen(function* () {
         yield* Cache.invalidate(resolvedConfigCache, resolvedConfigCacheKey);
         return;
       }
-      const customConfig =
+      const hasRetainedBackgroundShortcut =
         retireBackgroundShortcut &&
         runtimeConfig.keybindings.some((rule) =>
           isSameKeybindingRule(rule, retainedBackgroundShortcut),
-        )
+        );
+      const hasOtherBackgroundShortcut =
+        retireBackgroundShortcut &&
+        runtimeConfig.keybindings.some(
+          (rule) =>
+            rule.command === retiredBackgroundShortcut.command &&
+            !isSameKeybindingRule(rule, retiredBackgroundShortcut) &&
+            !isSameKeybindingRule(rule, retiredUnassignedBackgroundShortcut),
+        );
+      const customConfig =
+        hasRetainedBackgroundShortcut || hasOtherBackgroundShortcut
           ? runtimeConfig.keybindings.filter(
-              (rule) => !isSameKeybindingRule(rule, retiredBackgroundShortcut),
+              (rule) =>
+                !(
+                  hasRetainedBackgroundShortcut &&
+                  isSameKeybindingRule(rule, retiredBackgroundShortcut)
+                ) &&
+                !(
+                  hasOtherBackgroundShortcut &&
+                  isSameKeybindingRule(rule, retiredUnassignedBackgroundShortcut)
+                ),
             )
           : runtimeConfig.keybindings;
       const existingCommands = new Set(customConfig.map((entry) => entry.command));

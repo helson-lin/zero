@@ -281,6 +281,7 @@ function buildPooledWindows(
 
 export function resolveComposerUsagePopoverModel(input: {
   readonly report: UsageLimitsReport;
+  readonly model?: string | null | undefined;
   readonly providers: readonly ServerProvider[];
   readonly sources: UsageLimitSourceSnapshots;
   readonly now: number;
@@ -317,7 +318,7 @@ export function resolveComposerUsagePopoverModel(input: {
     const shortMetrics: PopoverAccountShortMetric[] =
       notice !== null
         ? []
-        : composerVisibleUsageWindows(account.limits.windows)
+        : composerVisibleUsageWindows(account.limits.windows, input.model ?? null)
             .slice(0, 2)
             .map((window) => {
               const left = remainingPercent(window);
