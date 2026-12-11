@@ -1,3 +1,4 @@
+import { WORKSPACE_LIST_CARD, WORKSPACE_LIST_CONTENT } from "../WorkspaceListLayout";
 import { useAtomValue } from "@effect/atom-react";
 import { normalizeLineBreaks, type FileContents } from "@pierre/diffs";
 import { Editor, type EditorFactory, type EditorOptions, type Marker } from "@pierre/diffs/edit";
@@ -25,13 +26,13 @@ import { DiffWorkerPoolProvider } from "../DiffWorkerPoolProvider";
 import { useEditableAfterHighlight } from "../files/useEditableAfterHighlight";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
+import { ScrollArea } from "../ui/scroll-area";
 import {
   type DiskChange,
   diskChange,
   isSaveChord,
   staleAfterSave,
 } from "./WorkflowDefinitionEditor.logic";
-import { WorkspacePageContainer } from "../WorkspacePageContainer";
 import { WorkflowsEmpty } from "./WorkflowsEmpty";
 
 type DefinitionEditor = Editor<"file", undefined, undefined>;
@@ -370,6 +371,9 @@ export default function WorkflowDefinitionEditor({
   away,
   onOpen,
   actions,
+  initialDraft,
+  onCreateWorkflow,
+  hideCreateAction = false,
 }: {
   readonly environmentId: EnvironmentId;
   readonly file: string | null;
@@ -377,6 +381,9 @@ export default function WorkflowDefinitionEditor({
   readonly away: string | null;
   readonly onOpen: (file: string | null) => void;
   readonly actions: HTMLElement | null;
+  readonly initialDraft?: string | undefined;
+  readonly onCreateWorkflow?: (() => void) | undefined;
+  readonly hideCreateAction?: boolean | undefined;
 }) {
   const query = useEnvironmentQuery(
     serverEnvironment.workflowDefinition({ environmentId, input: {} }),
@@ -495,7 +502,7 @@ export default function WorkflowDefinitionEditor({
             source={shown?.source ?? ""}
             revision={revision}
             onDisk={shown?.problems ?? []}
-            {...(shown === null ? { draft: NEW_FILE } : {})}
+            {...(shown === null ? { draft: initialDraft ?? NEW_FILE } : {})}
             offline={away !== null}
             onDelete={single || shown === null ? undefined : () => removeFile(file)}
             onClose={() => onOpen(null)}
@@ -503,8 +510,8 @@ export default function WorkflowDefinitionEditor({
           />
         </DiffWorkerPoolProvider>
       ) : (
-        <div className="topbar-scroll-fade scrollbar-gutter-both min-h-0 flex-1 overflow-y-auto">
-          <WorkspacePageContainer width="expanded" className="min-h-full gap-4 pt-4 pb-10">
+        <ScrollArea className="min-h-0 flex-1" radius="none" focusRing={false}>
+          <div className={WORKSPACE_LIST_CONTENT}>
             <div className="flex items-start gap-3">
               <p className="min-w-0 flex-1 text-xs text-muted-foreground">
                 <T>
@@ -515,7 +522,12 @@ export default function WorkflowDefinitionEditor({
                   defines workflows. A change to one is picked up without a restart.
                 </T>
               </p>
-              {single || !canChange ? null : naming === null ? (
+              {hideCreateAction || single || !canChange ? null : onCreateWorkflow !== undefined ? (
+                <Button size="xs" variant="default" onClick={onCreateWorkflow}>
+                  <PlusIcon />
+                  <T>New workflow</T>
+                </Button>
+              ) : naming === null ? (
                 <Button size="sm" variant="outline" onClick={() => setNaming("")}>
                   <PlusIcon />
                   <T>New file</T>
@@ -553,7 +565,7 @@ export default function WorkflowDefinitionEditor({
                 </T>
               </p>
             ) : (
-              <ul className="divide-y divide-border/50 overflow-hidden rounded-xl border border-border/60 bg-card">
+              <ul className={`${WORKSPACE_LIST_CARD} divide-y divide-border/50`}>
                 {files.map((candidate) => (
                   <li key={candidate.name}>
                     <button
@@ -584,8 +596,8 @@ export default function WorkflowDefinitionEditor({
                 ))}
               </ul>
             )}
-          </WorkspacePageContainer>
-        </div>
+          </div>
+        </ScrollArea>
       )}
     </div>
   );

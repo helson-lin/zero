@@ -84,6 +84,7 @@ import {
   PinIcon,
   PinOffIcon,
   PlugIcon,
+  PlusIcon,
   SquarePenIcon,
   TextSearchIcon,
   UserPlusIcon,
@@ -1971,6 +1972,16 @@ function OpenCommandPaletteDialog(props: {
       icon: <WorkflowIcon className={ITEM_ICON_CLASS} />,
       run: async () => {
         await navigate({ to: "/workflows" });
+      },
+    });
+    actionItems.push({
+      kind: "action",
+      value: "action:workflows-new",
+      searchTerms: ["new workflow", "create workflow", "workflow", "automation", "schedule"],
+      title: gt`New workflow`,
+      icon: <PlusIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        await navigate({ to: "/workflows", search: { create: true } });
       },
     });
   }

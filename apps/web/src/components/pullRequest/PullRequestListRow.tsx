@@ -106,6 +106,43 @@ export function PullRequestRowLines({
   );
 }
 
+export function WorkspaceTrackerRow({
+  glyph,
+  number,
+  title,
+  status,
+  meta,
+  updatedAt,
+}: {
+  glyph: ReactNode;
+  number: ReactNode;
+  title: string;
+  status?: ReactNode;
+  meta: ReactNode;
+  updatedAt: string;
+}) {
+  return (
+    <span className="flex w-full min-w-0 items-center gap-2.5">
+      <span className="flex min-w-16 shrink-0 items-center gap-2">
+        {glyph}
+        {number}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium">{title}</span>
+        <span className="mt-0.5 flex min-w-0 items-center gap-1.5 overflow-hidden text-2xs text-muted-foreground">
+          {meta}
+        </span>
+      </span>
+      <span className="flex shrink-0 items-center gap-2 text-2xs">
+        {status}
+        <span className="min-w-9 text-end whitespace-nowrap text-muted-foreground tabular-nums">
+          <RelativeTime timestamp={updatedAt} />
+        </span>
+      </span>
+    </span>
+  );
+}
+
 export function PullRequestRowAuthor({
   actor,
   className,

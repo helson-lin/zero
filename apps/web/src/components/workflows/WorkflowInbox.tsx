@@ -1,3 +1,4 @@
+import { WORKSPACE_LIST_CARD } from "../WorkspaceListLayout";
 import * as Schema from "effect/Schema";
 import { Atom } from "effect/reactivity";
 import { useAtom, useAtomValue } from "@effect/atom-react";
@@ -215,11 +216,13 @@ const showsReference = (tab: WorkflowPaneTab | null, reference: WorkflowRunSubje
 export function WorkflowInbox({
   environmentId,
   scope,
+  framed = false,
   selectedRunId,
   runOpen,
   onOpenRunDetail,
   onCloseRunDetail,
   onOpenRun,
+  onPickRun,
   shownTab,
   onOpenReference,
   onCloseLinked,
@@ -228,6 +231,8 @@ export function WorkflowInbox({
 }: {
   readonly environmentId: EnvironmentId;
   readonly scope: WorkflowsScope;
+  /** Frames the inbox inside a rounded card when shown below Level-1 navigation tabs. */
+  readonly framed?: boolean;
   /** The run the address names: the list opens on it, and moves to it when it changes. */
   readonly selectedRunId: string | null;
   /** The picked question's run shows in place of the question, with the decision below. */
@@ -236,6 +241,8 @@ export function WorkflowInbox({
   readonly onCloseRunDetail: () => void;
   /** Shows another run, such as the one a run was started by. */
   readonly onOpenRun: (runId: string) => void;
+  /** Reports the picked row's run label when the user selects another run in the list. */
+  readonly onPickRun?: ((label: string | null) => void) | undefined;
   /** The linked item shown in place of the detail, or null while the detail shows. */
   readonly shownTab: WorkflowPaneTab | null;
   /** Shows a linked issue, pull request or thread in the app's own view, in place of the detail. */
@@ -650,6 +657,9 @@ export function WorkflowInbox({
     setArmed(null);
     picks.current += 1;
     if (key !== null) setReading(true);
+    onPickRun?.(
+      row === null ? null : row.run?.title || row.run?.workflow || row.ask?.view.title || row.runId,
+    );
   };
 
   // Called after an answer lands: moves on only if the person picked nothing else meanwhile and is
@@ -969,8 +979,13 @@ export function WorkflowInbox({
     if (idle) element.focus({ preventScroll: true });
   };
 
+  const framedCardClass = `relative flex min-h-0 min-w-0 flex-1 flex-col ${WORKSPACE_LIST_CARD}`;
+
   if (live.error) {
-    return <WorkflowsEmpty title={gt`Could not load workflow runs`} description={live.error} />;
+    const empty = (
+      <WorkflowsEmpty title={gt`Could not load workflow runs`} description={live.error} />
+    );
+    return framed ? <div className={framedCardClass}>{empty}</div> : empty;
   }
   // A broken file is said even where nothing has run, or its workflows would just seem missing.
   const problemAlert =
@@ -1065,11 +1080,17 @@ export function WorkflowInbox({
   if (snapshot !== undefined && snapshot.runs.length === 0 && snapshot.workflows.length === 0) {
     // A link to an item or a run still shows, saying why it cannot, rather than vanishing.
     if (viewer !== null) {
-      return <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">{viewer}</div>;
+      return (
+        <div className={framed ? framedCardClass : "relative flex min-h-0 min-w-0 flex-1 flex-col"}>
+          {viewer}
+        </div>
+      );
     }
-    if (namedMissing) return notHere;
+    if (namedMissing) {
+      return framed ? <div className={framedCardClass}>{notHere}</div> : notHere;
+    }
     return (
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <div className={framed ? framedCardClass : "flex min-h-0 min-w-0 flex-1 flex-col"}>
         {problemAlert}
         <WorkflowsEmpty
           title={gt`No workflow runs yet`}
@@ -1101,6 +1122,8 @@ export function WorkflowInbox({
   }
 
   const previewHidden = !wide && !listHidden;
+  const showQueueClear = !allRuns && selected === null && viewer === null && !namedMissing;
+  const hideListEmptyState = framed && !previewHidden && showQueueClear;
   const linkActions = (
     <LinkActions hasInApp={(links?.inApp.length ?? 0) > 0} external={links?.external ?? []} />
   );
@@ -1132,7 +1155,11 @@ export function WorkflowInbox({
   return (
     <div
       ref={root}
-      className="flex min-h-0 min-w-0 flex-1 flex-col border-t border-border/60 bg-background"
+      className={
+        framed
+          ? framedCardClass
+          : "flex min-h-0 min-w-0 flex-1 flex-col border-t border-border/60 bg-background"
+      }
     >
       {problemAlert}
       <div className="flex min-h-0 min-w-0 flex-1">
@@ -1140,7 +1167,10 @@ export function WorkflowInbox({
           aria-label={allRuns ? gt`Workflow runs` : gt`Questions waiting on you`}
           // An attribute, not a class: focus returns to the list once it is no longer hidden.
           hidden={listHidden}
-          className="flex min-h-0 w-full flex-col bg-background lg:w-[272px] lg:shrink-0 lg:border-r lg:border-border/60 xl:w-[300px] 2xl:w-[336px]"
+          className={cn(
+            "flex min-h-0 w-full flex-col lg:w-[272px] lg:shrink-0 lg:border-r lg:border-border/60 xl:w-[300px] 2xl:w-[336px]",
+            framed ? "bg-card" : "bg-background",
+          )}
         >
           <div className="flex shrink-0 flex-wrap items-center gap-1.5 px-2.5 py-2.5">
             <InputGroup className="min-w-36 flex-1">
@@ -1301,15 +1331,17 @@ export function WorkflowInbox({
               ))}
             </div>
           ) : queue.length === 0 ? (
-            <p className="flex-1 px-3 py-8 text-center text-xs text-muted-foreground">
-              {allRuns
-                ? section?.neverRan
-                  ? gt`Has not run yet.`
-                  : gt`No run matches the filter.`
-                : open.length === 0
-                  ? gt`Nothing waits on you.`
-                  : gt`No question matches the filter.`}
-            </p>
+            hideListEmptyState ? null : (
+              <p className="flex-1 px-3 py-8 text-center text-xs text-muted-foreground">
+                {allRuns
+                  ? section?.neverRan
+                    ? gt`Has not run yet.`
+                    : gt`No run matches the filter.`
+                  : open.length === 0
+                    ? gt`Nothing waits on you.`
+                    : gt`No question matches the filter.`}
+              </p>
+            )
           ) : (
             <div
               ref={attachListbox}
@@ -1357,7 +1389,8 @@ export function WorkflowInbox({
           ref={detailSection}
           aria-label={allRuns ? gt`The picked run` : gt`The picked question`}
           className={cn(
-            "min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background",
+            "min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
+            framed ? "bg-card" : "bg-background",
             previewHidden ? "hidden" : "flex",
           )}
         >
@@ -1453,7 +1486,12 @@ export function WorkflowInbox({
         </section>
       </div>
       {wide || !listHidden ? (
-        <footer className="flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border/60 bg-background px-3.5 py-1.5 text-2xs text-muted-foreground/80">
+        <footer
+          className={cn(
+            "flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border/60 px-3.5 py-1.5 text-2xs text-muted-foreground/80",
+            framed ? "bg-card" : "bg-background",
+          )}
+        >
           <div className="flex min-w-0 items-center gap-2">
             <span className="min-w-0 truncate tabular-nums">
               {allRuns

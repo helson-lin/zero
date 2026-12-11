@@ -97,18 +97,29 @@ function reviewDecisionPresentation(decision: PullRequestReviewDecision) {
 
 export function PullRequestReviewDecisionGlyph({
   decision,
+  showLabel = false,
 }: {
   decision: PullRequestReviewDecision;
+  showLabel?: boolean;
 }) {
   const m = useMessages();
   const presentation = reviewDecisionPresentation(decision);
   return (
     <SharedTooltipTrigger
-      render={<span className="inline-flex shrink-0" />}
+      render={
+        <span
+          className={cn(
+            "inline-flex shrink-0 items-center gap-1",
+            showLabel && "@2xl:rounded-md @2xl:bg-muted @2xl:px-1.5 @2xl:py-0.5",
+          )}
+        />
+      }
       label={m(presentation.label)}
     >
       <presentation.Icon aria-hidden className={cn("size-3.5", presentation.toneClassName)} />
-      <span className="sr-only">{m(presentation.label)}</span>
+      <span className={cn("sr-only", showLabel && "@2xl:not-sr-only")}>
+        {m(presentation.label)}
+      </span>
     </SharedTooltipTrigger>
   );
 }

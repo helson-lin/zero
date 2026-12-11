@@ -7,13 +7,17 @@ import { isElectron } from "~/env";
 import { cn } from "~/lib/utils";
 import { Button } from "../ui/button";
 import { RefreshIcon } from "../ui/refresh-icon";
-import {
-  WorkspaceBreadcrumb,
-  WorkspaceBreadcrumbItem,
-  WorkspaceBreadcrumbSeparator,
-} from "../WorkspaceBreadcrumb";
-import { WorkspacePageContainer } from "../WorkspacePageContainer";
+import { WorkspaceBreadcrumb, WorkspaceBreadcrumbItem } from "../WorkspaceBreadcrumb";
+import { ScrollArea } from "../ui/scroll-area";
 import { WorkspacePageHeader } from "../WorkspacePageHeader";
+import {
+  WORKSPACE_LIST_CONTENT,
+  WORKSPACE_LIST_HEADER,
+  WorkspaceListCount,
+  WorkspaceListScopeBar,
+  WorkspaceListSegments,
+  WorkspaceListToolbar,
+} from "../WorkspaceListLayout";
 import { workspaceAreaProps } from "../../lib/workspaceFocus";
 import { PullRequestCompactFilterMenu } from "./PullRequestCompactFilterMenu";
 import type { PullRequestFilterOption } from "./PullRequestListFilters";
@@ -81,6 +85,7 @@ export function PullRequestsColumn({
   refreshing,
   onRefresh,
   searchValue,
+  resultCount,
   involvement,
   state,
   host,
@@ -89,6 +94,7 @@ export function PullRequestsColumn({
   onState,
   onHost,
   searchInput,
+  groupingMenu,
   sortMenu,
   filtersMenu,
   savedViewsMenu,
@@ -97,11 +103,13 @@ export function PullRequestsColumn({
   rightPanelOpen,
   maximizedAway,
   listBody,
+  activeFilters,
   scrollRef,
 }: {
   refreshing: boolean;
   onRefresh: () => void;
   searchValue: string;
+  resultCount: number | undefined;
   involvement: PullRequestInvolvement;
   state: PullRequestListState;
   host: string | undefined;
@@ -110,6 +118,7 @@ export function PullRequestsColumn({
   onState: (state: PullRequestListState) => void;
   onHost: (host: string | undefined) => void;
   searchInput: ReactNode;
+  groupingMenu: ReactNode;
   sortMenu: ReactNode;
   filtersMenu: ReactNode;
   savedViewsMenu: ReactNode;
@@ -118,6 +127,7 @@ export function PullRequestsColumn({
   rightPanelOpen: boolean;
   maximizedAway: boolean;
   listBody: ReactNode;
+  activeFilters: ReactNode;
   scrollRef: RefObject<HTMLDivElement | null>;
 }) {
   const gt = useGT();
@@ -185,53 +195,25 @@ export function PullRequestsColumn({
       <WorkspacePageHeader
         electron={isElectron}
         reserveNativeControls={!rightPanelOpen}
-        className="relative bg-background"
+        className={WORKSPACE_LIST_HEADER}
       >
         {titlebarControls}
-        {condensed ? (
-          <WorkspaceBreadcrumb ariaLabel={gt`Pull request scope`} className="overflow-hidden">
-            <WorkspaceBreadcrumbItem current className={cn(searchExpanded && "sr-only")}>
-              <h1 className="truncate">
-                <T>Pull requests</T>
-              </h1>
-            </WorkspaceBreadcrumbItem>
-            {searchExpanded ? null : <WorkspaceBreadcrumbSeparator />}
-            <WorkspaceBreadcrumbItem className="shrink gap-1.5">
-              <PullRequestCompactFilterMenu
-                label={gt`Filter by state`}
-                value={state}
-                options={resolveFilterOptions(STATE_TABS, resolve)}
-                onChange={onState}
-                className="shrink-0"
-              />
-              <PullRequestCompactFilterMenu
-                label={gt`Filter by involvement`}
-                value={involvement}
-                options={resolveFilterOptions(INVOLVEMENT_TABS, resolve)}
-                onChange={onInvolvement}
-              />
-              {hostMenuOptions.length > 2 ? (
-                <PullRequestCompactFilterMenu
-                  label={gt`Filter by host`}
-                  value={host ?? ""}
-                  options={hostMenuOptions}
-                  onChange={(next) => onHost(next === "" ? undefined : next)}
-                />
-              ) : null}
-            </WorkspaceBreadcrumbItem>
-          </WorkspaceBreadcrumb>
-        ) : (
-          <WorkspaceBreadcrumb ariaLabel={gt`Pull requests breadcrumb`}>
-            <WorkspaceBreadcrumbItem current>
-              <h1 className="truncate">
-                <T>Pull requests</T>
-              </h1>
-            </WorkspaceBreadcrumbItem>
-          </WorkspaceBreadcrumb>
-        )}
+        <WorkspaceBreadcrumb ariaLabel={gt`Pull requests breadcrumb`}>
+          <WorkspaceBreadcrumbItem current>
+            <h1 className="truncate">
+              <T>Pull requests</T>
+            </h1>
+          </WorkspaceBreadcrumbItem>
+        </WorkspaceBreadcrumb>
+        {resultCount !== undefined && !(condensed && searchExpanded) ? (
+          <WorkspaceListCount count={resultCount} />
+        ) : null}
         <div className="min-w-0 flex-1" />
         {condensed ? (
-          <div ref={topbarSearchRef} className="flex shrink items-center gap-1.5">
+          <div
+            ref={topbarSearchRef}
+            className="flex min-w-0 shrink items-center [-webkit-app-region:no-drag]"
+          >
             <ExpandableSearch
               searchInput={searchInput}
               searchValue={searchValue}
@@ -241,78 +223,77 @@ export function PullRequestsColumn({
                 topbarSearchFocusedRef.current = focused;
               }}
             />
-            <PullRequestRefreshControl compact refreshing={refreshing} onRefresh={onRefresh} />
           </div>
         ) : null}
+        <div className="shrink-0 [-webkit-app-region:no-drag]">
+          <PullRequestRefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        </div>
         {rightPanelControl}
       </WorkspacePageHeader>
 
-      <div
-        ref={scrollRef}
-        className="topbar-scroll-fade scrollbar-gutter-both min-h-0 flex-1 overflow-y-auto"
+      <ScrollArea
+        className="min-h-0 flex-1"
+        radius="none"
+        focusRing={false}
+        viewportRef={scrollRef}
       >
-        <WorkspacePageContainer width="expanded" className="min-h-full gap-4">
-          <div className="flex flex-col gap-3">
-            <div ref={inFlowSearchRef} className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-              <div className="min-w-0 basis-full @2xl/pr-list:min-w-48 @2xl/pr-list:basis-0 @2xl/pr-list:flex-1">
-                {searchInput}
-              </div>
-              <div className="flex min-w-0 flex-1 items-center gap-1.5 @2xl/pr-list:flex-none">
-                <div className="flex min-w-0 flex-wrap items-center gap-0.5 rounded-lg bg-input/40 p-0.5">
-                  {sortMenu}
-                  {filtersMenu}
-                  {savedViewsMenu}
-                  <PullRequestCompactFilterMenu
-                    segmented
-                    label={gt`Filter by provider`}
-                    active={host !== undefined}
-                    iconOnly={host !== undefined}
-                    triggerIcon={<Plug2Icon aria-hidden />}
-                    triggerLabel={gt({ context: "all providers" })`All`}
-                    value={host ?? ""}
-                    options={hostMenuOptions}
-                    onChange={(next) => onHost(next === "" ? undefined : next)}
-                  />
-                </div>
-                {!condensed ? (
-                  <PullRequestRefreshControl
-                    refreshing={refreshing}
-                    onRefresh={onRefresh}
-                    className="ms-auto @2xl/pr-list:ms-0"
-                  />
-                ) : null}
-              </div>
-            </div>
-            <div ref={markerRef} aria-hidden className="-mt-3 h-px w-full" />
-          </div>
-
+        <div className={WORKSPACE_LIST_CONTENT}>
+          <WorkspaceListScopeBar>
+            <WorkspaceListSegments
+              label={gt`Filter by involvement`}
+              value={involvement}
+              options={resolveFilterOptions(INVOLVEMENT_TABS, resolve)}
+              onChange={onInvolvement}
+            />
+            <WorkspaceListSegments
+              label={gt`Filter by state`}
+              value={state}
+              options={resolveFilterOptions(STATE_TABS, resolve)}
+              onChange={onState}
+            />
+          </WorkspaceListScopeBar>
+          <WorkspaceListToolbar search={searchInput} searchRef={inFlowSearchRef}>
+            {groupingMenu}
+            {sortMenu}
+            {filtersMenu}
+            {savedViewsMenu}
+            {hostMenuOptions.length > 2 || host !== undefined ? (
+              <PullRequestCompactFilterMenu
+                label={gt`Filter by provider`}
+                active={host !== undefined}
+                iconOnly={host !== undefined}
+                triggerIcon={<Plug2Icon aria-hidden />}
+                triggerLabel={gt({ context: "all providers" })`All`}
+                value={host ?? ""}
+                options={hostMenuOptions}
+                onChange={(next) => onHost(next === "" ? undefined : next)}
+              />
+            ) : null}
+          </WorkspaceListToolbar>
+          <div ref={markerRef} aria-hidden className="-mt-3 h-px w-full" />
+          {activeFilters}
           {listBody}
-        </WorkspacePageContainer>
-      </div>
+        </div>
+      </ScrollArea>
     </div>
   );
 }
 
 function PullRequestRefreshControl({
-  compact = false,
   refreshing,
   onRefresh,
-  className,
 }: {
-  compact?: boolean;
   refreshing: boolean;
   onRefresh: () => void;
-  className?: string;
 }) {
   const gt = useGT();
   return (
     <Button
-      size={compact ? "icon-sm" : "icon"}
-      variant={compact ? "ghost" : "ghost-muted"}
-      className={className}
+      size="icon-sm"
+      variant="ghost-muted"
       aria-label={gt`Refresh pull requests`}
-      onClick={onRefresh}
       disabled={refreshing}
+      onClick={onRefresh}
     >
       <RefreshIcon size="sm" refreshing={refreshing} />
     </Button>

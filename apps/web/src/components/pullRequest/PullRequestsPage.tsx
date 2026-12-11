@@ -64,6 +64,8 @@ import {
   writePullRequestListPreferences,
 } from "./pullRequestListPreferences";
 import { SavedViewsMenu } from "../SavedViewsMenu";
+import { WorkspaceListFilterChips, WorkspaceListGroupingMenu } from "../WorkspaceListLayout";
+import type { WorkspaceListGrouping } from "../workspaceListGrouping";
 import { PULL_REQUEST_SAVED_VIEWS, pullRequestSavedViewPatch } from "./pullRequestSavedViews";
 import { environmentMachineIcon } from "../EnvironmentMachineIcon";
 import { PullRequestDetailPanel } from "./PullRequestDetailPanel";
@@ -75,12 +77,7 @@ import {
   type PullRequestFilterOption,
 } from "./PullRequestListFilters";
 import { PullRequestCompactFilterMenu } from "./PullRequestCompactFilterMenu";
-import {
-  INVOLVEMENT_TABS,
-  resolveFilterOptions,
-  SORT_OPTIONS,
-  STATE_TABS,
-} from "./pullRequestListOptions";
+import { resolveFilterOptions, SORT_OPTIONS } from "./pullRequestListOptions";
 import { PullRequestsColumn } from "./PullRequestsColumn";
 import { PullRequestListGroups } from "./PullRequestListGroups";
 import { pullRequestPanelReference } from "./usePullRequestDetail";
@@ -204,6 +201,7 @@ export function PullRequestsPage() {
   const resolve = useMessages();
   const search = useSearch({ from: "/_chat/pull-requests" });
   const sort = search.sort ?? "ready";
+  const [grouping, setGrouping] = useState<WorkspaceListGrouping | "involvement">("repository");
   const statsPolicy: PullRequestStatsPolicy =
     sort === "ready" || sort === "largest" || sort === "smallest" ? "eager" : "visible";
   const navigate = useNavigate({ from: "/pull-requests" });
@@ -1045,6 +1043,8 @@ export function PullRequestsPage() {
     hostScopeKey: `${environmentKey}:${scopedProject ? pullRequestProjectKey(scopedProject) : (scopedProjectId ?? "")}`,
     expectedHosts,
     groups,
+    searchOrder: entries,
+    grouping,
     statsByRow,
     overrides,
     state: search.state,
@@ -1070,7 +1070,7 @@ export function PullRequestsPage() {
   useEffect(
     () => () => closeSensorRef.current?.cancel(),
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- The pointer sensor lives outside React; a new list under a sweep in progress must end it.
-    [filterKey, search.q, sort],
+    [filterKey, search.q, sort, grouping],
   );
   const startCloseSweep = useStableCallback(
     (entry: EnvironmentPullRequestEntry, event: PointerEvent) => {
@@ -1347,7 +1347,8 @@ export function PullRequestsPage() {
           environmentLabels={capableEnvironments.length > 1 ? environmentLabels : null}
           query={typedParsed.text}
           selected={selected}
-          showProvider={showProvider}
+          showProvider={showProvider && grouping !== "host"}
+          showProjectTitle={grouping !== "repository"}
           statsRef={registerStatsRow}
           onSelect={selectEntry}
           onIntent={prefetchEntry}
@@ -1416,7 +1417,6 @@ export function PullRequestsPage() {
   ];
   const sortMenu = (
     <PullRequestCompactFilterMenu
-      segmented
       label={gt`Sort pull requests`}
       triggerIcon={<ArrowDownUpIcon aria-hidden />}
       triggerLabel={gt({ context: "verb, sort a list" })`Sort`}
@@ -1429,12 +1429,6 @@ export function PullRequestsPage() {
   const filtersMenu = (
     <PullRequestFiltersMenuInSidebarOrder
       onOpenChange={setFiltersOpen}
-      state={search.state}
-      stateOptions={resolveFilterOptions(STATE_TABS, resolve)}
-      onState={(state) => updateListScope({ state })}
-      involvement={search.involvement}
-      involvementOptions={resolveFilterOptions(INVOLVEMENT_TABS, resolve)}
-      onInvolvement={(involvement) => updateListScope({ involvement })}
       filters={pullRequestMenuFilters(typedParsed.filters, menuFilters)}
       onFilters={(value) => {
         const { query, filters: next } = applyPullRequestFilterChange(
@@ -1473,6 +1467,10 @@ export function PullRequestsPage() {
     refreshing,
     onRefresh: () => void refreshFromHost(),
     searchValue: search.q ?? "",
+    resultCount:
+      listData === null && displayGroups.length === 0
+        ? undefined
+        : displayGroups.reduce((count, group) => count + group.entries.length, 0),
     involvement: search.involvement,
     state: search.state,
     host: search.host,
@@ -1481,6 +1479,13 @@ export function PullRequestsPage() {
     onState: (state: PullRequestListState) => updateListScope({ state }),
     onHost: (host: string | undefined) => updateListScope({ host }),
     searchInput,
+    groupingMenu: (
+      <WorkspaceListGroupingMenu
+        value={grouping}
+        options={["repository", "host", "none", "involvement"]}
+        onChange={setGrouping}
+      />
+    ),
     sortMenu,
     filtersMenu,
     savedViewsMenu: (
@@ -1522,6 +1527,18 @@ export function PullRequestsPage() {
     rightPanelOpen: rightPanelState.isOpen,
     maximizedAway: rightPanelMaximized,
     listBody,
+    activeFilters: (
+      <WorkspaceListFilterChips
+        filters={[...new Set(search.labels)].map((label) => ({
+          label,
+          removeLabel: gt`Remove label ${{ label }}`,
+          onRemove: () => {
+            const next = search.labels?.filter((value) => value !== label);
+            updateListScope({ labels: next?.length ? next : undefined });
+          },
+        }))}
+      />
+    ),
     scrollRef,
   };
 

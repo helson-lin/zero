@@ -1,3 +1,4 @@
+import { WORKSPACE_LIST_SELECTED_ROW } from "../WorkspaceListLayout";
 import type { EnvironmentIssueEntry } from "@t3tools/client-runtime/issue-list";
 import { MessageSquareIcon } from "lucide-react";
 import { memo } from "react";
@@ -9,7 +10,7 @@ import {
   PULL_REQUEST_ROW_CLASS,
   PULL_REQUEST_ROW_NUMBER_CLASS,
   PullRequestRowAuthor,
-  PullRequestRowLines,
+  WorkspaceTrackerRow,
 } from "../pullRequest/PullRequestListRow";
 import {
   PullRequestLabelChip,
@@ -47,10 +48,10 @@ function IssueRowImpl({
   return (
     <div
       className={cn(
-        "flex items-center rounded-md [content-visibility:auto] [contain-intrinsic-block-size:56.5px]",
+        "flex items-center [content-visibility:auto] [contain-intrinsic-block-size:56.5px]",
         // The browser anchors scrolling on the selected row; a write that moves it to the top
         // would drag the list there with it.
-        selected ? "bg-accent [overflow-anchor:none]" : "hover:bg-accent/60",
+        selected ? cn(WORKSPACE_LIST_SELECTED_ROW, "[overflow-anchor:none]") : "hover:bg-accent/60",
       )}
     >
       <button
@@ -71,8 +72,9 @@ function IssueRowImpl({
           "@container/issue-row-meta",
         )}
       >
-        <IssueStateGlyph state={entry.state} />
-        <PullRequestRowLines
+        <WorkspaceTrackerRow
+          glyph={<IssueStateGlyph state={entry.state} />}
+          updatedAt={entry.updatedAt}
           number={<span className={PULL_REQUEST_ROW_NUMBER_CLASS}>{entry.displayKey}</span>}
           title={entry.title}
           status={
@@ -108,7 +110,7 @@ function IssueRowImpl({
               {showScope ? <span className="truncate">{entry.scope}</span> : null}
               {environmentLabel ? <span className="truncate">{environmentLabel}</span> : null}
               {entry.labels.length > 0 ? (
-                <span className="hidden min-w-0 items-center gap-1 @xl/issue-row-meta:flex">
+                <span className="hidden min-w-0 items-center gap-1 @xs/issue-row-meta:flex">
                   {entry.labels.slice(0, 3).map((label, index) => (
                     <PullRequestLabelChip key={label.name} label={label}>
                       {index === 2 && entry.labels.length > 3 ? (
@@ -120,7 +122,6 @@ function IssueRowImpl({
               ) : null}
             </>
           }
-          updatedAt={entry.updatedAt}
         />
       </button>
     </div>

@@ -19,6 +19,7 @@ import { useAllEnvironmentShellsBootstrapped, useProjects } from "~/state/entiti
 import { useEnvironments } from "~/state/environments";
 import {
   applyPullRequestOverrides,
+  comparePullRequestsByRecency,
   findProjectForRepository,
   findScopedProject,
   matchesPullRequestFilters,
@@ -47,6 +48,7 @@ import {
 } from "./pullRequestProjectAssignment.logic";
 import { pullRequestFilterProjects } from "@t3tools/client-runtime/pull-request-project-filter";
 import { pullRequestListEntryId } from "./pullRequestListGroups.logic";
+import { groupWorkspaceRows, type WorkspaceListGrouping } from "../workspaceListGrouping";
 
 export interface PullRequestsSearch extends PullRequestListPreferences {
   readonly selectedUrl?: string | undefined;
@@ -279,6 +281,8 @@ export function usePullRequestDisplayGroups({
   hostScopeKey,
   expectedHosts,
   groups,
+  searchOrder,
+  grouping,
   statsByRow,
   overrides,
   state,
@@ -295,6 +299,8 @@ export function usePullRequestDisplayGroups({
   hostScopeKey: string;
   expectedHosts: ReturnType<typeof usePullRequestScope>["expectedHosts"];
   groups: ReadonlyArray<PullRequestGroup<EnvironmentPullRequestEntry>>;
+  searchOrder: readonly EnvironmentPullRequestEntry[];
+  grouping: WorkspaceListGrouping | "involvement";
   statsByRow: PullRequestDiffStats;
   overrides: ReadonlyMap<string, PullRequestListOverride>;
   state: PullRequestListState;
@@ -356,15 +362,50 @@ export function usePullRequestDisplayGroups({
             : overridden,
       };
     });
-    return sortPullRequestGroups(
-      enriched,
-      sort,
-      text,
-      (entry) =>
-        entry.additions + entry.deletions > 0 ||
-        readPullRequestDiffStat(statsByRow, entry) !== undefined,
-      involvement,
+    const measuredSize = (entry: EnvironmentPullRequestEntry) =>
+      entry.additions + entry.deletions > 0 ||
+      readPullRequestDiffStat(statsByRow, entry) !== undefined;
+    if (grouping === "involvement") {
+      return sortPullRequestGroups(enriched, sort, text, measuredSize, involvement);
+    }
+    const entries =
+      sort === "blocked"
+        ? sortPullRequestGroups(enriched, sort, text, measuredSize, involvement).flatMap(
+            (group) => group.entries,
+          )
+        : enriched.flatMap((group) => group.entries).sort(comparePullRequestsByRecency);
+    const searchRanks = new Map(
+      text.trim().length === 0
+        ? []
+        : searchOrder.map((entry, index) => [pullRequestEntryKey(entry), index] as const),
     );
+    const ranked =
+      searchRanks.size === 0
+        ? entries
+        : entries.sort(
+            (left, right) =>
+              (searchRanks.get(pullRequestEntryKey(left)) ?? searchRanks.size) -
+              (searchRanks.get(pullRequestEntryKey(right)) ?? searchRanks.size),
+          );
+    const ordered =
+      sort === "blocked"
+        ? ranked
+        : (sortPullRequestGroups(
+            [{ key: "others", label: "", entries: ranked }],
+            sort,
+            text,
+            measuredSize,
+          )[0]?.entries ?? []);
+    if (grouping === "none") return [{ key: "none", label: "", entries: ordered }];
+    return groupWorkspaceRows(ordered, (entry) => {
+      const host = entry.host.toLowerCase();
+      if (grouping === "host") return { key: host, label: entry.host };
+      const distinctHosts = hostEntries.length > 1;
+      return {
+        key: `${host}/${entry.repository.toLowerCase()}`,
+        label: distinctHosts ? `${entry.repository} · ${entry.host}` : entry.repository,
+      };
+    });
   })();
   const shownCount = displayGroups.reduce((count, group) => count + group.entries.length, 0);
   const hostActionsOf = pullRequestHostActions(hosts);

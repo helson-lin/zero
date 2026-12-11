@@ -6311,6 +6311,7 @@
   "6e63446be265174c": "이슈 열기",
   "eeb7967e3f910062": "다른 앱에서 Zero 사용(MCP)",
   "c4a57796810f295b": "워크플로 열기",
+  "9761a7e659ae0748": "New workflow",
   "cb786d50180baabf": "사용량 열기",
   "43bf8f748f083289": "다음 작업 영역으로 포커스 이동",
   "b67bb846c01caafa": "이전 작업 영역으로 포커스 이동",
@@ -7943,6 +7944,11 @@
   "cbbd08753f9cc234": ["터미널 닫기(", ["shortcut"], ")"],
   "c058cbab7f260701": "터미널 닫기",
   "9b1326a11cfe3308": "이 스레드에는 아직 터미널 세션이 없습니다.",
+  "fb7c965bab9e01e1": "저장소별",
+  "bb084b05e4a33159": "호스트별",
+  "65482d99124d52af": "그룹화 안 함",
+  "222987ddb84639e7": "참여 유형별",
+  "28d23542208e4714": "결과 그룹화",
   "f49a87f1d9610d58": "워크트리 스레드가 시작될 때와 해당 폴더가 복원될 때 실행됩니다",
   "98afc858aabb8604": "스레드의 워크트리가 제거될 때 실행됩니다",
   "7e8476e7306acabe": "이 프로젝트가 워크트리 명령을 실행하도록 허용할까요?",
@@ -12316,8 +12322,6 @@
   "54420465784bb1bd": "이전 댓글 불러오기",
   "a315f1af55e1949b": "댓글을 불러올 수 없습니다.",
   "9d82ebf35bfb4043": "아직 활동이 없습니다.",
-  "72676bb6ee0259c2": "상태",
-  "b41dac24853bef0c": "참여",
   "5bcb1854d06fdb27": [["hidden"], "개 숨김"],
   "e339f34bb2e4ad66": "전체",
   "2b234896c0ffea22": [
@@ -12367,6 +12371,18 @@
   "29d8b88c443dab1f": "최근 업데이트순",
   "b09ad1ea73a1d76c": "최신순",
   "ee07a37a7d4fa36f": "다음 페이지를 불러오지 못했습니다.",
+  "487e4bdd845ad99f": "이슈 탐색 경로",
+  "b556f18aab29ed5a": "사용할 수 없는 트래커",
+  "bae60e3f04d27020": "이슈 새로 고침",
+  "d1e2a4e443e39c86": "먼저 이슈를 선택하세요",
+  "f2fd6e03515d9abc": "참여로 필터",
+  "4414a8cc89aee2a4": "상태로 필터",
+  "e680f3baa388d993": "이슈 검색",
+  "259ecde6f0782070": "이슈 정렬",
+  "690ededdfdb226e2": "정렬",
+  "05853523f71247da": "트래커별 필터",
+  "c363d5f79223d724": [["label"], " 라벨 제거"],
+  "64817dd4da856a0f": "담당자 필터 제거",
   "2efc3a752cd1f1d3": [
     [
       "count",
@@ -12376,14 +12392,6 @@
       }
     ]
   ],
-  "66f919cd9fe92841": "지금은 이 트래커를 읽을 수 없습니다.",
-  "487e4bdd845ad99f": "이슈 탐색 경로",
-  "d1e2a4e443e39c86": "먼저 이슈를 선택하세요",
-  "e680f3baa388d993": "이슈 검색",
-  "259ecde6f0782070": "이슈 정렬",
-  "690ededdfdb226e2": "정렬",
-  "05853523f71247da": "트래커별 필터",
-  "bae60e3f04d27020": "이슈 새로 고침",
   "df23678c28c56593": "모든 프로젝트가 숨겨져 있습니다",
   "2ccf231996dc89c2": "읽을 트래커 없음",
   "ffdb63a22901a1fa": "원격 저장소가 지원되는 트래커에 있는 프로젝트를 추가하세요.",
@@ -12394,10 +12402,12 @@
     },
     " 불러온 이슈를 표시합니다."
   ],
-  "952ef13679903db1": "일치하는 항목이 없습니다.",
   "50d0eefcbc70f840": "이 필터에 해당하는 이슈가 없습니다.",
   "c9cae7bac5f42342": "더 불러오기",
+  "952ef13679903db1": "일치하는 항목이 없습니다.",
   "54f59582f641cbaf": "이슈",
+  "2d9e7431743c70a5": "사용할 수 없는 트래커",
+  "0de9e9ab6fe3bb66": "현재 이 트래커를 읽을 수 없습니다.",
   "5e187b57c02408b8": "나에게 할당된 이슈",
   "d10b9053652c352a": "앱",
   "e97ae06dbdd1bb66": "액세스",
@@ -14007,7 +14017,6 @@
       }
     ]
   ],
-  "fe4d961437e66da1": "상태",
   "336454176dc64618": "초안",
   "724d858915fac684": "검토",
   "0437621fc311ddec": "검사",
@@ -14584,10 +14593,6 @@
     ],
     " 제목"
   ],
-  "ccf87bd521a6262a": "풀 리퀘스트 범위",
-  "4414a8cc89aee2a4": "상태로 필터",
-  "f2fd6e03515d9abc": "참여로 필터",
-  "e6ba20b59a594ac7": "호스트로 필터",
   "47d7e9df6c3317f4": "풀 리퀘스트 탐색 경로",
   "d30468c73618914d": "제공자로 필터",
   "ab01f9bb26df7457": "전체",
@@ -21479,6 +21484,48 @@
   "31d67745f32ff01e": "7일",
   "034099202926ab1d": "30일",
   "c641e18bae73f231": "90일",
+  "cf3c1fbb03c5795f": "No project (set later)",
+  "582a21c2e85e1008": "Scheduled agent",
+  "541f9a6bfecbbc5a": "Run an agent on a schedule for reviews or summaries",
+  "f3b9179c11cc6418": "Approval pipeline",
+  "01c4a9fd8c1f8972": "Run checks first, then pause for your approval",
+  "cf9a789fa9f329a3": "Event webhook",
+  "a4b6581368a1e899": "Trigger automatically from an incoming webhook",
+  "5307d95c72e5426e": "Blank TypeScript",
+  "7dae6dc7e265e141": "Start with a minimal scaffold and open the editor",
+  "1aba15d288267a0f": "매일",
+  "d1a4bc08377537c4": "평일",
+  "4a1a244bbe7dfc07": "Enter a workflow name.",
+  "d18148acc9d9ad81": "Use letters, digits, underscores, or dashes for the workflow name.",
+  "143c77e1e5ceb3c9": [
+    ["file"],
+    " already exists. Choose a different name or edit it in Definitions."
+  ],
+  "e3eb26868ec03f73": "Enter a valid schedule time or interval.",
+  "db28cff1bf12d78d": "Could not create workflow",
+  "be14682c7770a486": "Starter template",
+  "579aee6d3c03fabd": "Target project",
+  "7d0b77f5a0a6e80e": "Trigger",
+  "79c9709e46a90a89": "간격 단위",
+  "03ca4c88ecf876b3": "Describe what the agent should do…",
+  "c50d455210682a28": "New workflow",
+  "ee99ef0957804c91": "Choose a template and trigger; saved files hot-reload automatically",
+  "b7ebcd21f6de604f": "This server is configured with a single workflow file, so additional workflow files cannot be created here.",
+  "2de9b2514c056d57": "정의 열기",
+  "05e7f6e0db89fd1b": "You do not have permission to create or edit workflow definition files.",
+  "faeb34b22635c263": "정의 보기",
+  "b4ef45bca39e78fe": "Starter template",
+  "78831023c4acd5e5": "Workflow name",
+  "fc9bf7499bb981cc": "Target project",
+  "e24133653ed9d08f": "No project (set later)",
+  "eee48a76a4db9371": "Trigger",
+  "2a17509ca7a7b200": "Every",
+  "3e5a28c2f5c0adda": "Instructions (Agent prompt)",
+  "fc4d5ed54427d01c": "Hide code preview",
+  "430a549410320eea": "Show code preview",
+  "3002dc1648e3cf39": "Edit in code editor",
+  "a9259586993dea80": "Creating…",
+  "2323238ba8880ad3": "워크플로 만들기",
   "ce090394867122c2": "저장하지 않고 나갈까요? 이 파일의 변경 사항이 사라집니다.",
   "b2b0196ed100a298": "저장되지 않은 변경 사항",
   "e2c568e32501dd8e": "저장되어 실행 중",
@@ -21551,7 +21598,6 @@
       }
     ]
   ],
-  "ec677c11b82d92be": "워크플로 보기",
   "1165e8fad8e3e91d": "워크플로 검색",
   "5bacdcb0ddfb9c50": "실행 기록 검색",
   "25de50b9b3a895eb": "이름, 일정 또는 상태 검색…",
@@ -21562,36 +21608,10 @@
   "e55fd8b022f9e001": "첫 예약 실행 대기 중",
   "824ce6d82e91b64a": ["v", ["version"]],
   "678419f720a080d4": [["name"], " 일정 편집: ", ["schedule"]],
-  "9206c86551c74dc8": [["name"], " 상세 보기"],
+  "ea8ffb3231be1db1": [["title"], " · ", ["status"]],
   "93a78c8e3616c66d": [["name"], " 정의 열기"],
   "eb3bbb778e1f929e": "워크플로 불러오는 중…",
-  "6b90364915a3566d": "에이전트 작업을 예약 실행하거나 필요 시 직접 실행하세요",
-  "dcb1575416904873": [
-    "예약됨 ",
-    {
-      "t": "strong",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    },
-    " / ",
-    {
-      "i": 3,
-      "v": "v"
-    }
-  ],
-  "b33f03f83656cc71": [
-    "확인 필요 ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "faeb34b22635c263": "정의 보기",
   "ec92d79f1c134bdc": "워크플로 정의 문제",
-  "2de9b2514c056d57": "정의 열기",
   "80f9d8b645e22010": [
     {
       "i": 1,
@@ -21600,22 +21620,33 @@
     " 입력 대기 중"
   ],
   "ed656516c8fa073b": "대기 중이거나 일시 중지된 이전 실행을 대기열에서 확인하세요.",
-  "61e1f62a3bf8ac7f": "상세 보기",
   "71d9508fc6ca1906": "지금 확인",
-  "97574b07bd67579b": "내 워크플로",
-  "4fbd3406ce57b057": "실행 기록",
-  "e47e4d620dda9ffe": "일정을 클릭하면 실행 시간을 바로 수정할 수 있습니다",
+  "74502ceff6a1ef8d": [
+    "Scheduled",
+    " ",
+    {
+      "t": "strong",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    },
+    "/",
+    {
+      "i": 3,
+      "v": "v"
+    }
+  ],
   "5d1d588012e70b8d": "워크플로",
-  "9878ab33d1a2c270": "일정 (클릭하여 편집)",
-  "2cfb3ec683dc6b58": "최근 상태",
+  "36e5c74996929451": "트리거 / 일정 (클릭하여 편집)",
+  "f54a99398b0460d1": "최근 실행 및 상태",
   "8fd76fb760f07d7b": "작업",
   "1b3bb1880b200183": "정의된 워크플로가 없습니다",
-  "184434d669acb871": "첫 번째 정의 파일을 만들어 예약 또는 수동 실행을 시작하세요.",
-  "2323238ba8880ad3": "워크플로 만들기",
+  "928e61d7d0469f08": "Create your first workflow from a template or edit definition files directly to run agent tasks on a schedule or on demand.",
   "7af41fe4169615ed": "일치하는 워크플로가 없습니다",
   "03bf71fd05f7ddf1": "다른 검색어를 입력하거나 필터를 초기화해 보세요.",
   "9d67576540538403": "필터 초기화",
-  "3aa2ab5897aa068f": "일정 설정",
   "ddc73ef9b0b25d35": [
     "다음: ",
     {
@@ -21633,8 +21664,7 @@
   "7fcdb4d7762fad1c": "수동 실행 · 클릭하여 예약 설정",
   "fac2f2cb668972e2": "이벤트 트리거 · 정의에서 편집",
   "92916d8bfa1904b1": "실행 기록 없음",
-  "9a62beacbbc61b40": "일정 편집",
-  "f1a1d5bbe0c78854": "코드",
+  "df20d45c44c1d604": "응답",
   "747b7871bc536b00": "워크플로 / 실행",
   "d315e005f56ed5a4": "시작 시간 및 소요 시간",
   "204167c06dc9fb6e": "상태",
@@ -21663,19 +21693,8 @@
       "v": "v"
     }
   ],
+  "9a62beacbbc61b40": "일정 편집",
   "3a374723d809ce08": "로그 보기",
-  "30d755b5ba72fdf2": [
-    "일정은 서버의 ",
-    {
-      "t": "strong",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    },
-    " 시간대 기준으로 실행됩니다."
-  ],
   "4ac409f8bf70ce6e": "기타",
   "7d6347e616f3d1dd": "워크플로 실행을 불러올 수 없습니다",
   "e9afc8b777d5ad22": "이 실행은 여기에 없습니다",
@@ -22040,11 +22059,8 @@
   "5b89593fcd070edf": "멈췄을 수 있음",
   "f97cf2305f8913b0": "수동 트리거",
   "df0717c400eaf43a": "일정을 저장할 수 없습니다",
-  "1aba15d288267a0f": "매일",
-  "d1a4bc08377537c4": "평일",
   "b3f11f03195b5d6b": "매주",
   "872a1bc7b17d41b2": "반복 주기",
-  "79c9709e46a90a89": "간격 단위",
   "6da517f01da97652": "일정 설정",
   "1422b5bc48808d7b": "일정 편집",
   "54855490cb0825d9": "여러 트리거가 정의되어 있습니다. 정의 파일에서 직접 일정을 관리하세요.",
@@ -22088,16 +22104,18 @@
   "b51e94657ff345d9": "일정 편집기 불러오는 중…",
   "16f1a3f1b6ae2035": "이 스레드는 더 이상 존재하지 않습니다.",
   "4963c6955bddfb92": "스레드를 불러오는 중…",
+  "62e1e499708d3529": "Workflow created",
   "11dd359b78813cb2": "워크플로 탐색 경로",
   "c4591a69f9e9c90b": "Environment",
-  "1cc2901cea59419c": "워크플로 표시 방식",
-  "5a91caa9e89d9378": "정의",
+  "ec677c11b82d92be": "워크플로 보기",
   "97c2f81dfd3f97c7": "워크플로가 꺼져 있습니다",
   "6b3d4937bd201f1a": "연결된 환경 없음",
   "1f4cbbe2dbf718ea": "환경을 연결하면 해당 환경의 워크플로 실행을 볼 수 있습니다.",
-  "bf25ea7a59cfa33d": "확인 필요",
-  "ff20ebd6cbe36638": "모든 실행",
   "16f7df687349b399": "정의",
+  "bf25ea7a59cfa33d": "확인 필요",
+  "4fbd3406ce57b057": "실행 기록",
+  "ff20ebd6cbe36638": "모든 실행",
+  "97574b07bd67579b": "내 워크플로",
   "f0a212aadfe1257b": "편집기를 불러오는 중…",
   "2400254d362de84d": "워크플로 실행을 불러오는 중…",
   "20f194e003885e95": [

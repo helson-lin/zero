@@ -6778,6 +6778,7 @@
   "6e63446be265174c": "Abrir issues",
   "eeb7967e3f910062": "Usar o Zero em outro app (MCP)",
   "c4a57796810f295b": "Abrir workflows",
+  "9761a7e659ae0748": "New workflow",
   "cb786d50180baabf": "Abrir uso",
   "43bf8f748f083289": "Focar a próxima área do workspace",
   "b67bb846c01caafa": "Focar a área anterior do workspace",
@@ -8536,6 +8537,11 @@
   "cbbd08753f9cc234": ["Fechar terminal (", ["shortcut"], ")"],
   "c058cbab7f260701": "Fechar terminal",
   "9b1326a11cfe3308": "Ainda não há sessões de terminal nesta thread.",
+  "fb7c965bab9e01e1": "Por repositório",
+  "bb084b05e4a33159": "Por host",
+  "65482d99124d52af": "Sem agrupamento",
+  "222987ddb84639e7": "Por participação",
+  "28d23542208e4714": "Agrupar resultados",
   "f49a87f1d9610d58": "Executado quando uma thread em worktree começa e quando a pasta dela é restaurada",
   "98afc858aabb8604": "Executado quando o worktree de uma thread é removido",
   "7e8476e7306acabe": "Permitir que este projeto execute seus comandos de worktree?",
@@ -13056,8 +13062,6 @@
   "54420465784bb1bd": "Carregar comentários mais antigos",
   "a315f1af55e1949b": "Não foi possível carregar os comentários.",
   "9d82ebf35bfb4043": "Nada aconteceu aqui ainda.",
-  "72676bb6ee0259c2": "Estado",
-  "b41dac24853bef0c": "Envolvimento",
   "5bcb1854d06fdb27": [["hidden"], " ocultos"],
   "e339f34bb2e4ad66": "Qualquer",
   "2b234896c0ffea22": [
@@ -13109,6 +13113,18 @@
   "29d8b88c443dab1f": "Atualizados recentemente",
   "b09ad1ea73a1d76c": "Mais recentes",
   "ee07a37a7d4fa36f": "Falha ao carregar a próxima página.",
+  "487e4bdd845ad99f": "Trilha das issues",
+  "b556f18aab29ed5a": "Rastreadores indisponíveis",
+  "bae60e3f04d27020": "Atualizar issues",
+  "d1e2a4e443e39c86": "Selecione uma issue primeiro",
+  "f2fd6e03515d9abc": "Filtrar por envolvimento",
+  "4414a8cc89aee2a4": "Filtrar por estado",
+  "e680f3baa388d993": "Pesquisar issues",
+  "259ecde6f0782070": "Ordenar issues",
+  "690ededdfdb226e2": "Ordenar",
+  "05853523f71247da": "Filtrar por rastreador",
+  "c363d5f79223d724": ["Remover marcador ", ["label"]],
+  "64817dd4da856a0f": "Remover filtro de responsável",
   "2efc3a752cd1f1d3": [
     [
       "count",
@@ -13119,14 +13135,6 @@
       }
     ]
   ],
-  "66f919cd9fe92841": "Não é possível ler este rastreador agora.",
-  "487e4bdd845ad99f": "Trilha das issues",
-  "d1e2a4e443e39c86": "Selecione uma issue primeiro",
-  "e680f3baa388d993": "Pesquisar issues",
-  "259ecde6f0782070": "Ordenar issues",
-  "690ededdfdb226e2": "Ordenar",
-  "05853523f71247da": "Filtrar por rastreador",
-  "bae60e3f04d27020": "Atualizar issues",
   "df23678c28c56593": "Todos os projetos estão ocultos",
   "2ccf231996dc89c2": "Nenhum rastreador para ler",
   "ffdb63a22901a1fa": "Adicione um projeto cujo remoto esteja em um rastreador compatível.",
@@ -13137,10 +13145,12 @@
     },
     " Mostrando as issues que foram carregadas."
   ],
-  "952ef13679903db1": "Nada corresponde a isso.",
   "50d0eefcbc70f840": "Nenhuma issue com esses filtros.",
   "c9cae7bac5f42342": "Carregar mais",
+  "952ef13679903db1": "Nada corresponde a isso.",
   "54f59582f641cbaf": "Issues",
+  "2d9e7431743c70a5": "Rastreadores indisponíveis",
+  "0de9e9ab6fe3bb66": "Não é possível ler este rastreador no momento.",
   "5e187b57c02408b8": "Issues atribuídas a mim",
   "d10b9053652c352a": "App",
   "e97ae06dbdd1bb66": "Acesso",
@@ -14813,7 +14823,6 @@
       }
     ]
   ],
-  "fe4d961437e66da1": "Estado",
   "336454176dc64618": "Rascunho",
   "724d858915fac684": "Revisão",
   "0437621fc311ddec": "Verificações",
@@ -15470,10 +15479,6 @@
       }
     ]
   ],
-  "ccf87bd521a6262a": "Escopo dos pull requests",
-  "4414a8cc89aee2a4": "Filtrar por estado",
-  "f2fd6e03515d9abc": "Filtrar por envolvimento",
-  "e6ba20b59a594ac7": "Filtrar por host",
   "47d7e9df6c3317f4": "Trilha dos pull requests",
   "d30468c73618914d": "Filtrar por provedor",
   "ab01f9bb26df7457": "Todos",
@@ -22630,6 +22635,48 @@
   "31d67745f32ff01e": "7 dias",
   "034099202926ab1d": "30 dias",
   "c641e18bae73f231": "90 dias",
+  "cf3c1fbb03c5795f": "No project (set later)",
+  "582a21c2e85e1008": "Scheduled agent",
+  "541f9a6bfecbbc5a": "Run an agent on a schedule for reviews or summaries",
+  "f3b9179c11cc6418": "Approval pipeline",
+  "01c4a9fd8c1f8972": "Run checks first, then pause for your approval",
+  "cf9a789fa9f329a3": "Event webhook",
+  "a4b6581368a1e899": "Trigger automatically from an incoming webhook",
+  "5307d95c72e5426e": "Blank TypeScript",
+  "7dae6dc7e265e141": "Start with a minimal scaffold and open the editor",
+  "1aba15d288267a0f": "Diário",
+  "d1a4bc08377537c4": "Dias úteis",
+  "4a1a244bbe7dfc07": "Enter a workflow name.",
+  "d18148acc9d9ad81": "Use letters, digits, underscores, or dashes for the workflow name.",
+  "143c77e1e5ceb3c9": [
+    ["file"],
+    " already exists. Choose a different name or edit it in Definitions."
+  ],
+  "e3eb26868ec03f73": "Enter a valid schedule time or interval.",
+  "db28cff1bf12d78d": "Could not create workflow",
+  "be14682c7770a486": "Starter template",
+  "579aee6d3c03fabd": "Target project",
+  "7d0b77f5a0a6e80e": "Trigger",
+  "79c9709e46a90a89": "Unidade do intervalo",
+  "03ca4c88ecf876b3": "Describe what the agent should do…",
+  "c50d455210682a28": "New workflow",
+  "ee99ef0957804c91": "Choose a template and trigger; saved files hot-reload automatically",
+  "b7ebcd21f6de604f": "This server is configured with a single workflow file, so additional workflow files cannot be created here.",
+  "2de9b2514c056d57": "Abrir definições",
+  "05e7f6e0db89fd1b": "You do not have permission to create or edit workflow definition files.",
+  "faeb34b22635c263": "Ver definições",
+  "b4ef45bca39e78fe": "Starter template",
+  "78831023c4acd5e5": "Workflow name",
+  "fc9bf7499bb981cc": "Target project",
+  "e24133653ed9d08f": "No project (set later)",
+  "eee48a76a4db9371": "Trigger",
+  "2a17509ca7a7b200": "Every",
+  "3e5a28c2f5c0adda": "Instructions (Agent prompt)",
+  "fc4d5ed54427d01c": "Hide code preview",
+  "430a549410320eea": "Show code preview",
+  "3002dc1648e3cf39": "Edit in code editor",
+  "a9259586993dea80": "Creating…",
+  "2323238ba8880ad3": "Criar workflow",
   "ce090394867122c2": "Sair sem salvar? Suas alterações neste arquivo serão perdidas.",
   "b2b0196ed100a298": "Alterações não salvas",
   "e2c568e32501dd8e": "Salvo e em execução",
@@ -22707,7 +22754,6 @@
       }
     ]
   ],
-  "ec677c11b82d92be": "Visualizações de workflow",
   "1165e8fad8e3e91d": "Buscar workflows",
   "5bacdcb0ddfb9c50": "Buscar histórico de execuções",
   "25de50b9b3a895eb": "Buscar nome, agendamento ou status…",
@@ -22718,36 +22764,10 @@
   "e55fd8b022f9e001": "Aguardando a primeira execução agendada",
   "824ce6d82e91b64a": ["v", ["version"]],
   "678419f720a080d4": ["Editar agendamento de ", ["name"], ": ", ["schedule"]],
-  "9206c86551c74dc8": ["Ver detalhes de ", ["name"]],
+  "ea8ffb3231be1db1": [["title"], " · ", ["status"]],
   "93a78c8e3616c66d": ["Abrir definição de ", ["name"]],
   "eb3bbb778e1f929e": "Carregando workflows…",
-  "6b90364915a3566d": "Execute tarefas de agentes por agendamento ou sob demanda",
-  "dcb1575416904873": [
-    "Agendados ",
-    {
-      "t": "strong",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    },
-    " / ",
-    {
-      "i": 3,
-      "v": "v"
-    }
-  ],
-  "b33f03f83656cc71": [
-    "Atenção ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "faeb34b22635c263": "Ver definições",
   "ec92d79f1c134bdc": "Problema na definição do workflow",
-  "2de9b2514c056d57": "Abrir definições",
   "80f9d8b645e22010": [
     {
       "i": 1,
@@ -22756,22 +22776,33 @@
     " aguarda sua resposta"
   ],
   "ed656516c8fa073b": "Execuções pausadas ou aguardando precisam da sua revisão na fila.",
-  "61e1f62a3bf8ac7f": "Ver detalhes",
   "71d9508fc6ca1906": "Revisar agora",
-  "97574b07bd67579b": "Meus workflows",
-  "4fbd3406ce57b057": "Histórico",
-  "e47e4d620dda9ffe": "Clique em qualquer agendamento para editar o horário",
+  "74502ceff6a1ef8d": [
+    "Scheduled",
+    " ",
+    {
+      "t": "strong",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    },
+    "/",
+    {
+      "i": 3,
+      "v": "v"
+    }
+  ],
   "5d1d588012e70b8d": "Workflow",
-  "9878ab33d1a2c270": "Agendamento (clique para editar)",
-  "2cfb3ec683dc6b58": "Último status",
+  "36e5c74996929451": "Gatilho / agendamento (clique para editar)",
+  "f54a99398b0460d1": "Execuções recentes e status",
   "8fd76fb760f07d7b": "Ações",
   "1b3bb1880b200183": "Nenhum workflow definido ainda",
-  "184434d669acb871": "Crie seu primeiro arquivo de definição para executar por agendamento ou manualmente.",
-  "2323238ba8880ad3": "Criar workflow",
+  "928e61d7d0469f08": "Create your first workflow from a template or edit definition files directly to run agent tasks on a schedule or on demand.",
   "7af41fe4169615ed": "Nenhum workflow encontrado",
   "03bf71fd05f7ddf1": "Tente outro termo de busca ou limpe os filtros.",
   "9d67576540538403": "Limpar filtros",
-  "3aa2ab5897aa068f": "Agendar",
   "ddc73ef9b0b25d35": [
     "Próxima: ",
     {
@@ -22789,8 +22820,7 @@
   "7fcdb4d7762fad1c": "Sob demanda · Clique para agendar",
   "fac2f2cb668972e2": "Gatilho por evento · Editar na definição",
   "92916d8bfa1904b1": "Nenhuma execução ainda",
-  "9a62beacbbc61b40": "Editar agendamento",
-  "f1a1d5bbe0c78854": "Código",
+  "df20d45c44c1d604": "Responder",
   "747b7871bc536b00": "Workflow / Execução",
   "d315e005f56ed5a4": "Início e duração",
   "204167c06dc9fb6e": "Status",
@@ -22819,19 +22849,8 @@
       "v": "v"
     }
   ],
+  "9a62beacbbc61b40": "Editar agendamento",
   "3a374723d809ce08": "Ver registro",
-  "30d755b5ba72fdf2": [
-    "Os agendamentos são disparados pelo servidor no fuso horário ",
-    {
-      "t": "strong",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    },
-    "."
-  ],
   "4ac409f8bf70ce6e": "Outras",
   "7d6347e616f3d1dd": "Não foi possível carregar as execuções de workflow",
   "e9afc8b777d5ad22": "Esta execução não está aqui",
@@ -23211,11 +23230,8 @@
   "5b89593fcd070edf": "pode estar travada",
   "f97cf2305f8913b0": "Disparo manual",
   "df0717c400eaf43a": "Não foi possível salvar o agendamento",
-  "1aba15d288267a0f": "Diário",
-  "d1a4bc08377537c4": "Dias úteis",
   "b3f11f03195b5d6b": "Semanal",
   "872a1bc7b17d41b2": "Frequência",
-  "79c9709e46a90a89": "Unidade do intervalo",
   "6da517f01da97652": "Definir agendamento",
   "1422b5bc48808d7b": "Editar agendamento",
   "54855490cb0825d9": "Este workflow define vários gatilhos. Gerencie o agendamento diretamente no arquivo de definição.",
@@ -23259,16 +23275,18 @@
   "b51e94657ff345d9": "Carregando editor de agendamento…",
   "16f1a3f1b6ae2035": "Esta thread não existe mais.",
   "4963c6955bddfb92": "Carregando a thread…",
+  "62e1e499708d3529": "Workflow created",
   "11dd359b78813cb2": "Trilha de navegação de workflows",
   "c4591a69f9e9c90b": "Environment",
-  "1cc2901cea59419c": "Como mostrar workflows",
-  "5a91caa9e89d9378": "Definições",
+  "ec677c11b82d92be": "Visualizações de workflow",
   "97c2f81dfd3f97c7": "Os workflows estão desativados",
   "6b3d4937bd201f1a": "Nenhum ambiente conectado",
   "1f4cbbe2dbf718ea": "Conecte um ambiente para ver as execuções de workflow dele.",
-  "bf25ea7a59cfa33d": "Precisam de você",
-  "ff20ebd6cbe36638": "Todas as execuções",
   "16f7df687349b399": "Definições",
+  "bf25ea7a59cfa33d": "Precisam de você",
+  "4fbd3406ce57b057": "Histórico",
+  "ff20ebd6cbe36638": "Todas as execuções",
+  "97574b07bd67579b": "Meus workflows",
   "f0a212aadfe1257b": "Carregando o editor…",
   "2400254d362de84d": "Carregando execuções de workflow…",
   "20f194e003885e95": [

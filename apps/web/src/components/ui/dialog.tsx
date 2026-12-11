@@ -226,20 +226,36 @@ function DialogFooter({
   );
 }
 
-function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
+function DialogTitle({
+  className,
+  size = "default",
+  ...props
+}: DialogPrimitive.Title.Props & { size?: "default" | "sm" }) {
   return (
     <DialogPrimitive.Title
-      className={cn("wrap-anywhere font-semibold text-xl leading-snug", className)}
+      className={cn(
+        "wrap-anywhere font-semibold leading-snug",
+        size === "sm" ? "text-base" : "text-xl",
+        className,
+      )}
       data-slot="dialog-title"
       {...props}
     />
   );
 }
 
-function DialogDescription({ className, ...props }: DialogPrimitive.Description.Props) {
+function DialogDescription({
+  className,
+  size = "default",
+  ...props
+}: DialogPrimitive.Description.Props & { size?: "default" | "sm" }) {
   return (
     <DialogPrimitive.Description
-      className={cn("text-muted-foreground text-sm", className)}
+      className={cn(
+        "text-muted-foreground",
+        size === "sm" ? "text-xs leading-relaxed" : "text-sm",
+        className,
+      )}
       data-slot="dialog-description"
       {...props}
     />

@@ -34,7 +34,6 @@ export const INVOLVEMENT_TABS = [
 ] as const satisfies ReadonlyArray<Unresolved<PullRequestFilterOption<PullRequestInvolvement>>>;
 
 export const STATE_TABS = [
-  { value: "all", label: msg({ context: "pull request filter" })`All`, Icon: LayersIcon },
   {
     value: "open",
     label: msg({ context: "pull request state" })`Open`,
@@ -50,6 +49,7 @@ export const STATE_TABS = [
     label: msg({ context: "pull request state" })`Merged`,
     Icon: PullRequestGlyph.merged,
   },
+  { value: "all", label: msg({ context: "pull request filter" })`All`, Icon: LayersIcon },
 ] as const satisfies ReadonlyArray<Unresolved<PullRequestFilterOption<PullRequestListState>>>;
 
 export const SORT_OPTIONS = [

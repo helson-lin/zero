@@ -158,7 +158,7 @@ export function PullRequestChecksPopover({
   environmentId?: EnvironmentId;
   reference?: PullRequestRef;
   threadRef?: ScopedThreadRef | null;
-  variant?: "icon" | "count";
+  variant?: "icon" | "count" | "label";
   className?: string;
   render?: React.ReactElement;
 }) {
@@ -184,13 +184,20 @@ export function PullRequestChecksPopover({
             <span
               role="button"
               tabIndex={0}
-              className={cn("inline-flex shrink-0 cursor-pointer items-center", className)}
+              className={cn(
+                "inline-flex shrink-0 cursor-pointer items-center gap-1",
+                variant === "label" && "@2xl:rounded-md @2xl:bg-muted @2xl:px-1.5 @2xl:py-0.5",
+                className,
+              )}
             />
           )
         }
         onClick={(event) => event.stopPropagation()}
       >
         <presentation.Icon aria-hidden className={cn("size-3.5", presentation.toneClassName)} />
+        {variant === "label" ? (
+          <span className="hidden @2xl:inline">{presentation.label}</span>
+        ) : null}
         {variant === "count" && countLabel !== null ? (
           <span className="min-w-0 truncate tabular-nums">{countLabel}</span>
         ) : null}
