@@ -5,30 +5,51 @@ on:
     tags:
       - "v*.*.*"
       - "!v*-*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing stable tag to build and publish
+        type: string
+        required: true
+      macos_arm64_runner:
+        description: GitHub-hosted macOS ARM64 runner
+        type: choice
+        default: macos-15
+        options:
+          - macos-15
+          - macos-26
 
 permissions:
   contents: read
 
 concurrency:
-  group: zero-desktop-release-${{ github.ref }}
+  group: zero-desktop-release-refs/tags/${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   version:
-    if: github.repository == 'helson-lin/zero'
+    if: github.repository == 'helson-lin/zero' && (github.event_name == 'push' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
     outputs:
       number: ${{ steps.tag.outputs.version }}
+      tag: ${{ steps.tag.outputs.tag }}
+      commit: ${{ steps.tag.outputs.commit }}
     steps:
       - id: tag
-        name: Validate stable version tag
+        name: Resolve stable version tag
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+          PUSH_COMMIT: ${{ github.event_name == 'push' && github.sha || '' }}
         run: |
-          if [[ ! "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+          set -euo pipefail
+          if [[ ! "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
             echo "::error::Expected a stable tag of the form vMAJOR.MINOR.PATCH."
             exit 1
           fi
-          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/${PUSH_COMMIT:-refs/tags/$RELEASE_TAG}" --jq .sha)
+          printf 'version=%s\ntag=%s\ncommit=%s\n' "${RELEASE_TAG#v}" "$RELEASE_TAG" "$commit" >> "$GITHUB_OUTPUT"
 
   build:
     needs: version
@@ -42,7 +63,7 @@ jobs:
               platform: mac,
               target: dmg,
               arch: arm64,
-              runner: macos-26,
+              runner: "${{ inputs.macos_arm64_runner || 'macos-26' }}",
               rust: aarch64-apple-darwin,
             }
           - {
@@ -83,11 +104,30 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
+          ref: ${{ needs.version.outputs.commit }}
           persist-credentials: false
           sparse-checkout: |
             /*
             !/.repos/
           sparse-checkout-cone-mode: false
+
+      - name: Check macOS build SDK
+        if: matrix.platform == 'mac'
+        shell: bash
+        env:
+          MACOS_RUNNER: ${{ matrix.runner }}
+        run: |
+          set -euo pipefail
+          if [[ "$MACOS_RUNNER" == macos-15 ]]; then
+            export DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer
+            printf 'DEVELOPER_DIR=%s\n' "$DEVELOPER_DIR" >> "$GITHUB_ENV"
+          fi
+          xcodebuild -version
+          sdk=$(xcrun --sdk macosx --show-sdk-version)
+          if [[ "${sdk%%.*}" -lt 26 ]]; then
+            echo "::error::The Apple Speech helper requires macOS SDK 26 or newer. Found $sdk."
+            exit 1
+          fi
 
       - name: Install Linux build dependencies
         if: matrix.platform == 'linux'
@@ -176,13 +216,14 @@ jobs:
           compression-level: 0
 
   publish:
-    needs: build
+    needs: [version, build]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
+          ref: ${{ needs.version.outputs.commit }}
           persist-credentials: false
           sparse-checkout: |
             /*
@@ -212,6 +253,14 @@ jobs:
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.version.outputs.tag }}
+          RELEASE_COMMIT: ${{ needs.version.outputs.commit }}
         run: |
-          gh release create "$GITHUB_REF_NAME" release-assets/* \
-            --verify-tag --generate-notes --title "Zero $GITHUB_REF_NAME"
+          set -euo pipefail
+          tag_commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$RELEASE_TAG" --jq .sha)
+          if [[ "$tag_commit" != "$RELEASE_COMMIT" ]]; then
+            echo "::error::Release tag $RELEASE_TAG moved after the build started."
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" release-assets/* \
+            --verify-tag --generate-notes --title "Zero $RELEASE_TAG"
