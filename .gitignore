@@ -17,6 +17,7 @@ build/
 release/
 release-mock/
 .t3
+.zero
 .idea/
 apps/web/.playwright
 apps/web/playwright-report

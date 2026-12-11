@@ -62,6 +62,7 @@ export class DesktopLocalEnvironmentAuth extends Context.Service<
   DesktopLocalEnvironmentAuth,
   {
     readonly getBearerToken: Effect.Effect<string, DesktopLocalEnvironmentAuthError>;
+    readonly clearCachedToken: Effect.Effect<void>;
   }
 >()("@t3tools/desktop/backend/DesktopLocalEnvironmentAuth") {}
 
@@ -136,7 +137,11 @@ export const make = Effect.gen(function* () {
     )
     .pipe(Effect.withSpan("desktop.localEnvironmentAuth.getBearerToken"));
 
-  return DesktopLocalEnvironmentAuth.of({ getBearerToken });
+  const clearCachedToken = mutex
+    .withPermits(1)(Ref.set(tokenRef, Option.none<string>()))
+    .pipe(Effect.withSpan("desktop.localEnvironmentAuth.clearCachedToken"));
+
+  return DesktopLocalEnvironmentAuth.of({ getBearerToken, clearCachedToken });
 });
 
 export const layer = Layer.effect(DesktopLocalEnvironmentAuth, make);

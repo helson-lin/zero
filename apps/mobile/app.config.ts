@@ -82,7 +82,7 @@ const RELEASE_ASSETS = {
 const VARIANT_CONFIG = {
   development: {
     appName: "Zero Dev",
-    scheme: "t3code-dev",
+    scheme: "zero-dev",
     iosBundleIdentifier: "com.jianglin.zero.mobile.dev",
     androidPackage: "com.jianglin.zero.mobile.dev",
     relyingParty: "clerk.t3.codes",
@@ -90,7 +90,7 @@ const VARIANT_CONFIG = {
   },
   preview: {
     appName: "Zero Preview",
-    scheme: "t3code-preview",
+    scheme: "zero-preview",
     iosBundleIdentifier: "com.jianglin.zero.mobile.preview",
     androidPackage: "com.jianglin.zero.mobile.preview",
     relyingParty: "clerk.t3.codes",
@@ -98,7 +98,7 @@ const VARIANT_CONFIG = {
   },
   production: {
     appName: "Zero",
-    scheme: "t3code",
+    scheme: "zero",
     iosBundleIdentifier: "com.jianglin.zero.mobile",
     androidPackage: "com.jianglin.zero.mobile",
     relyingParty: "clerk.t3.codes",

@@ -1,6 +1,6 @@
 {
   "195044b9c8a11653": "Nie udało się uruchomić Zero",
-  "eb7a98801da6a8d7": "Ten katalog domowy T3 jest niedostępny",
+  "c1b92a7ed2c328b7": "Ten katalog domowy Zero jest niedostępny",
   "68315f1e077ff69b": "Podaj główny adres URL działającego serwera deweloperskiego Zero na tym urządzeniu, w sieci LAN lub w sieci Tailscale.",
   "be9c862bf6362cf6": "Podaj pełną ścieżkę do folderu kompilacji z plikiem index.html.",
   "2fcf62b16083c240": "Nie udało się zapisać wyboru interfejsu",
@@ -43,38 +43,38 @@
   "0479bdbab8a683e7": "Przy tym uruchomieniu Zero użyje backendu Windows i spróbuje ponownie z WSL przy następnym starcie aplikacji.",
   "1d2cdba7f33a334f": "Nie udało się uruchomić backendu WSL",
   "c35344e6ba77e654": "Przechodzimy na backend Windows, aby Zero mógł się otworzyć. Po naprawieniu dystrybucji WSL włącz ponownie backend WSL w Ustawienia > Udostępnianie i dostęp.",
-  "3772da979fbe36dc": "Inny serwer Zero, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `t3 update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `t3 service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `t3 service install` z aktualnego interfejsu CLI. Użyj `npx t3@latest`, jeśli polecenie `t3` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `--base-dir` z katalogiem domowym T3 usługi. Następnie otwórz Zero ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem.",
-  "1e09c397cfc7b2d2": [
-    "Usługa w tle Zero korzysta z tego katalogu domowego T3 (PID ",
+  "132cd6685ad74f84": "Inny serwer Zero, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `t3 update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `t3 service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `t3 service install` z aktualnego interfejsu CLI. Użyj `npx t3@latest`, jeśli polecenie `t3` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `--base-dir` z katalogiem domowym Zero usługi. Następnie otwórz Zero ponownie. Możesz też ustawić oddzielne ZERO_HOME i sparować się z uruchomionym serwerem.",
+  "516855d8ba0e6330": [
+    "Usługa w tle Zero korzysta z tego katalogu domowego Zero (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", wersja ",
     ["version"],
-    "). Zatrzymaj ją poleceniem `t3 service uninstall`, przekazując `--base-dir` z tym katalogiem domowym T3, a następnie otwórz Zero ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
+    "). Zatrzymaj ją poleceniem `t3 service uninstall`, przekazując `--base-dir` z tym katalogiem domowym Zero, a następnie otwórz Zero ponownie. Możesz też ustawić oddzielne ZERO_HOME i sparować się z uruchomionym serwerem."
   ],
-  "7cd81c45f0e379fe": [
-    "Usługa w tle Zero korzysta z tego katalogu domowego T3 (PID ",
+  "9c67ed14a602625f": [
+    "Usługa w tle Zero korzysta z tego katalogu domowego Zero (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Zatrzymaj ją poleceniem `t3 service uninstall`, przekazując `--base-dir` z tym katalogiem domowym T3, a następnie otwórz Zero ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
+    "). Zatrzymaj ją poleceniem `t3 service uninstall`, przekazując `--base-dir` z tym katalogiem domowym Zero, a następnie otwórz Zero ponownie. Możesz też ustawić oddzielne ZERO_HOME i sparować się z uruchomionym serwerem."
   ],
-  "7d347882eeada87e": [
-    "Inny serwer Zero (na przykład `t3 serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego T3 (PID ",
+  "939b856be3bba62d": [
+    "Inny serwer Zero (na przykład `t3 serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego Zero (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", wersja ",
     ["version"],
-    "). Jeśli aplikacja Zero na innym komputerze uruchomiła go przez SSH, ta aplikacja zrestartuje go ponownie: usuń lub rozłącz tam to środowisko SSH albo zamknij tę aplikację. Następnie zatrzymaj serwer i otwórz Zero ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
+    "). Jeśli aplikacja Zero na innym komputerze uruchomiła go przez SSH, ta aplikacja zrestartuje go ponownie: usuń lub rozłącz tam to środowisko SSH albo zamknij tę aplikację. Następnie zatrzymaj serwer i otwórz Zero ponownie. Możesz też ustawić oddzielne ZERO_HOME i sparować się z uruchomionym serwerem."
   ],
-  "c104325195faa109": [
-    "Inny serwer Zero (na przykład `t3 serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego T3 (PID ",
+  "fbd85fd9c1919b46": [
+    "Inny serwer Zero (na przykład `t3 serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego Zero (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Jeśli aplikacja Zero na innym komputerze uruchomiła go przez SSH, ta aplikacja zrestartuje go ponownie: usuń lub rozłącz tam to środowisko SSH albo zamknij tę aplikację. Następnie zatrzymaj serwer i otwórz Zero ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
+    "). Jeśli aplikacja Zero na innym komputerze uruchomiła go przez SSH, ta aplikacja zrestartuje go ponownie: usuń lub rozłącz tam to środowisko SSH albo zamknij tę aplikację. Następnie zatrzymaj serwer i otwórz Zero ponownie. Możesz też ustawić oddzielne ZERO_HOME i sparować się z uruchomionym serwerem."
   ],
   "90ccaf218f2b1927": "Skonfiguruj nagrywanie ekranu",
   "bec9cd92b8557fb9": "Skonfiguruj dostępność",

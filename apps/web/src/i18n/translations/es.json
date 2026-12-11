@@ -7436,16 +7436,16 @@
   "ec21b232e0eacd4a": "Iniciar sesión",
   "665d27df5960e6b2": "Esperando a tu equipo…",
   "c65de112b48a66ed": "Añadir enlace de emparejamiento",
-  "7b21a89af554d74c": "Install Zero on your computer, then run this command:",
-  "5feb9f65792082ec": "Download Zero",
+  "7b21a89af554d74c": "Instala Zero en tu computadora y luego ejecuta este comando:",
+  "5feb9f65792082ec": "Descargar Zero",
   "9228523efeb9a7cb": [
-    "If ",
+    "Si ",
     {
       "t": "code",
       "i": 1,
       "c": "t3"
     },
-    " is unavailable, open Zero and select Settings → About → Add to PATH."
+    " no está disponible, abre Zero y selecciona Configuración → Acerca de → Agregar a PATH."
   ],
   "ba27e7c4e7a7e907": "No se puede abrir el archivo de atajos de teclado",
   "36c667ef3056f8c7": "Error desconocido al abrir el archivo.",
@@ -12081,7 +12081,7 @@
   "d87189f4efe88d9a": "Inténtalo de nuevo en un momento.",
   "cd54512f1e4f9f95": "Equipos que esperan unirse",
   "99bd0418a0907c92": [
-    "Reported: ",
+    "Reportado: ",
     {
       "i": 1,
       "v": "v"
@@ -13418,7 +13418,7 @@
   ],
   "7f07dbeb56cf7789": ["No se pudieron volver a comprobar los proyectos. ", ["error"]],
   "37594e7aadec2c39": "Teléfono",
-  "04abf27153371870": "Zero mobile source",
+  "04abf27153371870": "Código fuente móvil de Zero",
   "d555ef79e7e50037": "Comprobar T3 Connect",
   "13cf23e550bff7c3": "T3 Connect está activado, pero la app no puede acceder a este equipo.",
   "2a87380f9cfca8b4": "Sesión iniciada. Comparte este equipo para que la app pueda acceder a él.",
@@ -13475,6 +13475,37 @@
     ]
   ],
   "e91952ce5869d80c": "ahora",
+  "d95855c349d15cb6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " hilo"],
+        "other": [["count"], " hilos"]
+      }
+    ]
+  ],
+  "0f9d4b65f9388cf0": [
+    "Se encontraron ",
+    ["projects"],
+    " y ",
+    ["threads"],
+    ". Copia proyectos, hilos y ajustes en Zero sin modificar T3 Code."
+  ],
+  "16e1f995fc725883": [
+    "Se encontraron ",
+    ["projects"],
+    ". Copia proyectos, hilos y ajustes en Zero sin modificar T3 Code."
+  ],
+  "439c0f53ff7b0bb7": [
+    "Se encontraron ",
+    ["threads"],
+    ". Copia proyectos, hilos y ajustes en Zero sin modificar T3 Code."
+  ],
+  "6f7c5fd9a74a0eb4": "Se encontraron datos existentes de T3 Code. Copia proyectos, hilos y ajustes en Zero sin modificar T3 Code.",
+  "fcfc92e97881d7e3": "No se pudieron importar los datos de T3 Code",
+  "27b14ab9fd37362c": "Importar de nuevo",
+  "fbecd088fa73cff9": "Importar",
   "216ab7514aea1d61": "Empezar sin agente",
   "95302a35bf649e51": [
     "Zero recopila datos de uso del producto seudonimizados para mejorar la app. Para desactivarlo, consulta la",
@@ -13535,7 +13566,7 @@
     }
   ],
   "47d8a0ccf8fbfcb3": "Usa Zero en tu teléfono",
-  "db53686a5232cdea": "Build and install Zero on your phone from the mobile source.",
+  "db53686a5232cdea": "Compila e instala Zero en tu teléfono desde el código fuente móvil.",
   "1b4364ef89b07f35": "No se pudo comprobar T3 Connect.",
   "7b10d40dd15938e5": "Tu teléfono puede acceder a este equipo. Inicia sesión en la app con la misma cuenta.",
   "8330812e7b81f020": "T3 Connect está activado en este equipo. Inicia sesión en la app con la misma cuenta.",
@@ -13556,6 +13587,10 @@
     "en esta terminal."
   ],
   "9d9b9624c7bd95df": "Otras carpetas",
+  "7a5cda596aa40f4a": "Importa tus datos de T3 Code",
+  "6e9f46238559db6f": "Importado anteriormente. Importar de nuevo reemplaza los datos locales de Zero.",
+  "9c835f56a8841fcb": "¿Reemplazar los datos locales de Zero?",
+  "550767d0aaa1a542": "Importar desde T3 Code reemplaza los proyectos, hilos y ajustes locales actuales de Zero con una copia de T3 Code. Tus datos originales de T3 Code no se modificarán.",
   "cf0f6af764c149e2": [
     "Añadido a ",
     {
@@ -16409,12 +16444,12 @@
   "efa55bbb1d3aa45e": "Revisar cambios",
   "3e02b74615e20d82": "Configuración manual",
   "c7b0db48320df0bb": [
-    "Turn capture off in Zero to stop it. Remove the shortcut from ",
+    "Desactiva la captura en Zero para detenerla. Quita el atajo de ",
     {
       "i": 1,
       "v": "v"
     },
-    " to free up the keys."
+    " para liberar las teclas."
   ],
   "4bf700ad94c0c486": "Ya he añadido el atajo",
   "cfbbe439fd61d6dd": "Cuenta de ChatGPT que conectar",
@@ -17732,7 +17767,7 @@
   "53d1365efb943e75": "Comparte un hilo con un invitado que lo ve en directo en un navegador y envía mensajes que tú apruebas. Inicia sesión en T3 Connect para usar enlaces de invitado.",
   "8d64869059ad6f90": "Enlaces de invitado",
   "1c1929d5704758d3": "Entornos vinculados",
-  "612cd1682e2c6ea7": "Ejecuta flujos de trabajo de varios pasos a partir de archivos en la carpeta workflows del directorio T3 de este servidor. Ábrelos desde la paleta de comandos. Mientras está desactivado, no se ejecuta nada de esa carpeta; las ejecuciones esperan hasta que se vuelva a activar.",
+  "630b47147a39df2a": "Ejecuta flujos de trabajo de varios pasos a partir de archivos en la carpeta workflows del directorio de Zero de este servidor. Ábrelos desde la paleta de comandos. Mientras está desactivado, no se ejecuta nada de esa carpeta; las ejecuciones esperan hasta que se vuelva a activar.",
   "b43641ed4dc3539a": "Flujos de trabajo",
   "1740c3938dd7faa9": "Cuántas ejecuciones omitidas conserva cada flujo de trabajo en su historial. Las ejecuciones omitidas más antiguas se eliminan; las que hicieron algo se conservan siempre.",
   "a8db80235fa5f820": "Restablecer las ejecuciones omitidas conservadas al valor predeterminado",
@@ -17743,7 +17778,7 @@
   "ef73033352ecdd90": "Los agentes acceden a los servidores MCP HTTP a través de Zero, que inicia sesión en ellos y mantiene la sesión fuera de la configuración del agente. Los servidores con sesión iniciada en otro lugar vuelven a iniciarla aquí. Los hilos abiertos cambian cuando su agente se reinicia.",
   "889c35cc22f62748": "Pasarela MCP",
   "a9a30551ce8c448f": "Hosts de dispositivos Simlock",
-  "852caba091be79ab": "En un Mac, clona los nuevos worktrees desde un checkout en caché en la carpeta de inicio de T3 en lugar de escribir cada archivo. Usa el checkout normal de Git cuando no puede. Al desactivarlo se elimina la caché.",
+  "74a18cd64ab8669e": "En un Mac, clona los nuevos worktrees desde un checkout en caché en la carpeta de inicio de Zero en lugar de escribir cada archivo. Usa el checkout normal de Git cuando no puede. Al desactivarlo se elimina la caché.",
   "eaa192350a5a77de": "Checkout rápido de worktrees",
   "c883c4e2a030429c": "Las máquinas seleccionadas usan distintos modos de comentarios de agentes.",
   "81db114dcfa23e26": "Comentarios de agentes",
@@ -18015,8 +18050,8 @@
   "0be6b2546df12f66": "Detener",
   "7dbd7e8943e8931f": "Abriendo micrófono…",
   "efa31f38b611e912": "No se pudo reproducir esta grabación. Vuelve a grabar.",
-  "bc9e9890ceb5a413": "Build the mobile app to connect to your server from a phone or tablet.",
-  "6e9ef317c872ef22": "Mobile source",
+  "bc9e9890ceb5a413": "Compila la app móvil para conectarte a tu servidor desde un teléfono o una tableta.",
+  "6e9ef317c872ef22": "Código fuente móvil",
   "4d8e39af5dac3ee2": "Todos los idiomas",
   "a08041ce01ad26cd": "Buscar modelos",
   "09239b357ef4f844": ["Filtrar por idioma: ", ["languagesLabel"]],
@@ -18958,7 +18993,7 @@
   "cd6fd6913adfa373": "Recuento",
   "4d05417a58dd4fc2": "Aún no se ha registrado E/S instrumentada de la aplicación.",
   "ca04162de1fbce83": "Actualizar instantánea de telemetría",
-  "1e57442a3a00a2ea": "Zero system footprint",
+  "1e57442a3a00a2ea": "Uso de recursos del sistema de Zero",
   "68adbf70a881158a": "Contadores nativos en vivo del servidor, los proveedores, las terminales, los procesos de escritorio y el propio monitor.",
   "d8aa38c63052c605": "Reintentar monitor",
   "1486685f8451aff4": "Estado del host",
@@ -19620,7 +19655,7 @@
   "87cd79254ab0a7e9": "Inspecciona los procesos, el uso de recursos y los registros de un entorno cada vez.",
   "191fbce0f977ee6b": "App",
   "d0a922645f9fb0ad": "Zero",
-  "d552b209db76badd": "An independently maintained, unofficial fork.",
+  "d552b209db76badd": "Un fork no oficial mantenido de forma independiente.",
   "479399190a553894": "Organización",
   "515276a96c03e6f4": [
     "Este entorno lo gestiona ",
@@ -19629,8 +19664,8 @@
   ],
   "f21837892a7c1322": "Consulta tus agentes, importa proyectos y configura tu teléfono.",
   "4caaafb5bd6e5556": "Legal",
-  "d04a751d219caeae": "Upstream privacy policy",
-  "3d549c84b998c32f": "Privacy information for upstream services such as T3 Connect.",
+  "d04a751d219caeae": "Política de privacidad de servicios upstream",
+  "3d549c84b998c32f": "Información de privacidad para servicios upstream como T3 Connect.",
   "2130c367e1cb1476": "Avisos de las dependencias, recursos y herramientas opcionales que usa Zero.",
   "e39a57514be028e9": "Revisar",
   "7c0512387c3a42ea": "Estable",
@@ -20499,7 +20534,7 @@
   "4d6851557ad60082": "Cambios sin commit",
   "768b9a26068535b1": "Archivos con seguimiento editados",
   "80efb3b748eec039": [["counts"], " en todas las máquinas"],
-  "a075d846d0c9faef": "Carpeta donde se crean los nuevos worktrees, en cualquier unidad, como D:\\worktrees o ~/worktrees. Los worktrees existentes se quedan donde están. Déjalo vacío para usar la carpeta de inicio de T3.",
+  "cbbb09b59e4cb9e3": "Carpeta donde se crean los nuevos worktrees, en cualquier unidad, como D:\\worktrees o ~/worktrees. Los worktrees existentes se quedan donde están. Déjalo vacío para usar la carpeta de inicio de Zero.",
   "d8db23c37e3b4683": "Restablecer la ubicación de los worktrees al valor predeterminado",
   "06488e13efb35ebc": "Ubicación de los worktrees",
   "95e2dbc011342486": ["Reducir ", ["label"]],
@@ -21695,7 +21730,7 @@
   "5d79960ab601b701": "Elegir atajo",
   "2fbd421139ce3c29": "Atrás",
   "c4828c33d09ed09c": "Adelante",
-  "46df20ec453a4db8": "Zero home",
+  "46df20ec453a4db8": "Directorio de Zero",
   "8a135e63b19b5636": "Ajustes",
   "19ace67a44293eba": "Uso",
   "aba2fe3ecdb4e1ed": [

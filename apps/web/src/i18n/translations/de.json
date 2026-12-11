@@ -2731,7 +2731,7 @@
   "061db4286660c980": "Dieses Gerät ist offline",
   "7ada273df5553bca": "Dieses Gerät lädt noch seine T3-Connect-Anmeldung",
   "bc1e9f13486ec3a5": [["host"], " wartet darauf, dass jemand dieses Gerät genehmigt"],
-  "36c1c9023d24a58c": [["host"], " verwendet eine ältere T3-Code-Version"],
+  "36c1c9023d24a58c": [["host"], " verwendet eine ältere Zero-Version"],
   "1264a8595d7f54c0": "Die Uhr dieses Geräts geht falsch",
   "4b3c32488aeb6888": ["Die Sitzung dieses Geräts auf ", ["host"], " ist abgelaufen"],
   "4f999b756625e3c9": ["Der Zugriff dieses Geräts auf ", ["host"], " wurde widerrufen"],
@@ -2957,10 +2957,7 @@
     ["host"],
     " manuell; es kann sich nicht selbst aktualisieren."
   ],
-  "f91f92bbd9792a8b": [
-    ["host"],
-    " ist nicht mit einer kompatiblen T3-Code-Version zurückgekommen."
-  ],
+  "f91f92bbd9792a8b": [["host"], " ist nicht mit einer kompatiblen Zero-Version zurückgekommen."],
   "967e098b5f1cd486": "Verfügbar",
   "7ca97056e5a14fad": "Offline",
   "e5178e2feb17b236": "Verbinde...",
@@ -6362,7 +6359,7 @@
   "6d29eb163aa86dc7": ["Läuft in ", ["duration"], " ab"],
   "33097b99f6ffff3b": "Die Datei ist auf diesem Computer nicht verfügbar.",
   "5e082ee6394012c0": "Datei kann nicht gezogen werden",
-  "208c263fec16f7bb": "Versionskonflikt. Bringe Client und Server auf dieselbe T3-Code-Version.",
+  "208c263fec16f7bb": "Versionskonflikt. Bringe Client und Server auf dieselbe Zero-Version.",
   "5a9071da109c45cb": "Diese Design-Datei ist kein gültiges JSON.",
   "891e0ec4c7b45484": "VS-Code-Design",
   "a7bcc4ed3e4e3383": "Dieses VS-Code-Design hat keine Farbe „editor.background“, daher lässt sich keine Palette daraus erstellen.",
@@ -6758,7 +6755,7 @@
   "a3bf0c85c10be78d": "Nebenchats können keine Nebenchats starten.",
   "809d0e3585ae77f9": "Subagenten-Threads können keine Nebenchats starten.",
   "2bf8fbd744403f7e": "Nebenchats sind noch nicht bereit. Versuche es gleich noch einmal.",
-  "bcfe63701f7ce25e": "Aktualisiere den T3-Code-Server dieser Umgebung, um Nebenchats zu nutzen.",
+  "bcfe63701f7ce25e": "Aktualisiere den Zero-Server dieser Umgebung, um Nebenchats zu nutzen.",
   "04c97ae61f290b83": "Nebenchats sind nach der ersten Nachricht verfügbar.",
   "48b6684ebd5e0190": "Verfügbar, sobald der Worktree des Threads eingerichtet ist.",
   "f8abce94738017ae": "Kontext konnte nicht komprimiert werden.",
@@ -7158,7 +7155,7 @@
   "2c7dd1701c1e4878": "Der Anbieter hat Dateiinhalt ohne Diff aufgezeichnet.",
   "7af7238975f15a8f": "Code wird geladen...",
   "0b9f7b7a24d4faf3": ["Rechner, ", ["label"]],
-  "db9167d39efacf85": "T3-Code-Umgebung",
+  "db9167d39efacf85": "Zero-Umgebung",
   "6f06b922ea9c03e7": "Rechner nicht in dieser App",
   "ad68fc61081a248e": "Cloud-VM",
   "4d1054ac404cc03d": "Linux/WSL",
@@ -7505,16 +7502,16 @@
   "ec21b232e0eacd4a": "Anmelden",
   "665d27df5960e6b2": "Warte auf deinen Computer…",
   "c65de112b48a66ed": "Kopplungslink hinzufügen",
-  "7b21a89af554d74c": "Install Zero on your computer, then run this command:",
-  "5feb9f65792082ec": "Download Zero",
+  "7b21a89af554d74c": "Installiere Zero auf deinem Computer und führe dann diesen Befehl aus:",
+  "5feb9f65792082ec": "Zero herunterladen",
   "9228523efeb9a7cb": [
-    "If ",
+    "Wenn ",
     {
       "t": "code",
       "i": 1,
       "c": "t3"
     },
-    " is unavailable, open Zero and select Settings → About → Add to PATH."
+    " nicht verfügbar ist, öffne Zero und wähle Einstellungen → Über → Zu PATH hinzufügen."
   ],
   "ba27e7c4e7a7e907": "Tastenkürzel-Datei kann nicht geöffnet werden",
   "36c667ef3056f8c7": "Unbekannter Fehler beim Öffnen der Datei.",
@@ -7831,7 +7828,7 @@
   "d71dae2d1974f886": ["Drücke ", ["shortcut"], " erneut zum Beenden"],
   "95edd468c7119d8f": "Ansicht konnte nicht wieder geöffnet werden",
   "158a785cabe10dda": "Arbeitsbereichspanel",
-  "14f8f2020f2007b0": "Browservorschauen sind nur in der T3-Code-Desktop-App verfügbar.",
+  "14f8f2020f2007b0": "Browservorschauen sind nur in der Zero-Desktop-App verfügbar.",
   "0391227db64b87f9": "Terminals sind nur aus einem Projekt-Thread verfügbar.",
   "102c7f0fb471514a": "Dateien sind nur verfügbar, wenn ein Projekt geöffnet ist.",
   "f50dec606ae09c8d": "Diffs sind nur für Server-Threads in Git-Repositorys verfügbar.",
@@ -7952,7 +7949,7 @@
   "d301890d58e8e79d": "Die Zwischenablage-API ist beim Kopieren des Neustart-Befehls nicht verfügbar.",
   "2bf4d5fc40e2f0fa": "Der Neustart-Befehl konnte nicht in die Zwischenablage kopiert werden.",
   "7a92affe32fa713d": [
-    "Die T3-Code-Desktop-Apps auf ",
+    "Die Zero-Desktop-Apps auf ",
     ["servers"],
     " aktualisieren? Sie werden auf diesen Rechnern geschlossen und neu gestartet."
   ],
@@ -7975,7 +7972,7 @@
   ],
   "bb3c0629dd10fa7b": "Update-Befehl konnte nicht kopiert werden",
   "a7990840aa8dffc0": [
-    "Die T3-Code-Desktop-App aktualisieren, auf der ",
+    "Die Zero-Desktop-App aktualisieren, auf der ",
     ["serverLabel"],
     " läuft? Sie wird auf diesem Rechner geschlossen und neu gestartet."
   ],
@@ -10617,9 +10614,9 @@
   "88e63f144acff25e": "Vorlesen beenden",
   "912fdb97fe4427d7": "Sprachausgabe abbrechen",
   "6f0e108a57a89d78": "Pull Requests nicht verfügbar",
-  "bcdc1dc5ff1e2884": "Aktualisiere den T3-Code-Server dieser Umgebung, um Pull Requests zu durchsuchen.",
+  "bcdc1dc5ff1e2884": "Aktualisiere den Zero-Server dieser Umgebung, um Pull Requests zu durchsuchen.",
   "9d4dd7d1d3c2c1bf": "Issues nicht verfügbar",
-  "3c97ff1cdd92612b": "Aktualisiere den T3-Code-Server dieser Umgebung, um Issues zu durchsuchen.",
+  "3c97ff1cdd92612b": "Aktualisiere den Zero-Server dieser Umgebung, um Issues zu durchsuchen.",
   "d11234c744676a1e": [["label"], " anzeigen"],
   "993dcd04611f9571": "Sicher speichern",
   "37369a29116b293b": "Zurück zu Subagenten",
@@ -12213,7 +12210,7 @@
   "d87189f4efe88d9a": "Versuche es gleich noch einmal.",
   "cd54512f1e4f9f95": "Rechner, die beitreten möchten",
   "99bd0418a0907c92": [
-    "Reported: ",
+    "Gemeldet: ",
     {
       "i": 1,
       "v": "v"
@@ -13561,7 +13558,7 @@
   ],
   "7f07dbeb56cf7789": ["Projekte konnten nicht erneut geprüft werden. ", ["error"]],
   "37594e7aadec2c39": "Smartphone",
-  "04abf27153371870": "Zero mobile source",
+  "04abf27153371870": "Zero Mobile-Quellcode",
   "d555ef79e7e50037": "T3 Connect prüfen",
   "13cf23e550bff7c3": "T3 Connect ist aktiv, aber die App kann diesen Computer nicht erreichen.",
   "2a87380f9cfca8b4": "Angemeldet. Gib diesen Computer frei, damit die App ihn erreichen kann.",
@@ -13616,6 +13613,34 @@
     ]
   ],
   "e91952ce5869d80c": "jetzt",
+  "d95855c349d15cb6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread"],
+        "other": [["count"], " Threads"]
+      }
+    ]
+  ],
+  "0f9d4b65f9388cf0": [
+    ["projects"],
+    " und ",
+    ["threads"],
+    " gefunden. Kopiert Projekte, Threads und Einstellungen nach Zero, ohne T3 Code zu verändern."
+  ],
+  "16e1f995fc725883": [
+    ["projects"],
+    " gefunden. Kopiert Projekte, Threads und Einstellungen nach Zero, ohne T3 Code zu verändern."
+  ],
+  "439c0f53ff7b0bb7": [
+    ["threads"],
+    " gefunden. Kopiert Projekte, Threads und Einstellungen nach Zero, ohne T3 Code zu verändern."
+  ],
+  "6f7c5fd9a74a0eb4": "Vorhandene T3 Code-Daten gefunden. Kopiert Projekte, Threads und Einstellungen nach Zero, ohne T3 Code zu verändern.",
+  "fcfc92e97881d7e3": "T3 Code-Daten konnten nicht importiert werden",
+  "27b14ab9fd37362c": "Erneut importieren",
+  "fbecd088fa73cff9": "Importieren",
   "216ab7514aea1d61": "Ohne Agenten starten",
   "95302a35bf649e51": [
     "Zero erfasst pseudonyme Produktnutzungsdaten, um die App zu verbessern. Wie du widersprichst, steht in der",
@@ -13676,7 +13701,7 @@
     "-Verlauf"
   ],
   "47d8a0ccf8fbfcb3": "Zero auf dem Smartphone nutzen",
-  "db53686a5232cdea": "Build and install Zero on your phone from the mobile source.",
+  "db53686a5232cdea": "Erstelle und installiere Zero aus dem mobilen Quellcode auf deinem Smartphone.",
   "1b4364ef89b07f35": "T3 Connect konnte nicht geprüft werden.",
   "7b10d40dd15938e5": "Dein Smartphone kann diesen Computer erreichen. Melde dich in der App mit demselben Konto an.",
   "8330812e7b81f020": "T3 Connect ist für diesen Computer aktiv. Melde dich in der App mit demselben Konto an.",
@@ -13697,6 +13722,10 @@
     "in diesem Terminal aus."
   ],
   "9d9b9624c7bd95df": "Andere Ordner",
+  "7a5cda596aa40f4a": "Deine T3 Code-Daten importieren",
+  "6e9f46238559db6f": "Bereits importiert. Ein erneuter Import ersetzt die lokalen Daten von Zero.",
+  "9c835f56a8841fcb": "Lokale Daten von Zero ersetzen?",
+  "550767d0aaa1a542": "Durch den Import aus T3 Code werden die aktuellen lokalen Projekte, Threads und Einstellungen von Zero durch eine Kopie aus T3 Code ersetzt. Deine ursprünglichen T3 Code-Daten werden nicht verändert.",
   "cf0f6af764c149e2": [
     "Zu ",
     {
@@ -13779,7 +13808,7 @@
   ],
   "ea8745cfdf25286d": "Cookies löschen",
   "2f7b5572591cd41e": "Cache leeren",
-  "2b5ff6fb8beea481": "Die Vorschau ist nur in der T3-Code-Desktop-App verfügbar.",
+  "2b5ff6fb8beea481": "Die Vorschau ist nur in der Zero-Desktop-App verfügbar.",
   "4c3c081c81a78125": "Kopple diesen Client erneut mit Vorschauzugriff, um Browservorschauen zu steuern.",
   "62b5ae473fdf126c": [["url"], " aus dem Verlauf entfernen"],
   "88520f583bd9918c": "Details ausblenden",
@@ -13848,7 +13877,7 @@
   "b0a1af4e89b4e8f3": "Das ausgewählte Element konnte nicht erfasst werden",
   "41ac21fdaa637d6d": "Die Anmerkung wurde ohne Screenshot behalten.",
   "9549a160004549ab": "Die Seite wurde nicht geladen. Auswählen ist erst möglich, wenn die Seite gerendert ist",
-  "9130e2092144ecfc": "Dieser Tab ist in der T3-Code-Desktop-App geöffnet.",
+  "9130e2092144ecfc": "Dieser Tab ist in der Zero-Desktop-App geöffnet.",
   "f106196e1bc1a00a": "Vorschau kann nicht ausgelagert werden",
   "0e3e43dd1a4b9723": "Schwebende Browservorschau",
   "8e68e7854bab1b9f": "Ausgelagerte Vorschau schließen",
@@ -15536,7 +15565,7 @@
   "a29603c0eaad2794": "Pull Requests durchsuchen oder label:bug",
   "15ee8bc75c1646fe": "Wähle zuerst einen Pull Request",
   "73b5306b70c02abc": "Pull Requests werden geladen…",
-  "5d3917df97d29854": "Aktualisiere deine T3-Code-Server, um Pull Requests zu durchsuchen.",
+  "5d3917df97d29854": "Aktualisiere deine Zero-Server, um Pull Requests zu durchsuchen.",
   "afacf4f25b6a2a2a": [["error"], " Die zuletzt geladenen Pull Requests werden angezeigt."],
   "0dbb6316a2cd3f42": "Pull Requests werden aktualisiert",
   "46980a32845968e2": "Weitere werden geladen",
@@ -16489,12 +16518,12 @@
   "efa55bbb1d3aa45e": "Änderungen prüfen",
   "3e02b74615e20d82": "Manuelle Einrichtung",
   "c7b0db48320df0bb": [
-    "Turn capture off in Zero to stop it. Remove the shortcut from ",
+    "Schalte die Aufnahme in Zero aus, um sie zu beenden. Entferne das Tastenkürzel aus ",
     {
       "i": 1,
       "v": "v"
     },
-    " to free up the keys."
+    ", um die Tasten wieder freizugeben."
   ],
   "4bf700ad94c0c486": "Ich habe das Tastenkürzel hinzugefügt",
   "cfbbe439fd61d6dd": "Zu verbindendes ChatGPT-Konto",
@@ -17828,7 +17857,7 @@
   "53d1365efb943e75": "Teile einen Thread mit einem Gast, der ihn live im Browser verfolgt und Nachrichten sendet, die du genehmigst. Melde dich bei T3 Connect an, um Gastlinks zu nutzen.",
   "8d64869059ad6f90": "Gastlinks",
   "1c1929d5704758d3": "Verknüpfte Umgebungen",
-  "612cd1682e2c6ea7": "Führe mehrstufige Workflows aus Dateien im Ordner workflows des T3-Home dieses Servers aus. Öffne sie über die Befehlspalette. Solange es aus ist, läuft nichts aus diesem Ordner; Läufe warten, bis es wieder an ist.",
+  "630b47147a39df2a": "Führe mehrstufige Workflows aus Dateien im Ordner workflows des Zero-Home dieses Servers aus. Öffne sie über die Befehlspalette. Solange es aus ist, läuft nichts aus diesem Ordner; Läufe warten, bis es wieder an ist.",
   "b43641ed4dc3539a": "Workflows",
   "1740c3938dd7faa9": "Wie viele übersprungene Läufe jeder Workflow in seinem Verlauf behält. Ältere übersprungene Läufe werden gelöscht; Läufe, die etwas getan haben, bleiben immer erhalten.",
   "a8db80235fa5f820": "Behaltene übersprungene Läufe auf Standard zurücksetzen",
@@ -17839,7 +17868,7 @@
   "ef73033352ecdd90": "Agenten erreichen HTTP-MCP-Server über Zero, das sie anmeldet und die Anmeldung aus der Konfiguration des Agenten heraushält. Anderswo angemeldete Server werden hier neu angemeldet. Offene Threads wechseln, sobald ihr Agent neu startet.",
   "889c35cc22f62748": "MCP-Gateway",
   "a9a30551ce8c448f": "Simlock-Geräte-Hosts",
-  "852caba091be79ab": "Auf einem Mac neue Worktrees aus einem im T3-Home-Ordner zwischengespeicherten Checkout klonen, statt jede Datei zu schreiben. Verwendet den normalen Git-Checkout, wenn das nicht geht. Beim Ausschalten wird der Cache gelöscht.",
+  "74a18cd64ab8669e": "Auf einem Mac neue Worktrees aus einem im Zero-Home-Ordner zwischengespeicherten Checkout klonen, statt jede Datei zu schreiben. Verwendet den normalen Git-Checkout, wenn das nicht geht. Beim Ausschalten wird der Cache gelöscht.",
   "eaa192350a5a77de": "Schneller Worktree-Checkout",
   "c883c4e2a030429c": "Die ausgewählten Rechner verwenden unterschiedliche Modi für Agenten-Feedback.",
   "81db114dcfa23e26": "Agenten-Feedback",
@@ -18103,8 +18132,8 @@
   "0be6b2546df12f66": "Stoppen",
   "7dbd7e8943e8931f": "Mikrofon wird geöffnet…",
   "efa31f38b611e912": "Diese Aufnahme konnte nicht abgespielt werden. Versuch erneut aufzunehmen.",
-  "bc9e9890ceb5a413": "Build the mobile app to connect to your server from a phone or tablet.",
-  "6e9ef317c872ef22": "Mobile source",
+  "bc9e9890ceb5a413": "Erstelle die mobile App, um dich von einem Smartphone oder Tablet aus mit deinem Server zu verbinden.",
+  "6e9ef317c872ef22": "Mobiler Quellcode",
   "4d8e39af5dac3ee2": "Alle Sprachen",
   "a08041ce01ad26cd": "Modelle suchen",
   "09239b357ef4f844": ["Nach Sprache filtern: ", ["languagesLabel"]],
@@ -19027,7 +19056,7 @@
   "cd6fd6913adfa373": "Anzahl",
   "4d05417a58dd4fc2": "Es wurden noch keine instrumentierten Anwendungs-I/O erfasst.",
   "ca04162de1fbce83": "Telemetrie-Snapshot aktualisieren",
-  "1e57442a3a00a2ea": "Zero system footprint",
+  "1e57442a3a00a2ea": "Systemauslastung von Zero",
   "68adbf70a881158a": "Native Live-Zähler für den Server, Anbieter, Terminals, Desktop-Prozesse und den Monitor selbst.",
   "d8aa38c63052c605": "Monitor erneut versuchen",
   "1486685f8451aff4": "Host-Zustand",
@@ -19691,7 +19720,7 @@
   "87cd79254ab0a7e9": "Prozesse, Ressourcennutzung und Logs jeweils einer Umgebung untersuchen.",
   "191fbce0f977ee6b": "App",
   "d0a922645f9fb0ad": "Zero",
-  "d552b209db76badd": "An independently maintained, unofficial fork.",
+  "d552b209db76badd": "Ein eigenständig gepflegter, inoffizieller Fork.",
   "479399190a553894": "Organisation",
   "515276a96c03e6f4": [
     "Diese Umgebung wird von ",
@@ -19700,8 +19729,8 @@
   ],
   "f21837892a7c1322": "Sieh deine Agenten, importiere Projekte und richte dein Smartphone ein.",
   "4caaafb5bd6e5556": "Rechtliches",
-  "d04a751d219caeae": "Upstream privacy policy",
-  "3d549c84b998c32f": "Privacy information for upstream services such as T3 Connect.",
+  "d04a751d219caeae": "Datenschutzerklärung der Upstream-Dienste",
+  "3d549c84b998c32f": "Datenschutzinformationen für Upstream-Dienste wie T3 Connect.",
   "2130c367e1cb1476": "Hinweise zu Abhängigkeiten, Assets und optionalen Tools, die Zero verwendet.",
   "e39a57514be028e9": "Review",
   "7c0512387c3a42ea": "Stable",
@@ -20577,7 +20606,7 @@
   "4d6851557ad60082": "Nicht committete Änderungen",
   "768b9a26068535b1": "Bearbeitete versionierte Dateien",
   "80efb3b748eec039": [["counts"], " auf jedem Rechner"],
-  "a075d846d0c9faef": "Ordner, in dem neue Worktrees erstellt werden, auf einem beliebigen Laufwerk, etwa D:\\worktrees oder ~/worktrees. Bestehende Worktrees bleiben, wo sie sind. Leer lassen, um den T3-Home-Ordner zu verwenden.",
+  "cbbb09b59e4cb9e3": "Ordner, in dem neue Worktrees erstellt werden, auf einem beliebigen Laufwerk, etwa D:\\worktrees oder ~/worktrees. Bestehende Worktrees bleiben, wo sie sind. Leer lassen, um den Zero-Home-Ordner zu verwenden.",
   "d8db23c37e3b4683": "Worktree-Speicherort auf Standard zurücksetzen",
   "06488e13efb35ebc": "Worktree-Speicherort",
   "95e2dbc011342486": [["label"], " verringern"],
@@ -20975,7 +21004,7 @@
   "2d5c2ae988aab0e2": "Diese Design-Datei ist ungültig.",
   "e0dba26c06830eb7": "Dateien auswählen",
   "7a0519cb192a9918": "Wird gelesen…",
-  "692a801f8b160117": "T3-Code- oder VS-Code-.json-Dateien hier ablegen",
+  "692a801f8b160117": "Zero- oder VS-Code-.json-Dateien hier ablegen",
   "d9b33fc9ec6e71e5": "Design hinzufügen",
   "bd980445dcea2bc1": "oder eine Datei importieren",
   "00980f2deaad3a4c": "Design-JSON",
@@ -21788,7 +21817,7 @@
   "5d79960ab601b701": "Tastenkürzel wählen",
   "2fbd421139ce3c29": "Zurück",
   "c4828c33d09ed09c": "Vorwärts",
-  "46df20ec453a4db8": "Zero home",
+  "46df20ec453a4db8": "Zero-Home",
   "8a135e63b19b5636": "Einstellungen",
   "19ace67a44293eba": "Nutzung",
   "aba2fe3ecdb4e1ed": [
