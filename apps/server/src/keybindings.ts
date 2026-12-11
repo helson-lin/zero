@@ -110,16 +110,19 @@ const LATE_DEFAULT_KEYBINDINGS: ReadonlyArray<{
   readonly rule: KeybindingRule;
 }> = [
   {
-    id: "composer.sendBackground:mod+enter",
-    alongside: defaultKeybinding("composer.sendBackground", "mod+alt+enter"),
-    rule: defaultKeybinding("composer.sendBackground", "mod+enter"),
-  },
-  {
     id: "thread.steerQueuedMessage:ctrl+enter",
     alongside: defaultKeybinding("thread.steerQueuedMessage", "mod+shift+enter"),
     rule: defaultKeybinding("thread.steerQueuedMessage", "ctrl+enter"),
   },
 ];
+
+const REMOVE_DEFAULT_BACKGROUND_SHORTCUT = "remove-default-composer-background-mod-enter";
+const retiredBackgroundShortcut: KeybindingRule = {
+  key: "mod+enter",
+  command: "composer.sendBackground",
+  when: "composerFocus && draftThreadRoute",
+};
+const retainedBackgroundShortcut = { ...retiredBackgroundShortcut, key: "mod+alt+enter" };
 
 function keybindingShortcutContext(rule: KeybindingRule): string | null {
   const parsed = parseKeybindingShortcut(rule.key);
@@ -396,7 +399,17 @@ const make = Effect.gen(function* () {
   );
   const readAppliedMigrationIds = fs.readFileString(appliedMigrationsPath).pipe(
     Effect.map((contents) => new Set(contents.split("\n").filter((line) => line.length > 0))),
-    Effect.orElseSucceed(() => new Set<string>()),
+    Effect.catch((cause) =>
+      cause.reason._tag === "NotFound"
+        ? Effect.succeed(new Set<string>())
+        : Effect.logWarning(
+            "skipping startup keybindings default sync because migration history could not be read",
+            {
+              path: appliedMigrationsPath,
+              cause,
+            },
+          ).pipe(Effect.as(null)),
+    ),
   );
   const recordAppliedMigrations = (ids: Iterable<string>) =>
     writeFileStringAtomically({
@@ -481,16 +494,22 @@ const make = Effect.gen(function* () {
   const syncDefaultKeybindingsOnStartup = upsertSemaphore.withPermits(1)(
     Effect.gen(function* () {
       const appliedMigrationIds = yield* readAppliedMigrationIds;
+      if (appliedMigrationIds === null) {
+        yield* Cache.invalidate(resolvedConfigCache, resolvedConfigCacheKey);
+        return;
+      }
       const pendingLateDefaults = LATE_DEFAULT_KEYBINDINGS.filter(
         (late) => !appliedMigrationIds.has(late.id),
       );
+      const retireBackgroundShortcut = !appliedMigrationIds.has(REMOVE_DEFAULT_BACKGROUND_SHORTCUT);
       const configExists = yield* readConfigExists;
       if (!configExists) {
         yield* writeConfigAtomically(DEFAULT_KEYBINDINGS);
-        if (pendingLateDefaults.length > 0) {
+        if (pendingLateDefaults.length > 0 || retireBackgroundShortcut) {
           yield* recordAppliedMigrations([
             ...appliedMigrationIds,
-            ...LATE_DEFAULT_KEYBINDINGS.map((late) => late.id),
+            ...pendingLateDefaults.map((late) => late.id),
+            REMOVE_DEFAULT_BACKGROUND_SHORTCUT,
           ]);
         }
         yield* Cache.invalidate(resolvedConfigCache, resolvedConfigCacheKey);
@@ -509,7 +528,15 @@ const make = Effect.gen(function* () {
         yield* Cache.invalidate(resolvedConfigCache, resolvedConfigCacheKey);
         return;
       }
-      const customConfig = runtimeConfig.keybindings;
+      const customConfig =
+        retireBackgroundShortcut &&
+        runtimeConfig.keybindings.some((rule) =>
+          isSameKeybindingRule(rule, retainedBackgroundShortcut),
+        )
+          ? runtimeConfig.keybindings.filter(
+              (rule) => !isSameKeybindingRule(rule, retiredBackgroundShortcut),
+            )
+          : runtimeConfig.keybindings;
       const existingCommands = new Set(customConfig.map((entry) => entry.command));
       const missingDefaults: KeybindingRule[] = [];
       const shortcutConflictWarnings: Array<{
@@ -583,16 +610,17 @@ const make = Effect.gen(function* () {
           commands: skippedDefaults.map((rule) => rule.command),
         });
       }
-      if (defaultsToAppend.length > 0) {
+      if (defaultsToAppend.length > 0 || customConfig.length !== runtimeConfig.keybindings.length) {
         yield* writeConfigAtomically([...defaultsToAppend, ...customConfig]);
       }
       const settledLateDefaults = pendingLateDefaults.filter(
         (late) => !skippedDefaults.includes(late.rule),
       );
-      if (settledLateDefaults.length > 0) {
+      if (settledLateDefaults.length > 0 || retireBackgroundShortcut) {
         yield* recordAppliedMigrations([
           ...appliedMigrationIds,
           ...settledLateDefaults.map((late) => late.id),
+          REMOVE_DEFAULT_BACKGROUND_SHORTCUT,
         ]);
       }
       yield* Cache.invalidate(resolvedConfigCache, resolvedConfigCacheKey);

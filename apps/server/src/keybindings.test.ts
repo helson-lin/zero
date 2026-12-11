@@ -16,6 +16,11 @@ import { KeybindingsConfigError } from "@t3tools/contracts";
 const KeybindingsConfigJson = Schema.fromJsonString(KeybindingsConfig);
 const encodeKeybindingsConfigJson = Schema.encodeEffect(KeybindingsConfigJson);
 const decodeKeybindingsConfigJson = Schema.decodeUnknownEffect(KeybindingsConfigJson);
+const oldDefaultBackgroundShortcut = {
+  key: "mod+enter",
+  command: "composer.sendBackground",
+  when: "composerFocus && draftThreadRoute",
+} as const;
 const layerKeybindings = () => {
   return Keybindings.layer.pipe(
     Layer.provideMerge(
@@ -464,6 +469,68 @@ it.layer(NodeServices.layer)("keybindings", (it) => {
         restored.keybindings.filter((rule) => rule.command === target.command),
         SharedKeybindings.compileResolvedKeybindingsConfig([...siblings, target]),
       );
+    }).pipe(Effect.provide(layerKeybindings())),
+  );
+
+  it.effect("removes the previous background shortcut once and preserves custom bindings", () =>
+    Effect.gen(function* () {
+      const { keybindingsConfigPath } = yield* ServerConfig.ServerConfig;
+      const keybindings = yield* Keybindings.Keybindings;
+      const custom = { ...oldDefaultBackgroundShortcut, key: "alt+b" };
+      const defaults = SharedKeybindings.DEFAULT_KEYBINDINGS;
+      yield* writeKeybindingsConfig(keybindingsConfigPath, [
+        ...defaults,
+        oldDefaultBackgroundShortcut,
+        custom,
+      ]);
+
+      yield* keybindings.syncDefaultKeybindingsOnStartup;
+      assert.deepEqual(yield* readKeybindingsConfig(keybindingsConfigPath), [...defaults, custom]);
+
+      yield* keybindings.upsertKeybindingRule(oldDefaultBackgroundShortcut);
+      yield* keybindings.syncDefaultKeybindingsOnStartup;
+      assert.deepEqual(yield* readKeybindingsConfig(keybindingsConfigPath), [
+        ...defaults,
+        custom,
+        oldDefaultBackgroundShortcut,
+      ]);
+    }).pipe(Effect.provide(layerKeybindings())),
+  );
+
+  it.effect("keeps a legacy background shortcut customized as the only binding", () =>
+    Effect.gen(function* () {
+      const { keybindingsConfigPath } = yield* ServerConfig.ServerConfig;
+      const keybindings = yield* Keybindings.Keybindings;
+      const bindings = [
+        ...SharedKeybindings.DEFAULT_KEYBINDINGS.filter(
+          (rule) => rule.command !== oldDefaultBackgroundShortcut.command,
+        ),
+        oldDefaultBackgroundShortcut,
+      ];
+      yield* writeKeybindingsConfig(keybindingsConfigPath, bindings);
+
+      yield* keybindings.syncDefaultKeybindingsOnStartup;
+
+      assert.deepEqual(yield* readKeybindingsConfig(keybindingsConfigPath), bindings);
+    }).pipe(Effect.provide(layerKeybindings())),
+  );
+
+  it.effect("keeps existing shortcuts when startup cannot read the migration history", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const { keybindingsConfigPath } = yield* ServerConfig.ServerConfig;
+      const keybindings = yield* Keybindings.Keybindings;
+      const bindings = [...SharedKeybindings.DEFAULT_KEYBINDINGS, oldDefaultBackgroundShortcut];
+      yield* writeKeybindingsConfig(keybindingsConfigPath, bindings);
+      yield* fs.makeDirectory(
+        path.join(path.dirname(keybindingsConfigPath), "keybindings-migrations"),
+      );
+
+      const sync = yield* Effect.exit(keybindings.syncDefaultKeybindingsOnStartup);
+
+      assert.deepEqual(yield* readKeybindingsConfig(keybindingsConfigPath), bindings);
+      assert.strictEqual(sync._tag, "Success");
     }).pipe(Effect.provide(layerKeybindings())),
   );
 

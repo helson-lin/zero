@@ -74,7 +74,11 @@ describe("composerSubmissionIntentForKey", () => {
     ).toBe(expected);
   });
 
-  it.each([["mod-enter", "one line"]] as const)(
+  it.each([
+    ["enter", "one line"],
+    ["mod-enter", "one line"],
+    ["mod-enter-multiline", "two\nlines"],
+  ] as const)(
     "starts a new thread in the foreground on Mod+Enter with %s",
     (sendShortcut, prompt) => {
       const draft = { ...input, isDraftThread: true, sendShortcut, prompt };
@@ -164,7 +168,7 @@ describe("composerSubmissionIntentForKey", () => {
       ).toBe("alternate");
       expect(
         composerSubmissionIntentForKey({ ...keyboardOpen, isDraftThread: true, event: modEnter }),
-      ).toBe("background");
+      ).toBe("foreground");
     },
   );
 
