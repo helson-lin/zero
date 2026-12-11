@@ -7,6 +7,7 @@ import type {
 } from "@t3tools/contracts";
 import type { TimestampFormat } from "@t3tools/contracts/settings";
 import {
+  cursorModelUsesAutoPool,
   type LimitPace,
   type LimitPoolWindow,
   paceOf,
@@ -27,6 +28,84 @@ import {
 } from "./ThreadDetailsUsage.logic";
 
 const MAX_LIMIT_WINDOWS = 2;
+
+const CURSOR_QUOTA_IDS = new Set(["totalPercentUsed", "autoPercentUsed", "apiPercentUsed"]);
+
+/**
+ * Grok Build reports one monthly cycle as an overall total plus model pools.
+ * The compact strip shows the pool the selected model spends, once.
+ */
+export function composerVisibleUsageWindows<
+  T extends { readonly id: string; readonly kind: string; readonly usedPercent?: number },
+>(
+  driver: ServerProvider["driver"] | undefined,
+  windows: readonly T[],
+  model: string | null = null,
+): readonly T[] {
+  if (windows.length <= 1) return windows;
+  const cursorWindows = windows.filter((window) => CURSOR_QUOTA_IDS.has(window.id));
+  if (cursorWindows.length === 0) {
+    if (driver !== "cursor" || windows.some((window) => window.kind !== "monthly")) return windows;
+    return [windows[0]!];
+  }
+  if (cursorWindows.some((window) => window.kind !== "monthly")) return windows;
+  const chosen = cursorQuotaForModel(cursorWindows, model);
+  if (cursorWindows.length === windows.length) return [chosen];
+  let inserted = false;
+  return windows.flatMap((window) => {
+    if (!CURSOR_QUOTA_IDS.has(window.id)) return [window];
+    if (inserted) return [];
+    inserted = true;
+    return [chosen];
+  });
+}
+
+function cursorQuotaForModel<T extends { readonly id: string; readonly usedPercent?: number }>(
+  windows: readonly T[],
+  model: string | null,
+): T {
+  const auto = windows.find((window) => window.id === "autoPercentUsed");
+  const api = windows.find((window) => window.id === "apiPercentUsed");
+  const total = windows.find((window) => window.id === "totalPercentUsed");
+  if (model === null || model.length === 0) return total ?? auto ?? api ?? windows[0]!;
+  if (cursorModelUsesAutoPool(model)) {
+    if (auto && (auto.usedPercent ?? 0) < 100) return auto;
+    // A missing pool was not reported as spent. An explicit zero can fall through.
+    if (auto && (auto.usedPercent ?? 0) >= 100 && api) return api;
+    return total ?? auto ?? api ?? windows[0]!;
+  }
+  return api ?? total ?? windows[0]!;
+}
+
+function quotasBesideNativeWindows<
+  T extends {
+    readonly window: { readonly id: string; readonly kind: string; readonly usedPercent?: number };
+  },
+>(
+  driver: ServerProvider["driver"] | undefined,
+  monthlyAlreadyShown: boolean,
+  quotas: readonly T[],
+  model: string | null,
+): readonly T[] {
+  if (driver !== "cursor") return quotas;
+  const chosen = monthlyAlreadyShown ? undefined : oneMonthlyQuota(quotas, model);
+  return quotas.filter((quota) => quota.window.kind !== "monthly" || quota === chosen);
+}
+
+function oneMonthlyQuota<
+  T extends {
+    readonly window: { readonly id: string; readonly kind: string; readonly usedPercent?: number };
+  },
+>(quotas: readonly T[], model: string | null): T | undefined {
+  const monthly = quotas.filter((quota) => quota.window.kind === "monthly");
+  const cursor = monthly.filter((quota) => CURSOR_QUOTA_IDS.has(quota.window.id));
+  if (cursor.length === 0) return monthly[0];
+  const chosen = cursorQuotaForModel(
+    cursor.map((quota) => quota.window),
+    model,
+  );
+  return cursor.find((quota) => quota.window === chosen);
+}
 
 const PACE_LABEL: Record<LimitPace, string> = {
   ahead: msg("Ahead of pace"),
@@ -185,6 +264,7 @@ export function resolveComposerLimitWindows(input: {
   readonly resolve?: MessageResolver;
 }): readonly ComposerLimitWindowMetric[] {
   const resolve = input.resolve ?? m;
+  const provider = input.providers.find((entry) => entry.instanceId === input.providerInstanceId);
   const resolved = resolveThreadDetailsLimits(
     input.providerInstanceId,
     input.model,
@@ -195,8 +275,11 @@ export function resolveComposerLimitWindows(input: {
   const quotas = resolveThreadHttpQuotas(input.providerInstanceId, input.sources);
 
   const metrics: ComposerLimitWindowMetric[] = [];
+  let monthlyAlreadyShown = false;
   if (resolved?.kind === "pool") {
-    for (const window of resolved.windows) {
+    const windows = composerVisibleUsageWindows(provider?.driver, resolved.windows, input.model);
+    monthlyAlreadyShown = windows.some((window) => window.kind === "monthly");
+    for (const window of windows) {
       metrics.push(buildPoolMetric(window, input.now, input.timestampFormat, resolve));
     }
   } else if (
@@ -204,7 +287,13 @@ export function resolveComposerLimitWindows(input: {
     !resolved.limits.needsUsageAccess &&
     limitsNotice(resolved.limits) === null
   ) {
-    for (const window of resolved.limits.windows) {
+    const windows = composerVisibleUsageWindows(
+      provider?.driver,
+      resolved.limits.windows,
+      input.model,
+    );
+    monthlyAlreadyShown = windows.some((window) => window.kind === "monthly");
+    for (const window of windows) {
       metrics.push(
         buildInstanceMetric(
           `instance:${window.id}`,
@@ -217,7 +306,12 @@ export function resolveComposerLimitWindows(input: {
     }
   }
 
-  for (const quota of quotas) {
+  for (const quota of quotasBesideNativeWindows(
+    provider?.driver,
+    monthlyAlreadyShown,
+    quotas,
+    input.model,
+  )) {
     metrics.push(
       buildInstanceMetric(
         quota.key,

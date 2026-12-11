@@ -11,6 +11,7 @@ import { mFallback } from "gt-react";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  composerVisibleUsageWindows,
   resolveComposerCacheHit,
   resolveComposerLimitWindows,
 } from "./ComposerStatusMetrics.logic";
@@ -212,6 +213,338 @@ describe("resolveComposerLimitWindows", () => {
       shortLabel: "Mo",
       remainingPercent: 75,
       details: ["Team"],
+    });
+  });
+
+  it("shows Grok Build's monthly plan once when pool shares repeat it", () => {
+    const cursor = ProviderDriverKind.make("cursor");
+    const cursorId = ProviderInstanceId.make("cursor");
+    const provider = {
+      ...makeProvider({
+        checkedAt,
+        windows: [
+          {
+            id: "totalPercentUsed",
+            kind: "monthly" as const,
+            label: "Overall",
+            usedPercent: 5,
+          },
+          {
+            id: "autoPercentUsed",
+            kind: "monthly" as const,
+            label: "Cursor Models",
+            usedPercent: 5,
+          },
+          {
+            id: "apiPercentUsed",
+            kind: "monthly" as const,
+            label: "Other Models",
+            usedPercent: 40,
+          },
+        ],
+      }),
+      instanceId: cursorId,
+      driver: cursor,
+    };
+
+    const windows = resolveComposerLimitWindows({
+      providerInstanceId: cursorId,
+      model: "grok-4",
+      providers: [provider],
+      sources: [],
+      now,
+      timestampFormat: "24-hour",
+      resolve: mFallback,
+    });
+
+    expect(windows).toHaveLength(1);
+    expect(windows[0]).toMatchObject({
+      shortLabel: "Mo",
+      remainingPercent: 95,
+      fullLabel: "Cursor Models",
+    });
+  });
+
+  it("shows the API pool when the selected model does not spend Cursor Models", () => {
+    const cursor = ProviderDriverKind.make("cursor");
+    const cursorId = ProviderInstanceId.make("cursor");
+    const provider = {
+      ...makeProvider({
+        checkedAt,
+        windows: [
+          {
+            id: "totalPercentUsed",
+            kind: "monthly" as const,
+            label: "Overall",
+            usedPercent: 72.4,
+          },
+          {
+            id: "autoPercentUsed",
+            kind: "monthly" as const,
+            label: "Cursor Models",
+            usedPercent: 69.5,
+          },
+          {
+            id: "apiPercentUsed",
+            kind: "monthly" as const,
+            label: "Other Models",
+            usedPercent: 100,
+          },
+        ],
+      }),
+      instanceId: cursorId,
+      driver: cursor,
+    };
+
+    const windows = resolveComposerLimitWindows({
+      providerInstanceId: cursorId,
+      model: "claude-opus-4-6",
+      providers: [provider],
+      sources: [],
+      now,
+      timestampFormat: "24-hour",
+      resolve: mFallback,
+    });
+
+    expect(windows).toHaveLength(1);
+    expect(windows[0]).toMatchObject({
+      shortLabel: "Mo",
+      remainingPercent: 0,
+      fullLabel: "Other Models",
+    });
+  });
+
+  it("shows the API pool for Grok once Cursor Models are spent", () => {
+    const cursor = ProviderDriverKind.make("cursor");
+    const cursorId = ProviderInstanceId.make("cursor");
+    const provider = {
+      ...makeProvider({
+        checkedAt,
+        windows: [
+          {
+            id: "totalPercentUsed",
+            kind: "monthly" as const,
+            label: "Overall",
+            usedPercent: 80,
+          },
+          {
+            id: "autoPercentUsed",
+            kind: "monthly" as const,
+            label: "Cursor Models",
+            usedPercent: 100,
+          },
+          {
+            id: "apiPercentUsed",
+            kind: "monthly" as const,
+            label: "Other Models",
+            usedPercent: 40,
+          },
+        ],
+      }),
+      instanceId: cursorId,
+      driver: cursor,
+    };
+
+    const windows = resolveComposerLimitWindows({
+      providerInstanceId: cursorId,
+      model: "grok-4",
+      providers: [provider],
+      sources: [],
+      now,
+      timestampFormat: "24-hour",
+      resolve: mFallback,
+    });
+
+    expect(windows).toHaveLength(1);
+    expect(windows[0]).toMatchObject({
+      shortLabel: "Mo",
+      remainingPercent: 60,
+      fullLabel: "Other Models",
+    });
+  });
+
+  it("uses cursor window ids when the surrounding driver is not cursor", () => {
+    const windows = composerVisibleUsageWindows(
+      ProviderDriverKind.make("claudeAgent"),
+      [
+        {
+          id: "autoPercentUsed",
+          kind: "monthly",
+          usedPercent: 69.5,
+        },
+        {
+          id: "apiPercentUsed",
+          kind: "monthly",
+          usedPercent: 100,
+        },
+      ],
+      "claude-opus-4-6",
+    );
+
+    expect(windows).toEqual([
+      {
+        id: "apiPercentUsed",
+        kind: "monthly",
+        usedPercent: 100,
+      },
+    ]);
+  });
+
+  it("keeps a non-monthly HTTP window beside Grok Build's monthly pill", () => {
+    const cursor = ProviderDriverKind.make("cursor");
+    const cursorId = ProviderInstanceId.make("cursor");
+    const provider = {
+      ...makeProvider({
+        checkedAt,
+        windows: [
+          {
+            id: "totalPercentUsed",
+            kind: "monthly" as const,
+            label: "Overall",
+            usedPercent: 5,
+          },
+        ],
+      }),
+      instanceId: cursorId,
+      driver: cursor,
+    };
+    const httpSource: UsageLimitSourceSnapshot = {
+      id: UsageLimitSourceId.make("proxy"),
+      kind: "http",
+      label: "Proxy",
+      origin: "http://127.0.0.1:8317",
+      checkedAt,
+      accounts: [],
+      quotaAccounts: [
+        {
+          id: "acct-1",
+          label: "Team",
+          providerInstanceId: cursorId,
+          windows: [
+            {
+              id: "weekly-budget",
+              kind: "weekly",
+              label: "Weekly budget",
+              usedPercent: 100,
+            },
+          ],
+        },
+      ],
+    };
+
+    const windows = resolveComposerLimitWindows({
+      providerInstanceId: cursorId,
+      model: "grok-4",
+      providers: [provider],
+      sources: [httpSource],
+      now,
+      timestampFormat: "24-hour",
+      resolve: mFallback,
+    });
+
+    expect(windows.map((window) => window.shortLabel)).toEqual(["Mo", "Wk"]);
+    expect(windows[1]?.remainingPercent).toBe(0);
+  });
+
+  it("does not treat a missing Grok pool as spent", () => {
+    const cursor = ProviderDriverKind.make("cursor");
+    const cursorId = ProviderInstanceId.make("cursor");
+    const limits = (
+      windows: Array<{
+        id: string;
+        label: string;
+        usedPercent: number;
+      }>,
+    ) => ({
+      ...makeProvider({
+        checkedAt,
+        windows: windows.map((window) => ({ ...window, kind: "monthly" as const })),
+      }),
+      instanceId: cursorId,
+      driver: cursor,
+    });
+    const resolve = (windows: Array<{ id: string; label: string; usedPercent: number }>) =>
+      resolveComposerLimitWindows({
+        providerInstanceId: cursorId,
+        model: "grok-4",
+        providers: [limits(windows)],
+        sources: [],
+        now,
+        timestampFormat: "24-hour",
+        resolve: mFallback,
+      });
+
+    expect(
+      resolve([
+        { id: "totalPercentUsed", label: "Overall", usedPercent: 5 },
+        { id: "apiPercentUsed", label: "Other Models", usedPercent: 100 },
+      ])[0],
+    ).toMatchObject({ fullLabel: "Overall", remainingPercent: 95 });
+    expect(
+      resolve([
+        { id: "totalPercentUsed", label: "Overall", usedPercent: 20 },
+        { id: "autoPercentUsed", label: "Cursor Models", usedPercent: 100 },
+      ])[0],
+    ).toMatchObject({ fullLabel: "Overall", remainingPercent: 80 });
+  });
+
+  it("shows one monthly pill when HTTP quotas mix a model pool with another monthly id", () => {
+    const cursor = ProviderDriverKind.make("cursor");
+    const cursorId = ProviderInstanceId.make("cursor");
+    const provider = {
+      ...makeProvider({
+        checkedAt,
+        windows: [],
+        unavailable: { reason: "unsupported" },
+      }),
+      instanceId: cursorId,
+      driver: cursor,
+    };
+    const httpSource: UsageLimitSourceSnapshot = {
+      id: UsageLimitSourceId.make("proxy"),
+      kind: "http",
+      label: "Proxy",
+      origin: "http://127.0.0.1:8317",
+      checkedAt,
+      accounts: [],
+      quotaAccounts: [
+        {
+          id: "acct-1",
+          label: "Team",
+          providerInstanceId: cursorId,
+          windows: [
+            {
+              id: "autoPercentUsed",
+              kind: "monthly",
+              label: "Cursor Models",
+              usedPercent: 5,
+            },
+            {
+              id: "monthly-budget",
+              kind: "monthly",
+              label: "Monthly budget",
+              usedPercent: 5,
+            },
+          ],
+        },
+      ],
+    };
+
+    const windows = resolveComposerLimitWindows({
+      providerInstanceId: cursorId,
+      model: "grok-4",
+      providers: [provider],
+      sources: [httpSource],
+      now,
+      timestampFormat: "24-hour",
+      resolve: mFallback,
+    });
+
+    expect(windows).toHaveLength(1);
+    expect(windows[0]).toMatchObject({
+      shortLabel: "Mo",
+      remainingPercent: 95,
+      fullLabel: "Cursor Models",
     });
   });
 });
