@@ -1051,6 +1051,7 @@ const make = Effect.gen(function* () {
       const suffix = (yield* random.uuidV4()).replaceAll("-", "");
       const stagingDir = path.join(environment.stateDir, `.legacy-t3-import-${suffix}`);
       const backupDir = path.join(environment.stateDir, `.legacy-t3-backup-${suffix}`);
+      let preserveBackupDir = false;
       const sourceV2DbPath = path.join(sourceStateDir, "statev2.sqlite");
       const sourceV1DbPath = path.join(sourceStateDir, "state.sqlite");
       const importedAt = DateTime.formatIso(yield* DateTime.now);
@@ -1179,20 +1180,15 @@ const make = Effect.gen(function* () {
         };
 
         const primaryBackend = yield* backendPool.primary;
-        yield* logInfo("stopping primary backend to apply T3 Code import", {
-          sourceStateDir,
-          projectCount: state.projectCount,
-          threadCount: state.threadCount,
-        });
-        yield* primaryBackend.stop().pipe(wrapError("stop-backend"));
-
         const targetV2DbPath = path.join(environment.stateDir, "statev2.sqlite");
         const targetV1DbPath = path.join(environment.stateDir, "state.sqlite");
         const targetClientSettingsPath = environment.clientSettingsPath;
-        const rollbackActions: Array<Effect.Effect<void>> = [];
+        const rollbackActions: Array<Effect.Effect<boolean>> = [];
         let hadClientSettingsFile = false;
         let clientSettingsChanged = false;
         let backendStarted = false;
+        let v2DbBackedUp = false;
+        let v1DbBackedUp = false;
 
         const backupExistingPath = Effect.fn("desktop.legacyT3Import.backupExistingPath")(
           function* (targetPath: string, backupName: string) {
@@ -1203,18 +1199,25 @@ const make = Effect.gen(function* () {
               const backupPath = path.join(backupDir, backupName);
               yield* movePath(targetPath, backupPath);
               rollbackActions.push(
-                fileSystem
-                  .remove(targetPath, { recursive: true, force: true })
-                  .pipe(
-                    Effect.ignore,
-                    Effect.andThen(movePath(backupPath, targetPath)),
-                    Effect.ignore,
+                fileSystem.remove(targetPath, { recursive: true, force: true }).pipe(
+                  Effect.andThen(movePath(backupPath, targetPath)),
+                  Effect.as(true),
+                  Effect.catch((error) =>
+                    logWarning("failed to restore backup during T3 Code import rollback", {
+                      targetPath,
+                      backupPath,
+                      backupDir,
+                      error: String(error),
+                    }).pipe(Effect.as(false)),
                   ),
+                ),
               );
               return true;
             }
             rollbackActions.push(
-              fileSystem.remove(targetPath, { recursive: true, force: true }).pipe(Effect.ignore),
+              fileSystem
+                .remove(targetPath, { recursive: true, force: true })
+                .pipe(Effect.ignore, Effect.as(true)),
             );
             return false;
           },
@@ -1233,14 +1236,30 @@ const make = Effect.gen(function* () {
         });
 
         const rollbackImport = Effect.gen(function* () {
+          preserveBackupDir = true;
           if (backendStarted) {
             yield* primaryBackend.stop().pipe(Effect.ignore);
           }
-          // Remove any fresh WAL/SHM sidecars created by a failed backend startup before restoring.
-          yield* removeSqliteSidecars(targetV2DbPath);
-          yield* removeSqliteSidecars(targetV1DbPath);
+          // Remove fresh WAL/SHM sidecars only for databases already moved into backupDir.
+          if (v2DbBackedUp) {
+            yield* removeSqliteSidecars(targetV2DbPath);
+          }
+          if (v1DbBackedUp) {
+            yield* removeSqliteSidecars(targetV1DbPath);
+          }
+          let allRestored = true;
           for (const action of rollbackActions.toReversed()) {
-            yield* action;
+            const restored = yield* action;
+            if (!restored) {
+              allRestored = false;
+            }
+          }
+          if (allRestored) {
+            preserveBackupDir = false;
+          } else {
+            yield* logWarning("preserving T3 Code import backup directory after partial rollback", {
+              backupDir,
+            });
           }
           if (clientSettingsChanged) {
             const restoredSettings = Option.getOrElse(
@@ -1272,6 +1291,13 @@ const make = Effect.gen(function* () {
         });
 
         yield* Effect.gen(function* () {
+          yield* logInfo("stopping primary backend to apply T3 Code import", {
+            sourceStateDir,
+            projectCount: state.projectCount,
+            threadCount: state.threadCount,
+          });
+          yield* primaryBackend.stop().pipe(wrapError("stop-backend"));
+
           yield* fileSystem
             .makeDirectory(backupDir, { recursive: true })
             .pipe(wrapError("prepare-backup"));
@@ -1280,15 +1306,18 @@ const make = Effect.gen(function* () {
             yield* backupSqliteWithSidecars(targetV2DbPath, "statev2.sqlite").pipe(
               wrapError("backup-db"),
             );
+            v2DbBackedUp = true;
             yield* fileSystem.rename(stagedV2DbPath, targetV2DbPath).pipe(wrapError("install-db"));
             yield* fileSystem.chmod(targetV2DbPath, 0o600).pipe(Effect.ignore);
           } else if (hasV1Db) {
             yield* backupSqliteWithSidecars(targetV2DbPath, "statev2.sqlite").pipe(
               wrapError("backup-db"),
             );
+            v2DbBackedUp = true;
             yield* backupSqliteWithSidecars(targetV1DbPath, "state.sqlite").pipe(
               wrapError("backup-legacy-db"),
             );
+            v1DbBackedUp = true;
             yield* fileSystem
               .rename(stagedV1DbPath, targetV1DbPath)
               .pipe(wrapError("install-legacy-db"));
@@ -1327,7 +1356,7 @@ const make = Effect.gen(function* () {
               rollbackActions.push(
                 fileSystem
                   .remove(dir.destination, { recursive: true, force: true })
-                  .pipe(Effect.ignore),
+                  .pipe(Effect.ignore, Effect.as(true)),
               );
               yield* movePath(dir.staged, dir.destination).pipe(wrapError(`install-${dir.name}`));
             }
@@ -1389,10 +1418,16 @@ const make = Effect.gen(function* () {
         } satisfies DesktopLegacyT3ImportResult;
       }).pipe(
         Effect.ensuring(
-          Effect.all([
-            fileSystem.remove(stagingDir, { recursive: true, force: true }).pipe(Effect.ignore),
-            fileSystem.remove(backupDir, { recursive: true, force: true }).pipe(Effect.ignore),
-          ]),
+          Effect.suspend(() =>
+            Effect.all([
+              fileSystem.remove(stagingDir, { recursive: true, force: true }).pipe(Effect.ignore),
+              preserveBackupDir
+                ? Effect.void
+                : fileSystem
+                    .remove(backupDir, { recursive: true, force: true })
+                    .pipe(Effect.ignore),
+            ]),
+          ),
         ),
       );
     }),

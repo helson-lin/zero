@@ -23,14 +23,28 @@ function makeTestLayer(
   options?: {
     readonly waitForReady?: () => boolean;
     readonly failClientSettingsSet?: boolean;
+    readonly failBackendStop?: boolean;
   },
 ) {
   const events: Array<string> = [];
   const primaryBackend = {
     stop: () =>
-      Effect.sync(() => {
-        events.push("backend:stop");
-      }),
+      options?.failBackendStop
+        ? Effect.sync(() => {
+            events.push("backend:stop");
+          }).pipe(
+            Effect.andThen(
+              Effect.fail(
+                new DesktopLegacyT3Import.DesktopLegacyT3ImportError({
+                  operation: "stop-backend",
+                  cause: "simulated backend stop failure",
+                }),
+              ),
+            ),
+          )
+        : Effect.sync(() => {
+            events.push("backend:stop");
+          }),
     start: Effect.sync(() => {
       events.push("backend:start");
     }),
@@ -746,7 +760,11 @@ describe("DesktopLegacyT3Import", () => {
     "rolls back existing Zero database, settings, files, and workflows when installation or backend restart fails",
     () =>
       Effect.gen(function* () {
-        for (const scenario of ["client-settings-error", "backend-not-ready"] as const) {
+        for (const scenario of [
+          "stop-backend-error",
+          "client-settings-error",
+          "backend-not-ready",
+        ] as const) {
           const homeDir = NodeFS.mkdtempSync(
             NodePath.join(NodeOS.tmpdir(), `zero-legacy-rollback-${scenario}-`),
           );
@@ -764,6 +782,9 @@ describe("DesktopLegacyT3Import", () => {
             INSERT INTO projection_projects VALUES ('zero-existing-project', NULL);
           `);
           existingZeroDb.close();
+          if (scenario === "stop-backend-error") {
+            NodeFS.writeFileSync(`${zeroDbPath}-wal`, "uncheckpointed-wal-marker");
+          }
 
           NodeFS.writeFileSync(
             NodePath.join(zeroUserdata, "settings.json"),
@@ -791,7 +812,8 @@ describe("DesktopLegacyT3Import", () => {
 
           try {
             let readyCalls = 0;
-            const { layer } = makeTestLayer(homeDir, {
+            const { layer, events } = makeTestLayer(homeDir, {
+              failBackendStop: scenario === "stop-backend-error",
               failClientSettingsSet: scenario === "client-settings-error",
               waitForReady: () => {
                 readyCalls += 1;
@@ -805,6 +827,14 @@ describe("DesktopLegacyT3Import", () => {
             }).pipe(Effect.provide(layer));
 
             assert.strictEqual(failure._tag, "DesktopLegacyT3ImportError");
+            if (scenario === "stop-backend-error") {
+              assert.strictEqual(
+                NodeFS.readFileSync(`${zeroDbPath}-wal`, "utf8"),
+                "uncheckpointed-wal-marker",
+              );
+              NodeFS.rmSync(`${zeroDbPath}-wal`, { force: true });
+              assert.include(events, "backend:start");
+            }
 
             // Original Zero database, settings, and directories are restored intact.
             const restoredDb = new NodeSqlite.DatabaseSync(zeroDbPath, { readOnly: true });
