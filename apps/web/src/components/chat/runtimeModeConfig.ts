@@ -10,16 +10,16 @@ import type {
 import { msg, type Msg } from "gt-react";
 import { m, type MessageResolver } from "~/i18n/messages";
 import {
-  type LucideIcon,
+  type AppIcon,
   LockIcon,
   PenLineIcon,
   ShieldCheckIcon,
   ShieldOffIcon,
-} from "lucide-react";
+} from "~/lib/appIcons";
 
 export const runtimeModeConfig: Record<
   RuntimeMode,
-  { label: string | Msg; description: string; icon: LucideIcon }
+  { label: string | Msg; description: string; icon: AppIcon }
 > = {
   "approval-required": {
     label: msg({ context: "permission mode, agent asks before acting" })`Supervised`,
@@ -105,7 +105,7 @@ export function resolveRuntimeModeOption(
   mode: RuntimeMode;
   label: string;
   description: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   disabledReason?: string;
 } {
   const config = runtimeModeConfig[mode];

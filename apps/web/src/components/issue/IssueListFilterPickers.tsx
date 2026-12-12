@@ -5,7 +5,7 @@ import {
   type EnvironmentId,
   type ProjectId,
 } from "@t3tools/contracts";
-import { FolderGit2Icon, LayersIcon, ListFilterIcon, TagIcon, UserIcon } from "lucide-react";
+import { FolderGit2Icon, LayersIcon, ListFilterIcon, TagIcon, UserIcon } from "~/lib/appIcons";
 import { T, useGT, plural, part } from "gt-react";
 import { useState, type ReactNode } from "react";
 

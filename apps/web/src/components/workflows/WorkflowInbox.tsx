@@ -40,7 +40,7 @@ import {
   SearchIcon,
   WorkflowIcon,
   XIcon,
-} from "lucide-react";
+} from "~/lib/appIcons";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 
 import { isCommandPaletteOpen } from "../../commandPaletteBus";

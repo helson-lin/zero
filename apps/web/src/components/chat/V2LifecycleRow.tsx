@@ -51,7 +51,7 @@ import {
   EraserIcon,
   GitForkIcon,
   MessageSquareIcon,
-} from "lucide-react";
+} from "~/lib/appIcons";
 
 import { Tooltip, TooltipTrigger } from "../ui/tooltip";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";

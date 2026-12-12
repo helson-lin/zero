@@ -15,7 +15,7 @@ import {
   ShieldCheckIcon,
   WorkflowIcon,
   ZapIcon,
-} from "lucide-react";
+} from "~/lib/appIcons";
 import { Suspense, useId, useState } from "react";
 
 import { useRenderedAppearance } from "../../hooks/useTheme";

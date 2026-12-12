@@ -9,12 +9,14 @@ import {
 import { msg, useGT, useMessages } from "gt-react";
 import {
   CheckIcon,
+  ArrowUpIcon,
+  desktopIcons,
   ChevronLeftIcon,
   Minimize2Icon,
   PlayIcon,
   CornerUpRightIcon,
   ListPlusIcon,
-} from "lucide-react";
+} from "~/lib/appIcons";
 import { useEnvironmentIdentificationMode } from "~/hooks/useSettings";
 import { useFormattingLocale } from "~/i18n/I18nProvider";
 import type { MessageResolver } from "~/i18n/messages";
@@ -182,9 +184,13 @@ function StopGenerationButton({
           : gt({ context: "verb, stops the running agent" })`Interrupt`
       }
     >
-      <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
-        <rect x="2" y="2" width="8" height="8" rx="1.5" />
-      </svg>
+      {desktopIcons ? (
+        <desktopIcons.StopIcon size={16} fill="currentColor" aria-hidden="true" />
+      ) : (
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+          <rect x="2" y="2" width="8" height="8" rx="1.5" />
+        </svg>
+      )}
     </SharedTooltipTrigger>
   );
 }
@@ -476,6 +482,13 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
         <ListPlusIcon className="size-4" aria-hidden="true" />
       ) : isRunning ? (
         <CornerUpRightIcon className="size-4" aria-hidden="true" />
+      ) : desktopIcons ? (
+        <ArrowUpIcon
+          size={18}
+          strokeWidth={2.6}
+          aria-hidden="true"
+          className="transition-transform duration-150 group-hover/send:-translate-y-px"
+        />
       ) : (
         <svg
           width="14"

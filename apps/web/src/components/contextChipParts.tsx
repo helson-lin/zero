@@ -1,6 +1,6 @@
 import type { EnvironmentId, ProjectId, PullRequestContextMetadata } from "@t3tools/contracts";
 import { useGT } from "gt-react";
-import { CircleDashedIcon, FilmIcon, ImageIcon } from "lucide-react";
+import { CircleDashedIcon, FilmIcon, ImageIcon } from "~/lib/appIcons";
 import {
   useEffect,
   useState,

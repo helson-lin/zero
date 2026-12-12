@@ -21,7 +21,7 @@ import {
   SearchIcon,
   TagIcon,
   UserRoundIcon,
-} from "lucide-react";
+} from "~/lib/appIcons";
 import { msg, T, useGT, useMessages, plural, part } from "gt-react";
 import { type ElementType, useState } from "react";
 

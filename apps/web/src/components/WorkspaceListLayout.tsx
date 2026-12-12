@@ -1,4 +1,4 @@
-import { ChevronDownIcon, XIcon } from "lucide-react";
+import { ChevronDownIcon, XIcon } from "~/lib/appIcons";
 import { msg, useGT, useMessages } from "gt-react";
 import type { ReactNode, Ref } from "react";
 

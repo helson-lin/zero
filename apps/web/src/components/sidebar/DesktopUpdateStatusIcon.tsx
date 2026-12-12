@@ -1,5 +1,6 @@
+import { isElectron } from "~/env";
 import { RefreshIcon } from "~/components/ui/refresh-icon";
-import { CheckIcon, CircleArrowUpIcon, DownloadIcon, RotateCwIcon } from "lucide-react";
+import { CheckIcon, CircleArrowUpIcon, DownloadIcon, RotateCwIcon } from "~/lib/appIcons";
 import type { AnimationEventHandler } from "react";
 
 const DOWNLOAD_PROGRESS_RADIUS = 14;
@@ -95,7 +96,13 @@ function DesktopUpdateDownloadedIcon() {
       {/* Start the arc (lucide's first path) 15 units in, past the stretch that runs under the
           badge, so it ends in its own round cap about 2px from the badge. Covering it with a
           ring instead left its tip peeking out and painted the ring over the button surface. */}
-      <RotateCwIcon className="size-4 [&>path:first-child]:[stroke-dasharray:100] [&>path:first-child]:[stroke-dashoffset:-15]" />
+      <RotateCwIcon
+        className={
+          isElectron
+            ? "size-4"
+            : "size-4 [&>path:first-child]:[stroke-dasharray:100] [&>path:first-child]:[stroke-dashoffset:-15]"
+        }
+      />
       <span className="absolute -right-1 -bottom-1 grid size-2.5 place-items-center rounded-full bg-foreground text-background">
         <CheckIcon className="size-2" strokeWidth={3} />
       </span>

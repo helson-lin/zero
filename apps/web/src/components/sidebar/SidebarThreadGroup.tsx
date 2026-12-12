@@ -33,7 +33,7 @@ import {
   SquarePenIcon,
   Undo2Icon,
   UngroupIcon,
-} from "lucide-react";
+} from "~/lib/appIcons";
 import { cn } from "~/lib/utils";
 import {
   animateSidebarLayoutChanges,

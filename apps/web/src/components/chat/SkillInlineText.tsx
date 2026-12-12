@@ -1,3 +1,5 @@
+import { isElectron } from "~/env";
+import { BoxIcon } from "~/lib/appIcons";
 import { collectComposerModelMentions } from "@t3tools/client-runtime/composer-model-mentions";
 import type { EnvironmentId, ScopedThreadRef, ServerProviderSkill } from "@t3tools/contracts";
 import { formatProviderSkillDisplayName } from "@t3tools/shared/inlineSkills";
@@ -151,6 +153,7 @@ export function SkillChipPopover(props: {
 }
 
 export function SkillChipIcon() {
+  if (isElectron) return <BoxIcon size="100%" strokeWidth={1.85} aria-hidden="true" />;
   return (
     <span
       aria-hidden="true"

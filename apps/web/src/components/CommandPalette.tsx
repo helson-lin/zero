@@ -89,7 +89,7 @@ import {
   TextSearchIcon,
   UserPlusIcon,
   WorkflowIcon,
-} from "lucide-react";
+} from "~/lib/appIcons";
 import { openThreadFind } from "./chat/threadFindStore";
 import { preloadThreadPullRequestsPanel } from "./chat/rightPanelSurfacePreload";
 import { dispatchPreviewAction } from "./preview/previewActionBus";

@@ -8,7 +8,7 @@ import {
   FolderPlusIcon,
   GitBranchIcon,
   HashIcon,
-  type LucideIcon,
+  type AppIcon,
   ListTreeIcon,
   UngroupIcon,
   MailOpenIcon,
@@ -20,7 +20,7 @@ import {
   RefreshCwIcon,
   TimerIcon,
   Trash2Icon,
-} from "lucide-react";
+} from "~/lib/appIcons";
 
 import { useThreadActionMenu } from "../hooks/useThreadActionMenu";
 import {
@@ -31,7 +31,7 @@ import {
 } from "./CommandPalette.logic";
 import type { ThreadActionMenuId } from "./threadActionMenu.logic";
 
-const ICONS: Record<string, LucideIcon> = {
+const ICONS: Record<string, AppIcon> = {
   "list-tree": ListTreeIcon,
   ungroup: UngroupIcon,
   archive: ArchiveIcon,

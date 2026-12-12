@@ -1,3 +1,4 @@
+import { isElectron } from "~/env";
 import { copySnapshot } from "./copySnapshot";
 import { VoiceInputSetup } from "./VoiceInputSetup";
 import { useComposerTypingGuard } from "./useComposerTypingGuard";
@@ -276,7 +277,7 @@ import { observeResize } from "~/lib/observeResize";
 const isEnvironmentRequestInvalidError = Schema.is(EnvironmentRequestInvalidError);
 import { toastManager } from "../ui/toast";
 import { m as resolveMessage } from "../../i18n/messages";
-import { ArrowRightIcon, BuildingIcon, PlayIcon, ReplyIcon } from "lucide-react";
+import { ArrowUpIcon, ArrowRightIcon, BuildingIcon, PlayIcon, ReplyIcon } from "~/lib/appIcons";
 import { useNavigate } from "@tanstack/react-router";
 import { assistantCitationLabel } from "@t3tools/shared/assistantCitations";
 import { assistantCitationNavigation } from "../../lib/assistantCitationNavigation";
@@ -4404,6 +4405,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                       <Spinner size="sm" aria-hidden="true" />
                     ) : showResumeAction ? (
                       <PlayIcon className="size-4 fill-current" aria-hidden="true" />
+                    ) : isElectron ? (
+                      <ArrowUpIcon size={18} strokeWidth={2.6} aria-hidden="true" />
                     ) : (
                       <svg
                         width="16"

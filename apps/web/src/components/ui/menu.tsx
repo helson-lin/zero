@@ -1,5 +1,6 @@
+import { isElectron } from "~/env";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import { CheckIcon, ChevronRightIcon, SearchIcon } from "lucide-react";
+import { CheckIcon, ChevronRightIcon, SearchIcon } from "~/lib/appIcons";
 import type * as React from "react";
 
 import { cn } from "~/lib/utils";
@@ -227,20 +228,27 @@ function MenuCheckboxItem({
               variant === "icon" && !trailingIndicator && "-mx-0.5",
             )}
           >
-            <svg
-              className={variant === "icon" ? "size-3.5" : undefined}
-              fill="none"
-              height="24"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="1.75"
-              viewBox="0 0 24 24"
-              width="24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path d="M5.252 12.7 10.2 18.63 18.748 5.37" />
-            </svg>
+            {isElectron ? (
+              <CheckIcon
+                className={variant === "icon" ? "size-3.5" : undefined}
+                strokeWidth={1.75}
+              />
+            ) : (
+              <svg
+                className={variant === "icon" ? "size-3.5" : undefined}
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1.75"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path d="M5.252 12.7 10.2 18.63 18.748 5.37" />
+              </svg>
+            )}
           </MenuPrimitive.CheckboxItemIndicator>
           <span className={trailingIndicator ? "col-start-1 row-start-1" : "col-start-2"}>
             {children}

@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 import * as Option from "effect/Option";
 import { AsyncResult } from "effect/reactivity";
 import { T, useGT } from "gt-react";
-import { WorkflowIcon } from "lucide-react";
+import { WorkflowIcon } from "~/lib/appIcons";
 
 import { serverEnvironment } from "../../state/server";
 import { SidebarMenuButton, SidebarMenuItem, useSidebar } from "../ui/sidebar";
