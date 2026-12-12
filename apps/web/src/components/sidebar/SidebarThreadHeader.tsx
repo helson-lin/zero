@@ -1,5 +1,5 @@
 import { useGT } from "gt-react";
-import { HistoryIcon, PlusIcon, SearchIcon, XIcon } from "lucide-react";
+import { HistoryIcon, PlusIcon, SearchIcon, XIcon } from "~/lib/appIcons";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,

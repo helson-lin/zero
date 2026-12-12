@@ -23,7 +23,7 @@ import {
   ShieldAlertIcon,
   WorkflowIcon,
   XIcon,
-} from "lucide-react";
+} from "~/lib/appIcons";
 
 import { isCommandPaletteOpen } from "../../commandPaletteBus";
 import { useNowMinute } from "../../hooks/useNowMinute";

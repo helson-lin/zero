@@ -22,8 +22,8 @@ import {
   PackageIcon,
   SettingsIcon,
   UserRoundIcon,
-  type LucideIcon,
-} from "lucide-react";
+  type AppIcon,
+} from "~/lib/appIcons";
 import { msg, useGT, useMessages, type Msg } from "gt-react";
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 
@@ -413,7 +413,7 @@ const LISTBOX_LABEL_BY_TRIGGER: Record<ComposerTriggerKind, string> = {
   skill: msg("Skills"),
 };
 
-const SKILL_SOURCE_ICON_BY_KIND: Record<ProviderSkillSourceKind, LucideIcon> = {
+const SKILL_SOURCE_ICON_BY_KIND: Record<ProviderSkillSourceKind, AppIcon> = {
   app: BlocksIcon,
   repo: FolderIcon,
   project: FolderIcon,

@@ -1,4 +1,6 @@
+import { desktopIcons } from "~/lib/appIcons";
 export function ScreenRotationIcon() {
+  if (desktopIcons) return <desktopIcons.RotateScreenIcon aria-hidden />;
   return (
     <svg
       viewBox="0 0 24 24"

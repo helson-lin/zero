@@ -1,5 +1,5 @@
 import type { EnvironmentId, SourceControlProviderAuth } from "@t3tools/contracts";
-import { EyeIcon, EyeOffIcon } from "lucide-react";
+import { EyeIcon, EyeOffIcon } from "~/lib/appIcons";
 import { useState } from "react";
 import { T, useGT, Var } from "gt-react";
 

@@ -10,7 +10,7 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import { useBlocker } from "@tanstack/react-router";
 import { T, useGT, Var } from "gt-react";
-import { ChevronRightIcon, FileCode2Icon, PlusIcon } from "lucide-react";
+import { ChevronRightIcon, FileCode2Icon, PlusIcon } from "~/lib/appIcons";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 

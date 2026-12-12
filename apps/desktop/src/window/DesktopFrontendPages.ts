@@ -1,3 +1,6 @@
+import FolderOpenIcon from "@hugeicons/core-free-icons/FolderOpenIcon";
+import TriangleAlertIcon from "@hugeicons/core-free-icons/TriangleAlertIcon";
+import BookOpen01Icon from "@hugeicons/core-free-icons/BookOpen01Icon";
 import { getLocale, msg } from "gt-i18n";
 
 import type { CustomFrontendSource } from "../app/DesktopCustomFrontend.ts";
@@ -12,6 +15,39 @@ const escapeHtml = (value: string) =>
     (char) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char,
   );
+
+type IconData = ReadonlyArray<readonly [string, Readonly<Record<string, string | number>>]>;
+
+const IGNORED_ICON_ATTRS = new Set([
+  "key",
+  "stroke",
+  "strokeWidth",
+  "strokeLinecap",
+  "strokeLinejoin",
+]);
+
+const toKebabAttr = (name: string) =>
+  name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+
+function iconMarkup(icon: IconData): string {
+  const children = icon.map(([tag, rawAttrs]) => {
+    const isFillOnly =
+      rawAttrs.fill !== undefined &&
+      rawAttrs.fill !== "none" &&
+      (rawAttrs.stroke === undefined || rawAttrs.stroke === "none");
+    const attrs: Array<string> = [];
+    for (const [key, value] of Object.entries(rawAttrs)) {
+      if (IGNORED_ICON_ATTRS.has(key)) continue;
+      attrs.push(`${toKebabAttr(key)}="${escapeHtml(String(value))}"`);
+    }
+    if (isFillOnly) {
+      attrs.push('stroke="none"');
+    }
+    const attrText = attrs.length > 0 ? ` ${attrs.join(" ")}` : "";
+    return `<${tag}${attrText}/>`;
+  });
+  return `<svg aria-hidden="true" viewBox="0 0 24 24">${children.join("")}</svg>`;
+}
 
 const styles = `
 :root {
@@ -86,14 +122,14 @@ footer a:hover { color: var(--text); text-decoration: underline; }
 <div class="source">
 <input id="source" name="source" aria-invalid="${!!error}" ${error ? 'aria-describedby="error"' : ""} required autofocus autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1:5733" value="${escapeHtml(source)}">
 <button type="submit" form="browse">
-<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v2M3 8v11m0 0 3-9h17l-3 9a2 2 0 0 1-2 1H5a2 2 0 0 1-2-1Z"/></svg>
+${iconMarkup(FolderOpenIcon)}
 ${escapeHtml(m(msg("Browse…")))}
 </button>
 </div>
 ${error ? `<p class="error" id="error" role="alert">${escapeHtml(error)}</p>` : ""}
 </div>
 <aside>
-<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3Z M12 9v4 M12 17h.01"/></svg>
+${iconMarkup(TriangleAlertIcon)}
 <div>
 <strong>${escapeHtml(m(msg("Only use code you trust.")))}</strong>
 <p>${escapeHtml(m(msg("This frontend and future edits can access your connected environments and run commands with your permissions.")))}</p>
@@ -101,7 +137,7 @@ ${error ? `<p class="error" id="error" role="alert">${escapeHtml(error)}</p>` : 
 </aside>
 <footer>
 <a href="${GUIDE}">
-<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>
+${iconMarkup(BookOpen01Icon)}
 ${escapeHtml(m(msg("Custom frontend guide")))}
 </a>
 <div class="actions">

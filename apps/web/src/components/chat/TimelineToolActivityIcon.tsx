@@ -6,6 +6,7 @@ import { use, useState } from "react";
 import { T3Wordmark } from "../T3Wordmark";
 import {
   BotIcon,
+  desktopIcons,
   BrainIcon,
   CheckIcon,
   CircleAlertIcon,
@@ -22,7 +23,7 @@ import {
   Code2Icon,
   XIcon,
   ZapIcon,
-} from "lucide-react";
+} from "~/lib/appIcons";
 import { useAssetUrlState } from "../../assets/assetUrls";
 import { cn } from "~/lib/utils";
 import { TimelineRowCtx } from "./timelineRowContext";
@@ -57,6 +58,7 @@ export type WorkEntryIconName =
   | "zap";
 
 function BrowserAppIcon({ className }: { className: string }) {
+  if (desktopIcons) return <desktopIcons.BrowserIcon className={className} />;
   return (
     <svg
       viewBox="0 0 24 24"

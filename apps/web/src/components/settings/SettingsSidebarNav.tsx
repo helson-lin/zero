@@ -1,3 +1,4 @@
+import { createLucideIcon } from "lucide-react";
 import {
   lazy,
   Suspense,
@@ -12,7 +13,7 @@ import {
   FlaskConicalIcon,
   BotIcon,
   PlugIcon,
-  createLucideIcon,
+  desktopIcons,
   CalendarClockIcon,
   FileDiffIcon,
   FolderTreeIcon,
@@ -33,7 +34,7 @@ import {
   SmartphoneIcon,
   WrenchIcon,
   XIcon,
-} from "lucide-react";
+} from "~/lib/appIcons";
 import { resolveEventKeys } from "@t3tools/shared/keybindings";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { T, useGT, useMessages } from "gt-react";
@@ -104,7 +105,7 @@ const SETTINGS_SECTION_ICONS: Readonly<
   "/settings/diffs": FileDiffIcon,
   "/settings/projects": PanelsTopLeftIcon,
   "/settings/keybindings": KeyboardIcon,
-  "/settings/snap-shot": SnapShotIcon,
+  "/settings/snap-shot": desktopIcons?.SnapShotIcon ?? SnapShotIcon,
   "/settings/providers": BotIcon,
   "/settings/tools": PlugIcon,
   "/settings/threads": MessagesSquareIcon,

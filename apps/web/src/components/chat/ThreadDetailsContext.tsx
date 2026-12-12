@@ -6,7 +6,7 @@ import type {
   ThreadContextBreakdown,
   ThreadId,
 } from "@t3tools/contracts";
-import { ChevronDownIcon } from "lucide-react";
+import { ChevronDownIcon } from "~/lib/appIcons";
 import { msg, T, useGT, useLocale, useMessages, Var, type Msg } from "gt-react";
 import { useState } from "react";
 

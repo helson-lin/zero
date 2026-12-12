@@ -5,7 +5,7 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId, WorkflowSummary } from "@t3tools/contracts";
 import { T, useGT, useLocale, useMessages, Var } from "gt-react";
-import { CircleAlertIcon, FileCode2Icon, WorkflowIcon } from "lucide-react";
+import { CircleAlertIcon, FileCode2Icon, WorkflowIcon } from "~/lib/appIcons";
 
 import { useNowMinute } from "../../hooks/useNowMinute";
 import { useClientSettings } from "../../hooks/useSettings";

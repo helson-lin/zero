@@ -24,7 +24,7 @@ import {
 } from "@t3tools/shared/usageLimitsCopy";
 import { Link } from "@tanstack/react-router";
 import { msg, part, plural, T, useGT, useMessages } from "gt-react";
-import { ArrowUpRightIcon, ChevronLeftIcon, ChevronRightIcon, GaugeIcon } from "lucide-react";
+import { ArrowUpRightIcon, ChevronLeftIcon, ChevronRightIcon, GaugeIcon } from "~/lib/appIcons";
 import { useLayoutEffect, useState } from "react";
 
 import { usePrimarySettings } from "../../hooks/useSettings";

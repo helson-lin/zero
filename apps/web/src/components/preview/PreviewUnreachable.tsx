@@ -1,3 +1,4 @@
+import { desktopIcons } from "~/lib/appIcons";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { useState } from "react";
 
@@ -133,6 +134,7 @@ export function PreviewUnreachable({ url, code, description, onReload, move }: P
 }
 
 function ErrorIcon({ className }: { className?: string }) {
+  if (desktopIcons) return <desktopIcons.FileXIcon className={className} />;
   return (
     <svg
       viewBox="0 0 64 64"

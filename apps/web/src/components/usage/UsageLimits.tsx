@@ -8,7 +8,7 @@ import {
 import { useAtomValue } from "@effect/atom-react";
 import { resetCreditFailureText } from "@t3tools/client-runtime/state/usage";
 import { type LimitPace, type ResetCreditChoice } from "@t3tools/shared/usageLimits";
-import { GaugeIcon, TrendingDownIcon, TrendingUpIcon } from "lucide-react";
+import { GaugeIcon, TrendingDownIcon, TrendingUpIcon } from "~/lib/appIcons";
 import { msg, T, useMessages } from "gt-react";
 import { useLayoutEffect, useState } from "react";
 

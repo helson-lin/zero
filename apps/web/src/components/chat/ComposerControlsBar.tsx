@@ -3,7 +3,7 @@ import type { PromptUltrathink } from "./TraitsPicker";
 import type { ProviderInstanceEntry } from "../../providerInstances";
 import { type AppModelOption } from "../../modelSelection";
 import { useGT, useMessages } from "gt-react";
-import { CircleAlertIcon } from "lucide-react";
+import { CircleAlertIcon } from "~/lib/appIcons";
 import { CompactComposerControlsMenu } from "./CompactComposerControlsMenu";
 import { COMPOSER_FOOTER_PILL_BUTTON_CLASS, ComposerControl } from "./ComposerControl";
 import {

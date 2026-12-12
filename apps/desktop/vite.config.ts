@@ -180,7 +180,10 @@ export default defineConfig({
       entry: ["src/preview-pick-preload.ts"],
       plugins: [pageWorldFunction()],
       deps: {
-        alwaysBundle: (id) => id === "@t3tools/shared/keybindingMatching",
+        alwaysBundle: (id) =>
+          id === "@t3tools/shared/keybindingMatching" ||
+          id === "@hugeicons/core-free-icons" ||
+          id.startsWith("@hugeicons/core-free-icons/"),
       },
     },
     {

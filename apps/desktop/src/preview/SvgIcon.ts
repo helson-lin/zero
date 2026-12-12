@@ -17,3 +17,29 @@ export function createSvg(
   for (const child of children) element.appendChild(createSvg(document, child));
   return element;
 }
+
+type IconData = ReadonlyArray<readonly [string, Readonly<Record<string, string | number>>]>;
+
+export function createIcon(document: Document, icon: IconData, size = 16): SVGElement {
+  const dimension = String(size);
+  const svg = createSvg(document, [
+    "svg",
+    {
+      viewBox: "0 0 24 24",
+      width: dimension,
+      height: dimension,
+      fill: "none",
+      "aria-hidden": "true",
+    },
+  ]);
+  for (const [tag, attributes] of icon) {
+    const element = document.createElementNS(SVG_NAMESPACE, tag);
+    for (const [key, value] of Object.entries(attributes)) {
+      if (key === "key") continue;
+      const attribute = key.replace(/[A-Z]/g, (letter) => "-" + letter.toLowerCase());
+      element.setAttribute(attribute, key === "strokeWidth" ? "2" : String(value));
+    }
+    svg.appendChild(element);
+  }
+  return svg;
+}

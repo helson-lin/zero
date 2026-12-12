@@ -1,3 +1,5 @@
+import { isElectron } from "~/env";
+import { CheckIcon, MinusIcon } from "~/lib/appIcons";
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 
 import { cn } from "~/lib/utils";
@@ -14,6 +16,30 @@ const variantClassNames = {
 };
 
 type CheckboxVariant = keyof typeof variantClassNames;
+
+function CheckboxGlyph({ indeterminate = false }: { indeterminate?: boolean }) {
+  const className = "size-3.5 text-current sm:size-3";
+  if (isElectron) {
+    const Icon = indeterminate ? MinusIcon : CheckIcon;
+    return <Icon className={className} strokeWidth={3} />;
+  }
+  return (
+    <svg
+      className={className}
+      fill="none"
+      height="24"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="3"
+      viewBox="0 0 24 24"
+      width="24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path d={indeterminate ? "M5.252 12h13.496" : "M5.252 12.7 10.2 18.63 18.748 5.37"} />
+    </svg>
+  );
+}
 
 function Checkbox({
   className,
@@ -32,37 +58,7 @@ function Checkbox({
         data-slot="checkbox-indicator"
         render={(props, state) => (
           <span {...props}>
-            {state.indeterminate ? (
-              <svg
-                className="size-3.5 text-current sm:size-3"
-                fill="none"
-                height="24"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="3"
-                viewBox="0 0 24 24"
-                width="24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path d="M5.252 12h13.496" />
-              </svg>
-            ) : (
-              <svg
-                className="size-3.5 text-current sm:size-3"
-                fill="none"
-                height="24"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="3"
-                viewBox="0 0 24 24"
-                width="24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path d="M5.252 12.7 10.2 18.63 18.748 5.37" />
-              </svg>
-            )}
+            <CheckboxGlyph indeterminate={state.indeterminate} />
           </span>
         )}
       />
@@ -87,20 +83,7 @@ function CheckboxMark({
       {...state}
     >
       <span className={indicatorClassName} data-slot="checkbox-indicator" {...state}>
-        <svg
-          className="size-3.5 text-current sm:size-3"
-          fill="none"
-          height="24"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="3"
-          viewBox="0 0 24 24"
-          width="24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path d="M5.252 12.7 10.2 18.63 18.748 5.37" />
-        </svg>
+        <CheckboxGlyph />
       </span>
     </span>
   );

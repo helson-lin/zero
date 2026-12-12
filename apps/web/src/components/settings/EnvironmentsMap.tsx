@@ -33,7 +33,7 @@ import {
   UnfoldVerticalIcon,
   FoldVerticalIcon,
   XIcon,
-} from "lucide-react";
+} from "~/lib/appIcons";
 import {
   memo,
   type FocusEvent,
