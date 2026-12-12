@@ -16,9 +16,37 @@ const escapeHtml = (value: string) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char,
   );
 
-function iconMarkup(icon: typeof FolderOpenIcon): string {
-  const paths = icon.map(([, { d }]) => `<path d="${escapeHtml(String(d))}"/>`);
-  return `<svg aria-hidden="true" viewBox="0 0 24 24">${paths.join("")}</svg>`;
+type IconData = ReadonlyArray<readonly [string, Readonly<Record<string, string | number>>]>;
+
+const IGNORED_ICON_ATTRS = new Set([
+  "key",
+  "stroke",
+  "strokeWidth",
+  "strokeLinecap",
+  "strokeLinejoin",
+]);
+
+const toKebabAttr = (name: string) =>
+  name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+
+function iconMarkup(icon: IconData): string {
+  const children = icon.map(([tag, rawAttrs]) => {
+    const isFillOnly =
+      rawAttrs.fill !== undefined &&
+      rawAttrs.fill !== "none" &&
+      (rawAttrs.stroke === undefined || rawAttrs.stroke === "none");
+    const attrs: Array<string> = [];
+    for (const [key, value] of Object.entries(rawAttrs)) {
+      if (IGNORED_ICON_ATTRS.has(key)) continue;
+      attrs.push(`${toKebabAttr(key)}="${escapeHtml(String(value))}"`);
+    }
+    if (isFillOnly) {
+      attrs.push('stroke="none"');
+    }
+    const attrText = attrs.length > 0 ? ` ${attrs.join(" ")}` : "";
+    return `<${tag}${attrText}/>`;
+  });
+  return `<svg aria-hidden="true" viewBox="0 0 24 24">${children.join("")}</svg>`;
 }
 
 const styles = `

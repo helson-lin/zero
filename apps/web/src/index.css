@@ -1911,9 +1911,6 @@ body {
 /* Lighter default icon stroke. In the base layer so stroke-* utilities still win; any
    CSS overrides the default SVG stroke width. */
 @layer base {
-  :where(svg.hugeicon > [stroke-width]) {
-    stroke-width: inherit;
-  }
   :where(svg.lucide[stroke-width="2"]) {
     stroke-width: 1.75;
   }

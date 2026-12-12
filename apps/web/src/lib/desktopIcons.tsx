@@ -1,24 +1,106 @@
-import { HugeiconsIcon, type HugeiconsProps, type IconSvgElement } from "@hugeicons/react";
+import { createElement, type FC, type RefAttributes, type SVGProps } from "react";
 import * as glyph from "@hugeicons/core-free-icons";
 
-export type AppIconProps = Omit<HugeiconsProps, "icon" | "strokeWidth"> & {
-  strokeWidth?: number | string | undefined;
-};
+type IconSvgElement = ReadonlyArray<readonly [string, Readonly<Record<string, string | number>>]>;
 
-export type AppIcon = React.FC<AppIconProps>;
+export type AppIconProps = RefAttributes<SVGSVGElement> &
+  Partial<SVGProps<SVGSVGElement>> & {
+    size?: string | number;
+    absoluteStrokeWidth?: boolean;
+  };
+
+export type AppIcon = FC<AppIconProps>;
+
+interface PreparedPrimitive {
+  readonly tag: string;
+  readonly key: string | number;
+  readonly attrs: Readonly<Record<string, string | number>>;
+  readonly usesCurrentColorFill: boolean;
+}
+
+function preparePrimitives(icon: IconSvgElement): ReadonlyArray<PreparedPrimitive> {
+  return icon.map(([tag, rawAttrs], index) => {
+    const isFillOnly =
+      rawAttrs.fill !== undefined &&
+      rawAttrs.fill !== "none" &&
+      (rawAttrs.stroke === undefined || rawAttrs.stroke === "none");
+    const attrs: Record<string, string | number> = {};
+    for (const [attr, value] of Object.entries(rawAttrs)) {
+      if (
+        attr === "key" ||
+        attr === "stroke" ||
+        attr === "strokeWidth" ||
+        attr === "strokeLinecap" ||
+        attr === "strokeLinejoin"
+      ) {
+        continue;
+      }
+      attrs[attr] = value;
+    }
+    if (isFillOnly) {
+      attrs.stroke = "none";
+    }
+    return {
+      tag,
+      key: rawAttrs.key ?? index,
+      attrs,
+      usesCurrentColorFill: isFillOnly && rawAttrs.fill === "currentColor",
+    };
+  });
+}
+
+function hasA11yProp(props: Record<string, unknown>): boolean {
+  for (const [prop, value] of Object.entries(props)) {
+    if (value !== undefined && (prop.startsWith("aria-") || prop === "role" || prop === "title")) {
+      return true;
+    }
+  }
+  return false;
+}
 
 // Existing custom themes target svg.lucide and individual icon classes.
 function desktopIcon(icon: IconSvgElement, name: string): AppIcon {
-  return function AppIcon({ className = "", strokeWidth = 2, ...props }) {
-    const labelled = props["aria-label"] || props["aria-labelledby"] || props.role;
+  const primitives = preparePrimitives(icon);
+  const baseClassName = `lucide lucide-${name}`;
+  return function AppIcon({
+    className = "",
+    color = "currentColor",
+    size = 24,
+    strokeWidth = 2,
+    absoluteStrokeWidth = false,
+    children,
+    ...props
+  }) {
+    const labelled = Boolean(children) || hasA11yProp(props);
+    const computedStrokeWidth = absoluteStrokeWidth
+      ? (Number(strokeWidth) * 24) / Number(size)
+      : strokeWidth;
+    const combinedClassName = className ? `${baseClassName} ${className}` : baseClassName;
     return (
-      <HugeiconsIcon
-        icon={icon}
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke={color}
+        strokeWidth={computedStrokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
         aria-hidden={labelled ? undefined : true}
-        className={`hugeicon lucide lucide-${name} ${className}`}
-        strokeWidth={Number(strokeWidth)}
+        className={combinedClassName}
         {...props}
-      />
+      >
+        {primitives.map((primitive) =>
+          createElement(
+            primitive.tag,
+            primitive.usesCurrentColorFill && color !== "currentColor"
+              ? { ...primitive.attrs, fill: color, key: primitive.key }
+              : { ...primitive.attrs, key: primitive.key },
+          ),
+        )}
+        {children}
+      </svg>
     );
   };
 }
@@ -26,7 +108,7 @@ function desktopIcon(icon: IconSvgElement, name: string): AppIcon {
 export const ActivityIcon = desktopIcon(glyph.Pulse01Icon, "activity");
 export const AlarmClockIcon = desktopIcon(glyph.AlarmClockIcon, "alarm-clock");
 export const AlarmClockOffIcon = desktopIcon(glyph.AlarmClockOffIcon, "alarm-clock-off");
-export const AlertTriangleIcon = desktopIcon(glyph.TriangleAlertIcon, "alert-triangle");
+export const AlertTriangleIcon = desktopIcon(glyph.TriangleAlertIcon, "triangle-alert");
 export const AppWindowIcon = desktopIcon(glyph.AppWindowIcon, "app-window");
 export const ArchiveIcon = desktopIcon(glyph.ArchiveIcon, "archive");
 export const ArchiveXIcon = desktopIcon(glyph.ArchiveXIcon, "archive-x");
@@ -35,7 +117,7 @@ export const ArrowDownUpIcon = desktopIcon(glyph.ArrowUpDownIcon, "arrow-down-up
 export const ArrowLeftIcon = desktopIcon(glyph.ArrowLeft02Icon, "arrow-left");
 export const ArrowRightIcon = desktopIcon(glyph.ArrowRight02Icon, "arrow-right");
 export const ArrowRightLeftIcon = desktopIcon(glyph.ArrowLeftRightIcon, "arrow-right-left");
-export const ArrowUpCircleIcon = desktopIcon(glyph.CircleArrowUp02Icon, "arrow-up-circle");
+export const ArrowUpCircleIcon = desktopIcon(glyph.CircleArrowUp02Icon, "circle-arrow-up");
 export const ArrowUpDownIcon = desktopIcon(glyph.ArrowUpDownIcon, "arrow-up-down");
 export const ArrowUpIcon = desktopIcon(glyph.ArrowUp02Icon, "arrow-up");
 export const ArrowUpLeftIcon = desktopIcon(glyph.ArrowUpLeft01Icon, "arrow-up-left");
@@ -65,7 +147,7 @@ export const ChartNoAxesColumnIcon = desktopIcon(
   glyph.ChartNoAxesColumnIcon,
   "chart-no-axes-column",
 );
-export const CheckCircle2Icon = desktopIcon(glyph.CircleCheckIcon, "check-circle2");
+export const CheckCircle2Icon = desktopIcon(glyph.CircleCheckIcon, "circle-check");
 export const CheckIcon = desktopIcon(glyph.CheckIcon, "check");
 export const ChevronDownIcon = desktopIcon(glyph.ChevronDownIcon, "chevron-down");
 export const ChevronLeftIcon = desktopIcon(glyph.ChevronLeftIcon, "chevron-left");
@@ -83,7 +165,7 @@ export const CircleCheckIcon = desktopIcon(glyph.CircleCheckIcon, "circle-check"
 export const CircleDashedIcon = desktopIcon(glyph.CircleDashedIcon, "circle-dashed");
 export const CircleDotDashedIcon = desktopIcon(glyph.CircleDotDashedIcon, "circle-dot-dashed");
 export const CircleDotIcon = desktopIcon(glyph.CircleDotIcon, "circle-dot");
-export const CircleHelpIcon = desktopIcon(glyph.HelpCircleIcon, "circle-help");
+export const CircleHelpIcon = desktopIcon(glyph.HelpCircleIcon, "circle-question-mark");
 export const CircleIcon = desktopIcon(glyph.CircleIcon, "circle");
 export const CircleSlashIcon = desktopIcon(glyph.CircleSlashIcon, "circle-slash");
 export const CircleStopIcon = desktopIcon(glyph.StopCircleIcon, "circle-stop");
@@ -95,7 +177,7 @@ export const ClockIcon = desktopIcon(glyph.Clock01Icon, "clock");
 export const CloudDownloadIcon = desktopIcon(glyph.CloudDownloadIcon, "cloud-download");
 export const CloudIcon = desktopIcon(glyph.CloudIcon, "cloud");
 export const CloudUploadIcon = desktopIcon(glyph.CloudUploadIcon, "cloud-upload");
-export const Code2Icon = desktopIcon(glyph.CodeXmlIcon, "code2");
+export const Code2Icon = desktopIcon(glyph.CodeXmlIcon, "code-xml");
 export const CodeIcon = desktopIcon(glyph.CodeIcon, "code");
 export const Columns2Icon = desktopIcon(glyph.LayoutTwoColumnIcon, "columns2");
 export const CopyIcon = desktopIcon(glyph.CopyIcon, "copy");
@@ -110,10 +192,10 @@ export const ExternalLinkIcon = desktopIcon(glyph.ExternalLinkIcon, "external-li
 export const EyeIcon = desktopIcon(glyph.EyeIcon, "eye");
 export const EyeOffIcon = desktopIcon(glyph.EyeOffIcon, "eye-off");
 export const FastForwardIcon = desktopIcon(glyph.FastForwardIcon, "fast-forward");
-export const FileCode2Icon = desktopIcon(glyph.FileCodeIcon, "file-code2");
+export const FileCode2Icon = desktopIcon(glyph.FileCodeIcon, "file-code-corner");
 export const FileDiffIcon = desktopIcon(glyph.FileDiffIcon, "file-diff");
 export const FileIcon = desktopIcon(glyph.File01Icon, "file");
-export const FileJsonIcon = desktopIcon(glyph.FileBracesIcon, "file-json");
+export const FileJsonIcon = desktopIcon(glyph.FileBracesIcon, "file-braces");
 export const FileSearchIcon = desktopIcon(glyph.FileSearchIcon, "file-search");
 export const FileSpreadsheetIcon = desktopIcon(glyph.FileSpreadsheetIcon, "file-spreadsheet");
 export const FileTextIcon = desktopIcon(glyph.FileTextIcon, "file-text");
@@ -140,7 +222,7 @@ export const GitCommitHorizontalIcon = desktopIcon(
   glyph.GitCommitHorizontalIcon,
   "git-commit-horizontal",
 );
-export const GitCommitIcon = desktopIcon(glyph.GitCommitIcon, "git-commit");
+export const GitCommitIcon = desktopIcon(glyph.GitCommitIcon, "git-commit-horizontal");
 export const GitForkIcon = desktopIcon(glyph.GitForkIcon, "git-fork");
 export const GitMergeIcon = desktopIcon(glyph.GitMergeIcon, "git-merge");
 export const GitPullRequestArrowIcon = desktopIcon(
@@ -155,7 +237,7 @@ export const GitPullRequestDraftIcon = desktopIcon(
   glyph.GitPullRequestDraftIcon,
   "git-pull-request-draft",
 );
-export const Globe2Icon = desktopIcon(glyph.GlobeIcon, "globe2");
+export const Globe2Icon = desktopIcon(glyph.GlobeIcon, "earth");
 export const GlobeIcon = desktopIcon(glyph.GlobeIcon, "globe");
 export const GripVerticalIcon = desktopIcon(glyph.GripVerticalIcon, "grip-vertical");
 export const HammerIcon = desktopIcon(glyph.HammerIcon, "hammer");
@@ -163,7 +245,7 @@ export const HardDriveIcon = desktopIcon(glyph.HardDriveIcon, "hard-drive");
 export const HashIcon = desktopIcon(glyph.HashIcon, "hash");
 export const HeadphonesIcon = desktopIcon(glyph.HeadphonesIcon, "headphones");
 export const HistoryIcon = desktopIcon(glyph.HistoryIcon, "history");
-export const HomeIcon = desktopIcon(glyph.Home01Icon, "home");
+export const HomeIcon = desktopIcon(glyph.Home01Icon, "house");
 export const HourglassIcon = desktopIcon(glyph.HourglassIcon, "hourglass");
 export const ImageIcon = desktopIcon(glyph.Image01Icon, "image");
 export const InboxIcon = desktopIcon(glyph.InboxIcon, "inbox");
@@ -196,7 +278,7 @@ export const MemoryStickIcon = desktopIcon(glyph.MemoryStickIcon, "memory-stick"
 export const MessageCircleIcon = desktopIcon(glyph.MessageCircleIcon, "message-circle");
 export const MessageCircleQuestionIcon = desktopIcon(
   glyph.MessageCircleQuestionMarkIcon,
-  "message-circle-question",
+  "message-circle-question-mark",
 );
 export const MessageSquareDashedIcon = desktopIcon(
   glyph.MessageSquareDashedIcon,
@@ -225,8 +307,8 @@ export const MonitorIcon = desktopIcon(glyph.MonitorIcon, "monitor");
 export const MonitorSmartphoneIcon = desktopIcon(glyph.MonitorSmartphoneIcon, "monitor-smartphone");
 export const MonitorUpIcon = desktopIcon(glyph.MonitorUpIcon, "monitor-up");
 export const MoonIcon = desktopIcon(glyph.MoonIcon, "moon");
-export const MoreHorizontalIcon = desktopIcon(glyph.MoreHorizontalIcon, "more-horizontal");
-export const MoreVerticalIcon = desktopIcon(glyph.MoreVerticalIcon, "more-vertical");
+export const MoreHorizontalIcon = desktopIcon(glyph.MoreHorizontalIcon, "ellipsis");
+export const MoreVerticalIcon = desktopIcon(glyph.MoreVerticalIcon, "ellipsis-vertical");
 export const MousePointer2Icon = desktopIcon(glyph.Select01Icon, "mouse-pointer2");
 export const MousePointerClickIcon = desktopIcon(
   glyph.MousePointerClickIcon,
@@ -284,7 +366,7 @@ export const ShieldAlertIcon = desktopIcon(glyph.ShieldAlertIcon, "shield-alert"
 export const ShieldCheckIcon = desktopIcon(glyph.ShieldCheckIcon, "shield-check");
 export const ShieldIcon = desktopIcon(glyph.Shield01Icon, "shield");
 export const ShieldOffIcon = desktopIcon(glyph.ShieldOffIcon, "shield-off");
-export const ShieldQuestionIcon = desktopIcon(glyph.ShieldQuestionMarkIcon, "shield-question");
+export const ShieldQuestionIcon = desktopIcon(glyph.ShieldQuestionMarkIcon, "shield-question-mark");
 export const ShuffleIcon = desktopIcon(glyph.ShuffleIcon, "shuffle");
 export const SlidersHorizontalIcon = desktopIcon(glyph.SlidersHorizontalIcon, "sliders-horizontal");
 export const SmartphoneIcon = desktopIcon(glyph.SmartphoneIcon, "smartphone");
@@ -313,8 +395,8 @@ export const Table2Icon = desktopIcon(glyph.LayoutTable02Icon, "table2");
 export const TagIcon = desktopIcon(glyph.Tag02Icon, "tag");
 export const TargetIcon = desktopIcon(glyph.Target03Icon, "target");
 export const TerminalIcon = desktopIcon(glyph.TerminalIcon, "terminal");
-export const TerminalSquareIcon = desktopIcon(glyph.SquareTerminalIcon, "terminal-square");
-export const TextIcon = desktopIcon(glyph.TextIcon, "text");
+export const TerminalSquareIcon = desktopIcon(glyph.SquareTerminalIcon, "square-terminal");
+export const TextIcon = desktopIcon(glyph.TextIcon, "text-align-start");
 export const TextSearchIcon = desktopIcon(glyph.TextSearchIcon, "text-search");
 export const TextWrapIcon = desktopIcon(glyph.TextWrapIcon, "text-wrap");
 export const TicketIcon = desktopIcon(glyph.VoucherIcon, "ticket");
@@ -342,8 +424,8 @@ export const VolumeOffIcon = desktopIcon(glyph.VolumeOffIcon, "volume-off");
 export const VolumeXIcon = desktopIcon(glyph.VolumeXIcon, "volume-x");
 export const WifiOffIcon = desktopIcon(glyph.WifiOff01Icon, "wifi-off");
 export const WorkflowIcon = desktopIcon(glyph.WorkflowIcon, "workflow");
-export const WrapTextIcon = desktopIcon(glyph.TextWrapIcon, "wrap-text");
+export const WrapTextIcon = desktopIcon(glyph.TextWrapIcon, "text-wrap");
 export const WrenchIcon = desktopIcon(glyph.Wrench02Icon, "wrench");
-export const XCircleIcon = desktopIcon(glyph.CircleXIcon, "x-circle");
+export const XCircleIcon = desktopIcon(glyph.CircleXIcon, "circle-x");
 export const XIcon = desktopIcon(glyph.XIcon, "x");
 export const ZapIcon = desktopIcon(glyph.ZapIcon, "zap");
