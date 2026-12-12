@@ -783,7 +783,7 @@ function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
     <main
       className={cn(
         "relative flex min-w-0 w-full flex-1 flex-col bg-background surface-grain",
-        "md:peer-data-[variant=inset]:h-auto! md:peer-data-[variant=inset]:my-2 md:peer-data-[variant=inset]:me-2 md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-2 md:peer-data-[variant=inset]:rounded-2xl md:peer-data-[variant=inset]:border md:peer-data-[variant=inset]:border-border/60 md:peer-data-[variant=inset]:bg-inset-canvas md:peer-data-[variant=inset]:shadow-inset-canvas",
+        "md:peer-data-[variant=inset]:h-auto! md:peer-data-[variant=inset]:my-2 md:peer-data-[variant=inset]:me-2 md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-2 md:peer-data-[variant=inset]:rounded-(--inset-canvas-radius) md:peer-data-[variant=inset]:border md:peer-data-[variant=inset]:border-border/75 dark:md:peer-data-[variant=inset]:border-white/[0.07] md:peer-data-[variant=inset]:bg-inset-canvas md:peer-data-[variant=inset]:shadow-inset-canvas",
         className,
       )}
       data-slot="sidebar-inset"

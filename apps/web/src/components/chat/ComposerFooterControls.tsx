@@ -7,7 +7,11 @@ import { cn } from "~/lib/utils";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { Menu, MenuPopup, MenuTrigger } from "../ui/menu";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
-import { ComposerControl, ComposerControlIcon } from "./ComposerControl";
+import {
+  COMPOSER_FOOTER_PILL_BUTTON_CLASS,
+  ComposerControl,
+  ComposerControlIcon,
+} from "./ComposerControl";
 import { focusRequestedPermission, useComposerMenuProps } from "./composerEventScope";
 import { ComposerPrimaryActions } from "./ComposerPrimaryActions";
 import { resolveModelPickerSelectedModel } from "./ModelPickerContent";
@@ -63,7 +67,10 @@ export const ComposerFooterModeControls = memo(function ComposerFooterModeContro
                   size={size}
                   className={cn(
                     size === "sm"
-                      ? "rounded-full border-border/55 bg-background/85 px-2.5 shadow-2xs hover:border-border hover:bg-background data-popup-open:border-primary/30 data-popup-open:bg-primary/8 data-popup-open:text-foreground dark:border-white/8 dark:bg-white/4 dark:hover:border-white/14 dark:hover:bg-white/8 dark:data-popup-open:border-primary/35 dark:data-popup-open:bg-primary/12"
+                      ? cn(
+                          COMPOSER_FOOTER_PILL_BUTTON_CLASS,
+                          "data-popup-open:border-primary/30 data-popup-open:bg-primary/8 data-popup-open:text-foreground dark:data-popup-open:border-primary/35 dark:data-popup-open:bg-primary/12",
+                        )
                       : "ps-1.5",
                   )}
                   aria-label={gt`Permissions: ${{ mode: runtimeModeOption.label }}`}

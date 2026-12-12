@@ -16,6 +16,7 @@ import { useFormattingLocale } from "../../i18n/I18nProvider";
 import { formatContextWindowTokens } from "../../lib/contextWindow";
 import { cn } from "../../lib/utils";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
+import { COMPOSER_FOOTER_PILL_SURFACE_CLASS } from "./ComposerControl";
 import {
   resolveComposerCacheHit,
   resolveComposerLimitWindows,
@@ -71,7 +72,7 @@ function LimitWindowPill({
 }) {
   const gt = useGT();
   const triggerClassName = cn(
-    "inline-flex h-5.5 cursor-pointer items-center gap-1 rounded-full px-1.5 whitespace-nowrap outline-none transition-[background-color,color,box-shadow] duration-150 hover:bg-background/90 hover:shadow-2xs focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring dark:hover:bg-white/8",
+    "inline-flex h-5.5 cursor-pointer items-center gap-1 rounded-full px-1.5 whitespace-nowrap outline-none transition-[background-color,color,box-shadow] duration-150 hover:bg-background/90 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring dark:hover:bg-white/8",
     usageLimitsOpen && "bg-primary/10 text-foreground dark:bg-primary/16",
     toneTextClass(metric.tone),
   );
@@ -205,7 +206,8 @@ export function ComposerStatusMetrics({
       <div
         data-composer-status-metrics="true"
         className={cn(
-          "hidden h-7 shrink-0 items-center gap-0.5 rounded-full border border-border/55 bg-background/85 px-1 text-xs text-muted-foreground shadow-2xs tabular-nums transition-[border-color,background-color] duration-150 hover:border-border dark:border-white/8 dark:bg-white/4 dark:hover:border-white/14 @sm/composer-surface:inline-flex",
+          "hidden h-7 shrink-0 items-center gap-0.5 px-1 text-xs text-muted-foreground tabular-nums transition-[border-color,background-color] duration-150 @sm/composer-surface:inline-flex",
+          COMPOSER_FOOTER_PILL_SURFACE_CLASS,
           usageLimitsOpen && "border-primary/30 dark:border-primary/35",
           className,
         )}
@@ -252,7 +254,7 @@ export function ComposerStatusMetrics({
                   <span
                     tabIndex={0}
                     aria-label={gt`Cache hit rate: ${{ percent: cacheHit.formattedPercent }}`}
-                    className="inline-flex h-6 cursor-default items-center gap-1 rounded-full px-1.5 whitespace-nowrap outline-none transition-all hover:bg-background/80 hover:shadow-2xs focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring dark:hover:bg-muted/70"
+                    className="inline-flex h-6 cursor-default items-center gap-1 rounded-full px-1.5 whitespace-nowrap outline-none transition-all hover:bg-background/80 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring dark:hover:bg-muted/70"
                   >
                     <span className="text-muted-foreground">
                       {gt({ context: "compact composer prompt cache hit label" })`Cache`}
@@ -293,7 +295,7 @@ export function ComposerStatusMetrics({
                       ? gt`Context: ${{ percent: roundedContextPercent }}% used`
                       : gt`Context: ${{ tokens: usedFormatted ?? "" }} tokens used`
                   }
-                  className="inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-full px-1.5 whitespace-nowrap outline-none transition-all hover:bg-background/80 hover:shadow-2xs focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring dark:hover:bg-muted/70"
+                  className="inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-full px-1.5 whitespace-nowrap outline-none transition-all hover:bg-background/80 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring dark:hover:bg-muted/70"
                   onClick={() => setDetailsOpen(true)}
                 >
                   <ContextRing share={contextShare} tone={contextModel.tone} />
