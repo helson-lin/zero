@@ -17515,12 +17515,12 @@
       "environment"
     ]
   ],
-  "063bcb497a48e505": [
+  "5abcbaea2cad9ec7": [
     "在 ",
     [
       "environment"
     ],
-    " 的设置 → 共享与访问中或使用 `t3 auth pairing create` 创建配对码，然后在此输入。"
+    " 的设置 → 共享与访问中或使用 `zero auth pairing create` 创建配对码，然后在此输入。"
   ],
   "7faad0b047fe4aa9": "扫描二维码",
   "b39cfcc77695cca9": "或手动输入",

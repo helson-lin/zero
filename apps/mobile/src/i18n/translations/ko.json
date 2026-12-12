@@ -17419,11 +17419,11 @@
     ],
     "에 연결"
   ],
-  "063bcb497a48e505": [
+  "5abcbaea2cad9ec7": [
     [
       "environment"
     ],
-    "의 설정 → 공유 및 액세스에서 또는 `t3 auth pairing create`로 페어링 코드를 만든 다음 여기에 입력하세요."
+    "의 설정 → 공유 및 액세스에서 또는 `zero auth pairing create`로 페어링 코드를 만든 다음 여기에 입력하세요."
   ],
   "7faad0b047fe4aa9": "QR 코드 스캔",
   "b39cfcc77695cca9": "또는 직접 입력",

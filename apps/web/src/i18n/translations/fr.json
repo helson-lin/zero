@@ -7486,12 +7486,12 @@
   "c65de112b48a66ed": "Ajouter un lien d’appairage",
   "7b21a89af554d74c": "Installez Zero sur votre ordinateur, puis exécutez cette commande :",
   "5feb9f65792082ec": "Télécharger Zero",
-  "9228523efeb9a7cb": [
+  "81de736d5cbb998f": [
     "Si ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "zero"
     },
     " n’est pas disponible, ouvrez Zero et sélectionnez Paramètres → À propos → Ajouter au PATH."
   ],
@@ -7945,19 +7945,19 @@
   "4b615738deb70c94": "Tout mettre à jour",
   "fcd997c4fbc229c5": "Commande de mise à jour copiée",
   "8b21f11b7c0996f8": "Commande de relance copiée",
-  "9aebed060b7e8b35": [
+  "03ef031991ef083a": [
     "Exécutez `",
     ["command"],
     "` sur ",
     ["serverLabel"],
-    ", puis redémarrez t3 avec vos options habituelles."
+    ", puis redémarrez zero avec vos options habituelles."
   ],
-  "966bdcf0e0beaf09": [
-    "Arrêtez t3 sur ",
+  "5aaaf20986ce0cd9": [
+    "Arrêtez zero sur ",
     ["serverLabel"],
     ", puis relancez-le avec `",
     ["command"],
-    "` en utilisant la même sous-commande et les mêmes options. Cela ne met pas à jour une commande t3 installée."
+    "` en utilisant la même sous-commande et les mêmes options. Cela ne met pas à jour une commande zero installée."
   ],
   "bb3c0629dd10fa7b": "Impossible de copier la commande de mise à jour",
   "a7990840aa8dffc0": [
@@ -9312,8 +9312,8 @@
   "1b97c33e42a717f1": "L’environnement du brouillon n’est pas disponible pour nettoyer la transcription.",
   "1db011556ef33d67": "La transcription d’origine a été ajoutée.",
   "6efe47ed9a984825": "Échec du nettoyage de la transcription",
-  "148bdf408bc16284": "La commande t3 n’est pas disponible.",
-  "1fd1fd941607f813": "Échec du chargement de l’état de la commande t3.",
+  "ac9ad54e00d3b438": "La commande zero n’est pas disponible.",
+  "b2cc267f646079eb": "Échec du chargement de l’état de la commande zero.",
   "9b0bc9933df21dd0": "L’accès réseau de l’app desktop n’est pas disponible.",
   "cd762e21e23327b2": "Échec du chargement de l’état d’exposition du serveur desktop.",
   "fdc822182cb2f080": "Échec du chargement des points de terminaison desktop annoncés.",
@@ -9450,13 +9450,13 @@
   ],
   "c54cc9c75db9dc58": "N’approuvez qu’une connexion que vous venez de lancer.",
   "e9f4b93c4ec30453": "Code de connexion",
-  "c79754b90a087fcb": [
+  "8dd266118002bc56": [
     "Obtenez-en un via Utiliser Zero dans une autre app (MCP), Paramètres → Partage et accès, ou",
     " ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3 auth pairing create"
+      "c": "zero auth pairing create"
     },
     " sur cette machine."
   ],
@@ -12144,7 +12144,7 @@
   "c246e33dafd359cc": "Ajouter",
   "6e9c8c936d00accd": "Demande d’autorisation",
   "574d77de110f6229": "Ce lien de connexion est incomplet",
-  "44a4ac4b96c80f53": "Il manque la demande d’autorisation dans le lien. Relancez `t3 connect` dans votre terminal et ouvrez l’URL qui vient d’être affichée.",
+  "43f670958b9e9bc2": "Il manque la demande d’autorisation dans le lien. Relancez `zero connect` dans votre terminal et ouvrez l’URL qui vient d’être affichée.",
   "07f8d431b51259fc": "Autorisation dans le navigateur",
   "4875506ed308b0d1": "Connexion de votre terminal",
   "1bde34f41322fad2": "Redirection pour autoriser T3 Connect pour votre CLI…",
@@ -13670,7 +13670,7 @@
   "6e9f46238559db6f": "Déjà importé. Une nouvelle importation remplace les données locales de Zero.",
   "9c835f56a8841fcb": "Remplacer les données locales de Zero ?",
   "550767d0aaa1a542": "L'importation depuis T3 Code remplace les projets, fils et paramètres locaux actuels de Zero par une copie provenant de T3 Code. Vos données T3 Code d'origine ne seront pas modifiées.",
-  "cf0f6af764c149e2": [
+  "599bacf6ea19931c": [
     "Ajouté à ",
     {
       "i": 1,
@@ -13681,16 +13681,16 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "zero"
     },
     "."
   ],
-  "aa11fcec9c893353": [
+  "86bda5db88005024": [
     "Utilisez ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "zero"
     },
     " depuis n’importe quel terminal. Ajoute une ligne à",
     " ",
@@ -16039,10 +16039,10 @@
   "5cfe84c84ebab779": ["Se connecter à ", ["environment"]],
   "92d06a062c5b5236": "Ajouter un environnement",
   "57523972fdd8efe5": "Appairez à nouveau cette machine via une autre adresse, comme son nom Tailscale. Elle rejoint les routes existantes au lieu d’ajouter une deuxième machine.",
-  "063bcb497a48e505": [
+  "5abcbaea2cad9ec7": [
     "Créez un code d’appairage sur ",
     ["environment"],
-    ", dans ses Paramètres → Partage et accès ou avec `t3 auth pairing create`, puis saisissez-le ici."
+    ", dans ses Paramètres → Partage et accès ou avec `zero auth pairing create`, puis saisissez-le ici."
   ],
   "b8202934a70c3f04": "Appairez un autre environnement à ce client.",
   "6376c778fad07067": "Saisissez un hôte de backend et un code d’appairage.",
@@ -16561,15 +16561,15 @@
       "v": "v"
     }
   ],
-  "e2965944edd98775": "Impossible d’installer t3",
-  "53d25c6a8148e181": "Impossible de supprimer t3",
-  "c5e4d388ae5d901d": "Impossible d’ajouter t3 au PATH",
-  "b2ee1faef3ea46c9": [
-    "Un autre t3 situé à ",
+  "6a949cc69349593d": "Impossible d’installer zero",
+  "0b9b406bdc3f3e67": "Impossible de supprimer zero",
+  "ee384c8bb3810eac": "Impossible d’ajouter zero au PATH",
+  "e4a9d4cc3beebc93": [
+    "Un autre zero situé à ",
     ["path"],
     " passe en premier dans un nouveau terminal. Supprimez-le pour utiliser celui de Zero."
   ],
-  "866b794e9483fc9c": "Exécutez la CLI de Zero sous le nom `t3` depuis n’importe quel terminal.",
+  "9498a8151a3ee757": "Exécutez la CLI de Zero sous le nom `zero` depuis n’importe quel terminal.",
   "497204e7b2dfae2d": ["Installé dans ", ["path"], ". Ouvrez un nouveau terminal pour l’utiliser."],
   "08a21c563e58a6e1": [
     "Installé dans ",
@@ -16579,13 +16579,13 @@
     ". Ouvrez un nouveau terminal pour l’utiliser."
   ],
   "0f4950bf5da43e32": ["Installé dans ", ["path"], ", qui n’est pas encore dans votre PATH."],
-  "06d1d1d6663b2bf2": [
+  "b93d5edd0a69cc02": [
     "Installé dans ",
     ["path"],
-    ", qui n’est pas encore dans votre PATH. Ajoutez son dossier à votre PATH pour exécuter `t3`."
+    ", qui n’est pas encore dans votre PATH. Ajoutez son dossier à votre PATH pour exécuter `zero`."
   ],
-  "9fcba6ab75be131d": "Supprimer",
-  "5a7141d30e272792": "Installer",
+  "cb3ff94730e4d9ee": "Supprimer",
+  "a79f11211e820060": "Installer",
   "73076e4b1abe7154": "Modèle OpenRouter",
   "3dd684fce2f7fd48": "Rechercher des modèles de transcription",
   "d6a83a50104ff552": "Impossible d’enregistrer cette modification. Vérifiez votre connexion et réessayez.",
@@ -18022,7 +18022,7 @@
     ["target"],
     " en accès complet et récupère donc le code d’appairage. Aucun code à coller."
   ],
-  "d7417ba9f3a49bf5": "Depuis Partage et accès sur cette machine, ou t3 pair",
+  "835a51feea6ae6ad": "Depuis Partage et accès sur cette machine, ou zero pair",
   "6cb06b0b48367329": ["Associer aussi ", ["target"], " en retour à ", ["source"]],
   "0af6c0790a164197": [
     "Les agents de ",
@@ -19184,8 +19184,8 @@
   "ab9e1df2e5b6ad0b": "T3 Connect est activé, mais les autres appareils ne peuvent pas joindre cet environnement.",
   "62af7bbbac72b205": "T3 Connect est activé. L’accessibilité n’a pas encore été vérifiée.",
   "fecead165d17a845": "T3 Connect est désynchronisé. Cet environnement est associé uniquement pour publier l’activité des agents, les autres appareils ne peuvent donc pas se connecter. Activez T3 Connect pour le réparer.",
-  "96c9afd98d0a44c0": "Cet environnement a été retiré de T3 Connect. Lancez `t3 connect link` sur l’hôte pour l’associer à nouveau.",
-  "1d83cd1ca1c1a263": "Lancez `t3 connect link` sur l’hôte, puis redémarrez Zero sur cette machine.",
+  "5e1f78ec868636fd": "Cet environnement a été retiré de T3 Connect. Lancez `zero connect link` sur l’hôte pour l’associer à nouveau.",
+  "baa0293ea25dd9fc": "Lancez `zero connect link` sur l’hôte, puis redémarrez Zero sur cette machine.",
   "6e2e0ba1e1976ebf": "Connectez-vous pour envoyer l’activité vers les notifications mobiles et les Live Activities.",
   "ca17332d83eb1bd3": "Envoie l’activité vers les notifications mobiles et les Live Activities sans T3 Connect.",
   "d7034d415686736e": "Publier l’activité des agents sur les clients mobiles",
@@ -21704,7 +21704,7 @@
   "d503b7b5c884e329": "titres de fils générés prompt style personnalisé nommage renommer régénérer",
   "4a586e2689f2d497": "à propos rechercher des mises à jour télécharger installer mettre à niveau version",
   "44d8a71d6a8af6ff": "canal de publication stable latest nightly préversion",
-  "57e546f4a6e5972e": "Commande t3",
+  "61a71bee1552a669": "Commande zero",
   "53950e7deed2d40e": "cli terminal shell chemin installer ligne de commande",
   "91b2507cf21becbe": "App mobile",
   "9fd00997254ee3c0": "téléphone tablette iPhone iPad iOS Android App Store Google Play QR",

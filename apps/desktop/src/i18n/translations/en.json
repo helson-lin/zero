@@ -39,25 +39,25 @@
   "0479bdbab8a683e7": "Zero will use the Windows backend for this launch and retry WSL the next time the app starts.",
   "1d2cdba7f33a334f": "WSL backend couldn't start",
   "c35344e6ba77e654": "Falling back to the Windows backend so Zero can open. Re-enable the WSL backend from Settings > Sharing & access once the WSL distro is fixed.",
-  "132cd6685ad74f84": "Another Zero server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `--base-dir` with the service's Zero home to each command. Then reopen Zero. You can also set a separate ZERO_HOME and pair with the running server.",
-  "516855d8ba0e6330": [
+  "7e0e7b655187e8d5": "Another Zero server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `zero update`. If the older launcher cannot update, run `zero service uninstall` and optionally reinstall with `zero service install` from a current CLI. If `zero` is missing or outdated, reinstall it from Zero Releases or with `install.sh`, and pass `--base-dir` with the service's Zero home to each command. Then reopen Zero. You can also set a separate ZERO_HOME and pair with the running server.",
+  "02738d93754f31f2": [
     "The Zero background service is using this Zero home (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", version ",
     ["version"],
-    "). Stop it with `t3 service uninstall`, passing `--base-dir` with this Zero home, and reopen Zero. You can also set a separate ZERO_HOME and pair with the running server."
+    "). Stop it with `zero service uninstall`, passing `--base-dir` with this Zero home, and reopen Zero. You can also set a separate ZERO_HOME and pair with the running server."
   ],
-  "9c67ed14a602625f": [
+  "a35dac85f329b476": [
     "The Zero background service is using this Zero home (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Stop it with `t3 service uninstall`, passing `--base-dir` with this Zero home, and reopen Zero. You can also set a separate ZERO_HOME and pair with the running server."
+    "). Stop it with `zero service uninstall`, passing `--base-dir` with this Zero home, and reopen Zero. You can also set a separate ZERO_HOME and pair with the running server."
   ],
-  "939b856be3bba62d": [
-    "Another Zero server (for example `t3 serve`, or one started over SSH) is using this Zero home (PID ",
+  "9d8a07fc6b4dc149": [
+    "Another Zero server (for example `zero serve`, or one started over SSH) is using this Zero home (PID ",
     ["pid"],
     ", port ",
     ["port"],
@@ -65,8 +65,8 @@
     ["version"],
     "). If a Zero app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Zero. You can also set a separate ZERO_HOME and pair with the running server."
   ],
-  "fbd85fd9c1919b46": [
-    "Another Zero server (for example `t3 serve`, or one started over SSH) is using this Zero home (PID ",
+  "bc022e48f441059c": [
+    "Another Zero server (for example `zero serve`, or one started over SSH) is using this Zero home (PID ",
     ["pid"],
     ", port ",
     ["port"],

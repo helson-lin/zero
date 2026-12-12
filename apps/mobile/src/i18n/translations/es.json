@@ -19930,12 +19930,12 @@
       "environment"
     ]
   ],
-  "063bcb497a48e505": [
+  "5abcbaea2cad9ec7": [
     "Crea un código de emparejamiento en ",
     [
       "environment"
     ],
-    ", en sus Ajustes → Compartir y acceso o con `t3 auth pairing create`, e introdúcelo aquí."
+    ", en sus Ajustes → Compartir y acceso o con `zero auth pairing create`, e introdúcelo aquí."
   ],
   "7faad0b047fe4aa9": "Escanear código QR",
   "b39cfcc77695cca9": "O introdúcelo",

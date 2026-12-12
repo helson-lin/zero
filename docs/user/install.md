@@ -8,19 +8,25 @@ You need at least one installed, authenticated coding agent (provider) before st
 
 ## Command line
 
-The Zero desktop app bundles the `t3` command.
+Install the standalone `zero` CLI on Linux (`x64` / `arm64`) from [Zero Releases](https://github.com/helson-lin/zero/releases):
 
-| Task                          | Command                                                                 |
-| ----------------------------- | ----------------------------------------------------------------------- |
-| Start server and open web app | `t3` (or `t3 ./my-project`)                                             |
-| Start server without browser  | `t3 serve`                                                              |
-| Set up remote access          | `t3 up` ([Remote access](./remote-access.md))                           |
-| Run in the background         | `t3 service install` ([Background service](./background-service.md))    |
-| Update                        | `t3 update`                                                             |
-| Reclaim database space        | `t3 doctor` ([Details](./background-service.md#reclaim-database-space)) |
-| Uninstall                     | `t3 uninstall`                                                          |
+```sh
+curl -fsSL https://raw.githubusercontent.com/helson-lin/zero/main/scripts/install.sh | sh
+```
 
-If `t3` reports a server is already running, connect with `t3 pair` or pass a separate `--base-dir`. Run `t3 --help` for all commands.
+The Zero desktop app also bundles the `zero` command.
+
+| Task                          | Command                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------- |
+| Start server and open web app | `zero` (or `zero ./my-project`)                                           |
+| Start server without browser  | `zero serve`                                                              |
+| Set up remote access          | `zero up` ([Remote access](./remote-access.md))                           |
+| Run in the background         | `zero service install` ([Background service](./background-service.md))    |
+| Update                        | `zero update`                                                             |
+| Reclaim database space        | `zero doctor` ([Details](./background-service.md#reclaim-database-space)) |
+| Uninstall                     | `zero uninstall`                                                          |
+
+If `zero` reports a server is already running, connect with `zero pair` or pass a separate `--base-dir`. Run `zero --help` for all commands.
 
 ## Desktop app
 
@@ -30,11 +36,11 @@ Download from [Zero Releases](https://github.com/helson-lin/zero/releases).
 - **Debian or Ubuntu**. Run `sudo apt install ./Zero-*.deb` with the downloaded package.
 - **Linux AppImage**. Make the AppImage executable, then open it.
 
-### The `t3` command
+### The `zero` command
 
-The desktop app bundles `t3` and sets it up on first launch (manage anytime under **Settings → About → t3 command**). Use **Add to PATH** if needed, then open a new terminal.
+The desktop app bundles `zero` and sets it up on first launch (manage anytime under **Settings → About → zero command**). Use **Add to PATH** if needed, then open a new terminal.
 
-- **Open a folder in the running desktop app**: Run `t3 app` (or `t3 app ../my-project`) from a terminal, or drag folders from your file manager onto the desktop sidebar.
+- **Open a folder in the running desktop app**: Run `zero app` (or `zero app ../my-project`) from a terminal, or drag folders from your file manager onto the desktop sidebar.
 
 ### Windows Subsystem for Linux
 
@@ -70,7 +76,7 @@ Open **Settings → Providers** (web or desktop), select the environment, and en
 If a working CLI times out during Zero's readiness check, increase its probe deadline (in milliseconds) in the server's environment (or systemd override / `service.env`) and restart:
 
 ```bash
-T3CODE_CODEX_PROBE_TIMEOUT_MS=60000 T3CODE_CLAUDE_PROBE_TIMEOUT_MS=60000 t3 serve
+T3CODE_CODEX_PROBE_TIMEOUT_MS=60000 T3CODE_CLAUDE_PROBE_TIMEOUT_MS=60000 zero serve
 ```
 
 | Provider     | Environment variable                   |

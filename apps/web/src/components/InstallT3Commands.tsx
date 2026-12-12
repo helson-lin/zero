@@ -15,7 +15,7 @@ export function InstallT3Commands({
       <CommandBlock command={command} />
       <p className="text-xs text-muted-foreground">
         <T>
-          If <code className="font-mono">t3</code> is unavailable, open Zero and select Settings →
+          If <code className="font-mono">zero</code> is unavailable, open Zero and select Settings →
           About → Add to PATH.
         </T>
       </p>

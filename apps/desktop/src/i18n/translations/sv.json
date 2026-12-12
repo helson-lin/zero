@@ -43,25 +43,25 @@
   "0479bdbab8a683e7": "Zero använder Windows-backend för den här starten och försöker med WSL igen nästa gång appen startar.",
   "1d2cdba7f33a334f": "WSL-backend kunde inte starta",
   "c35344e6ba77e654": "Faller tillbaka på Windows-backend så att Zero kan öppnas. Aktivera WSL-backend igen i Inställningar > Delning och åtkomst när WSL-distributionen är åtgärdad.",
-  "132cd6685ad74f84": "En annan Zero-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `t3 update`. Om den äldre startaren inte kan uppdatera kör du `t3 service uninstall` och installerar eventuellt om med `t3 service install` från ett aktuellt CLI. Använd `npx t3@latest` om `t3` saknas eller är inaktuellt, och skicka med `--base-dir` med tjänstens Zero-hemkatalog till varje kommando. Öppna sedan Zero igen. Du kan också ange en separat ZERO_HOME och parkoppla med servern som körs.",
-  "516855d8ba0e6330": [
+  "7e0e7b655187e8d5": "En annan Zero-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `zero update`. Om den äldre startaren inte kan uppdatera kör du `zero service uninstall` och installerar eventuellt om med `zero service install` från ett aktuellt CLI. Om `zero` saknas eller är inaktuellt, installera om det från Zero Releases eller med `install.sh`, och skicka med `--base-dir` med tjänstens Zero-hemkatalog till varje kommando. Öppna sedan Zero igen. Du kan också ange en separat ZERO_HOME och parkoppla med servern som körs.",
+  "02738d93754f31f2": [
     "Zeros bakgrundstjänst använder den här Zero-hemkatalogen (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", version ",
     ["version"],
-    "). Stoppa den med `t3 service uninstall`, med `--base-dir` satt till den här Zero-hemkatalogen, och öppna Zero igen. Du kan också ange en separat ZERO_HOME och parkoppla med servern som körs."
+    "). Stoppa den med `zero service uninstall`, med `--base-dir` satt till den här Zero-hemkatalogen, och öppna Zero igen. Du kan också ange en separat ZERO_HOME och parkoppla med servern som körs."
   ],
-  "9c67ed14a602625f": [
+  "a35dac85f329b476": [
     "Zeros bakgrundstjänst använder den här Zero-hemkatalogen (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Stoppa den med `t3 service uninstall`, med `--base-dir` satt till den här Zero-hemkatalogen, och öppna Zero igen. Du kan också ange en separat ZERO_HOME och parkoppla med servern som körs."
+    "). Stoppa den med `zero service uninstall`, med `--base-dir` satt till den här Zero-hemkatalogen, och öppna Zero igen. Du kan också ange en separat ZERO_HOME och parkoppla med servern som körs."
   ],
-  "939b856be3bba62d": [
-    "En annan Zero-server (till exempel `t3 serve` eller en som startats över SSH) använder den här Zero-hemkatalogen (PID ",
+  "9d8a07fc6b4dc149": [
+    "En annan Zero-server (till exempel `zero serve` eller en som startats över SSH) använder den här Zero-hemkatalogen (PID ",
     ["pid"],
     ", port ",
     ["port"],
@@ -69,8 +69,8 @@
     ["version"],
     "). Om en Zero-app på en annan dator startade den över SSH startar den appen om den: ta bort eller koppla från SSH-miljön där, eller avsluta appen. Stoppa sedan servern och öppna Zero igen. Du kan också ange en separat ZERO_HOME och parkoppla med servern som körs."
   ],
-  "fbd85fd9c1919b46": [
-    "En annan Zero-server (till exempel `t3 serve` eller en som startats över SSH) använder den här Zero-hemkatalogen (PID ",
+  "bc022e48f441059c": [
+    "En annan Zero-server (till exempel `zero serve` eller en som startats över SSH) använder den här Zero-hemkatalogen (PID ",
     ["pid"],
     ", port ",
     ["port"],

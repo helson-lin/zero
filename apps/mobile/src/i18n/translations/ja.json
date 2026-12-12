@@ -17224,11 +17224,11 @@
     ],
     " に接続"
   ],
-  "063bcb497a48e505": [
+  "5abcbaea2cad9ec7": [
     [
       "environment"
     ],
-    " の設定 → 共有とアクセス、または `t3 auth pairing create` でペアリングコードを作成し、ここに入力してください。"
+    " の設定 → 共有とアクセス、または `zero auth pairing create` でペアリングコードを作成し、ここに入力してください。"
   ],
   "7faad0b047fe4aa9": "QR コードをスキャン",
   "b39cfcc77695cca9": "または入力",

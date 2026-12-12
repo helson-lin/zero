@@ -43,25 +43,25 @@
   "0479bdbab8a683e7": "Przy tym uruchomieniu Zero użyje backendu Windows i spróbuje ponownie z WSL przy następnym starcie aplikacji.",
   "1d2cdba7f33a334f": "Nie udało się uruchomić backendu WSL",
   "c35344e6ba77e654": "Przechodzimy na backend Windows, aby Zero mógł się otworzyć. Po naprawieniu dystrybucji WSL włącz ponownie backend WSL w Ustawienia > Udostępnianie i dostęp.",
-  "132cd6685ad74f84": "Inny serwer Zero, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `t3 update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `t3 service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `t3 service install` z aktualnego interfejsu CLI. Użyj `npx t3@latest`, jeśli polecenie `t3` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `--base-dir` z katalogiem domowym Zero usługi. Następnie otwórz Zero ponownie. Możesz też ustawić oddzielne ZERO_HOME i sparować się z uruchomionym serwerem.",
-  "516855d8ba0e6330": [
+  "7e0e7b655187e8d5": "Inny serwer Zero, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `zero update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `zero service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `zero service install` z aktualnego interfejsu CLI. Jeśli polecenie `zero` nie istnieje lub jest nieaktualne, zainstaluj je ponownie z Zero Releases lub za pomocą `install.sh`, i do każdego polecenia przekaż `--base-dir` z katalogiem domowym Zero usługi. Następnie otwórz Zero ponownie. Możesz też ustawić oddzielne ZERO_HOME i sparować się z uruchomionym serwerem.",
+  "02738d93754f31f2": [
     "Usługa w tle Zero korzysta z tego katalogu domowego Zero (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", wersja ",
     ["version"],
-    "). Zatrzymaj ją poleceniem `t3 service uninstall`, przekazując `--base-dir` z tym katalogiem domowym Zero, a następnie otwórz Zero ponownie. Możesz też ustawić oddzielne ZERO_HOME i sparować się z uruchomionym serwerem."
+    "). Zatrzymaj ją poleceniem `zero service uninstall`, przekazując `--base-dir` z tym katalogiem domowym Zero, a następnie otwórz Zero ponownie. Możesz też ustawić oddzielne ZERO_HOME i sparować się z uruchomionym serwerem."
   ],
-  "9c67ed14a602625f": [
+  "a35dac85f329b476": [
     "Usługa w tle Zero korzysta z tego katalogu domowego Zero (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Zatrzymaj ją poleceniem `t3 service uninstall`, przekazując `--base-dir` z tym katalogiem domowym Zero, a następnie otwórz Zero ponownie. Możesz też ustawić oddzielne ZERO_HOME i sparować się z uruchomionym serwerem."
+    "). Zatrzymaj ją poleceniem `zero service uninstall`, przekazując `--base-dir` z tym katalogiem domowym Zero, a następnie otwórz Zero ponownie. Możesz też ustawić oddzielne ZERO_HOME i sparować się z uruchomionym serwerem."
   ],
-  "939b856be3bba62d": [
-    "Inny serwer Zero (na przykład `t3 serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego Zero (PID ",
+  "9d8a07fc6b4dc149": [
+    "Inny serwer Zero (na przykład `zero serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego Zero (PID ",
     ["pid"],
     ", port ",
     ["port"],
@@ -69,8 +69,8 @@
     ["version"],
     "). Jeśli aplikacja Zero na innym komputerze uruchomiła go przez SSH, ta aplikacja zrestartuje go ponownie: usuń lub rozłącz tam to środowisko SSH albo zamknij tę aplikację. Następnie zatrzymaj serwer i otwórz Zero ponownie. Możesz też ustawić oddzielne ZERO_HOME i sparować się z uruchomionym serwerem."
   ],
-  "fbd85fd9c1919b46": [
-    "Inny serwer Zero (na przykład `t3 serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego Zero (PID ",
+  "bc022e48f441059c": [
+    "Inny serwer Zero (na przykład `zero serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego Zero (PID ",
     ["pid"],
     ", port ",
     ["port"],

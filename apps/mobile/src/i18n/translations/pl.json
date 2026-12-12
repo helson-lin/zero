@@ -24840,12 +24840,12 @@
       "environment"
     ]
   ],
-  "063bcb497a48e505": [
+  "5abcbaea2cad9ec7": [
     "Utwórz kod parowania na ",
     [
       "environment"
     ],
-    ", w jego Ustawieniach → Udostępnianie i dostęp albo poleceniem `t3 auth pairing create`, i wpisz go tutaj."
+    ", w jego Ustawieniach → Udostępnianie i dostęp albo poleceniem `zero auth pairing create`, i wpisz go tutaj."
   ],
   "7faad0b047fe4aa9": "Zeskanuj kod QR",
   "b39cfcc77695cca9": "Albo wpisz go",

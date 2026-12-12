@@ -39,25 +39,25 @@
   "0479bdbab8a683e7": "O Zero vai usar o backend do Windows nesta execução e tentar o WSL de novo na próxima vez que o app iniciar.",
   "1d2cdba7f33a334f": "O backend do WSL não pôde iniciar",
   "c35344e6ba77e654": "Usando o backend do Windows para que o Zero possa abrir. Reative o backend do WSL em Configurações > Compartilhamento e acesso quando a distro do WSL for corrigida.",
-  "132cd6685ad74f84": "Outro servidor do Zero, como o serviço em segundo plano, está usando este diretório de dados, ou um serviço em segundo plano mais antigo está configurado para ele. Pare esse servidor ou tente `t3 update`. Se o inicializador mais antigo não conseguir atualizar, execute `t3 service uninstall` e, se quiser, reinstale com `t3 service install` a partir de uma CLI atual. Use `npx t3@latest` se o `t3` estiver ausente ou desatualizado e passe `--base-dir` com o Zero home do serviço em cada comando. Depois, reabra o Zero. Você também pode definir um ZERO_HOME separado e parear com o servidor em execução.",
-  "516855d8ba0e6330": [
+  "7e0e7b655187e8d5": "Outro servidor do Zero, como o serviço em segundo plano, está usando este diretório de dados, ou um serviço em segundo plano mais antigo está configurado para ele. Pare esse servidor ou tente `zero update`. Se o inicializador mais antigo não conseguir atualizar, execute `zero service uninstall` e, se quiser, reinstale com `zero service install` a partir de uma CLI atual. Se o `zero` estiver ausente ou desatualizado, reinstale-o pelo Zero Releases ou com `install.sh` e passe `--base-dir` com o Zero home do serviço em cada comando. Depois, reabra o Zero. Você também pode definir um ZERO_HOME separado e parear com o servidor em execução.",
+  "02738d93754f31f2": [
     "O serviço em segundo plano do Zero está usando este Zero home (PID ",
     ["pid"],
     ", porta ",
     ["port"],
     ", versão ",
     ["version"],
-    "). Pare-o com `t3 service uninstall`, passando `--base-dir` com este Zero home, e reabra o Zero. Você também pode definir um ZERO_HOME separado e parear com o servidor em execução."
+    "). Pare-o com `zero service uninstall`, passando `--base-dir` com este Zero home, e reabra o Zero. Você também pode definir um ZERO_HOME separado e parear com o servidor em execução."
   ],
-  "9c67ed14a602625f": [
+  "a35dac85f329b476": [
     "O serviço em segundo plano do Zero está usando este Zero home (PID ",
     ["pid"],
     ", porta ",
     ["port"],
-    "). Pare-o com `t3 service uninstall`, passando `--base-dir` com este Zero home, e reabra o Zero. Você também pode definir um ZERO_HOME separado e parear com o servidor em execução."
+    "). Pare-o com `zero service uninstall`, passando `--base-dir` com este Zero home, e reabra o Zero. Você também pode definir um ZERO_HOME separado e parear com o servidor em execução."
   ],
-  "939b856be3bba62d": [
-    "Outro servidor do Zero (por exemplo, `t3 serve` ou um iniciado por SSH) está usando este Zero home (PID ",
+  "9d8a07fc6b4dc149": [
+    "Outro servidor do Zero (por exemplo, `zero serve` ou um iniciado por SSH) está usando este Zero home (PID ",
     ["pid"],
     ", porta ",
     ["port"],
@@ -65,8 +65,8 @@
     ["version"],
     "). Se um app do Zero em outra máquina o iniciou por SSH, esse app o reinicia: remova ou desconecte esse ambiente SSH lá ou feche esse app. Depois, pare o servidor e reabra o Zero. Você também pode definir um ZERO_HOME separado e parear com o servidor em execução."
   ],
-  "fbd85fd9c1919b46": [
-    "Outro servidor do Zero (por exemplo, `t3 serve` ou um iniciado por SSH) está usando este Zero home (PID ",
+  "bc022e48f441059c": [
+    "Outro servidor do Zero (por exemplo, `zero serve` ou um iniciado por SSH) está usando este Zero home (PID ",
     ["pid"],
     ", porta ",
     ["port"],

@@ -47,25 +47,25 @@
   "0479bdbab8a683e7": "Zero utilisera le backend Windows pour ce lancement et réessaiera WSL au prochain démarrage de l’app.",
   "1d2cdba7f33a334f": "Le backend WSL n’a pas pu démarrer",
   "c35344e6ba77e654": "Retour au backend Windows pour que Zero puisse s’ouvrir. Réactivez le backend WSL depuis Paramètres > Partage et accès une fois la distribution WSL réparée.",
-  "132cd6685ad74f84": "Un autre serveur Zero, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `t3 update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `t3 service uninstall` puis, si besoin, réinstallez avec `t3 service install` depuis une CLI à jour. Utilisez `npx t3@latest` si `t3` est absent ou obsolète, et passez `--base-dir` avec le home Zero du service à chaque commande. Rouvrez ensuite Zero. Vous pouvez aussi définir un ZERO_HOME distinct et vous appairer avec le serveur en cours d’exécution.",
-  "516855d8ba0e6330": [
+  "7e0e7b655187e8d5": "Un autre serveur Zero, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `zero update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `zero service uninstall` puis, si besoin, réinstallez avec `zero service install` depuis une CLI à jour. Si `zero` est absent ou obsolète, réinstallez-le depuis Zero Releases ou avec `install.sh`, et passez `--base-dir` avec le home Zero du service à chaque commande. Rouvrez ensuite Zero. Vous pouvez aussi définir un ZERO_HOME distinct et vous appairer avec le serveur en cours d’exécution.",
+  "02738d93754f31f2": [
     "Le service en arrière-plan de Zero utilise ce home Zero (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", version ",
     ["version"],
-    "). Arrêtez-le avec `t3 service uninstall` en passant `--base-dir` avec ce home Zero, puis rouvrez Zero. Vous pouvez aussi définir un ZERO_HOME distinct et vous appairer avec le serveur en cours d’exécution."
+    "). Arrêtez-le avec `zero service uninstall` en passant `--base-dir` avec ce home Zero, puis rouvrez Zero. Vous pouvez aussi définir un ZERO_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
-  "9c67ed14a602625f": [
+  "a35dac85f329b476": [
     "Le service en arrière-plan de Zero utilise ce home Zero (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Arrêtez-le avec `t3 service uninstall` en passant `--base-dir` avec ce home Zero, puis rouvrez Zero. Vous pouvez aussi définir un ZERO_HOME distinct et vous appairer avec le serveur en cours d’exécution."
+    "). Arrêtez-le avec `zero service uninstall` en passant `--base-dir` avec ce home Zero, puis rouvrez Zero. Vous pouvez aussi définir un ZERO_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
-  "939b856be3bba62d": [
-    "Un autre serveur Zero (par exemple `t3 serve`, ou un serveur démarré via SSH) utilise ce home Zero (PID ",
+  "9d8a07fc6b4dc149": [
+    "Un autre serveur Zero (par exemple `zero serve`, ou un serveur démarré via SSH) utilise ce home Zero (PID ",
     ["pid"],
     ", port ",
     ["port"],
@@ -73,8 +73,8 @@
     ["version"],
     "). Si une app Zero sur une autre machine l’a démarré via SSH, cette app le redémarre : supprimez ou déconnectez-y cet environnement SSH, ou quittez cette app. Arrêtez ensuite le serveur et rouvrez Zero. Vous pouvez aussi définir un ZERO_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
-  "fbd85fd9c1919b46": [
-    "Un autre serveur Zero (par exemple `t3 serve`, ou un serveur démarré via SSH) utilise ce home Zero (PID ",
+  "bc022e48f441059c": [
+    "Un autre serveur Zero (par exemple `zero serve`, ou un serveur démarré via SSH) utilise ce home Zero (PID ",
     ["pid"],
     ", port ",
     ["port"],

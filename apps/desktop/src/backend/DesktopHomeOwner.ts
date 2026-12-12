@@ -208,7 +208,7 @@ export const homeOwnedMessage = (owner: Option.Option<HomeOwner>): string =>
     onNone: () =>
       m(
         msg(
-          "Another Zero server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `--base-dir` with the service's Zero home to each command. Then reopen Zero. You can also set a separate ZERO_HOME and pair with the running server.",
+          "Another Zero server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `zero update`. If the older launcher cannot update, run `zero service uninstall` and optionally reinstall with `zero service install` from a current CLI. If `zero` is missing or outdated, reinstall it from Zero Releases or with `install.sh`, and pass `--base-dir` with the service's Zero home to each command. Then reopen Zero. You can also set a separate ZERO_HOME and pair with the running server.",
         ),
       ),
     onSome: (owner) => {
@@ -220,18 +220,18 @@ export const homeOwnedMessage = (owner: Option.Option<HomeOwner>): string =>
       if (owner.serviceManaged) {
         return owner.serverVersion
           ? m(
-              msg`The Zero background service is using this Zero home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). Stop it with \`t3 service uninstall\`, passing \`--base-dir\` with this Zero home, and reopen Zero. You can also set a separate ZERO_HOME and pair with the running server.`,
+              msg`The Zero background service is using this Zero home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). Stop it with \`zero service uninstall\`, passing \`--base-dir\` with this Zero home, and reopen Zero. You can also set a separate ZERO_HOME and pair with the running server.`,
             )
           : m(
-              msg`The Zero background service is using this Zero home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). Stop it with \`t3 service uninstall\`, passing \`--base-dir\` with this Zero home, and reopen Zero. You can also set a separate ZERO_HOME and pair with the running server.`,
+              msg`The Zero background service is using this Zero home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). Stop it with \`zero service uninstall\`, passing \`--base-dir\` with this Zero home, and reopen Zero. You can also set a separate ZERO_HOME and pair with the running server.`,
             );
       }
       return owner.serverVersion
         ? m(
-            msg`Another Zero server (for example \`t3 serve\`, or one started over SSH) is using this Zero home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). If a Zero app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Zero. You can also set a separate ZERO_HOME and pair with the running server.`,
+            msg`Another Zero server (for example \`zero serve\`, or one started over SSH) is using this Zero home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). If a Zero app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Zero. You can also set a separate ZERO_HOME and pair with the running server.`,
           )
         : m(
-            msg`Another Zero server (for example \`t3 serve\`, or one started over SSH) is using this Zero home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). If a Zero app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Zero. You can also set a separate ZERO_HOME and pair with the running server.`,
+            msg`Another Zero server (for example \`zero serve\`, or one started over SSH) is using this Zero home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). If a Zero app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Zero. You can also set a separate ZERO_HOME and pair with the running server.`,
           );
     },
   });

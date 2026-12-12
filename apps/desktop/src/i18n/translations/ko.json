@@ -45,25 +45,25 @@
   "0479bdbab8a683e7": "이번 실행에서는 Zero가 Windows 백엔드를 사용하고, 다음에 앱을 시작할 때 WSL을 다시 시도합니다.",
   "1d2cdba7f33a334f": "WSL 백엔드를 시작할 수 없습니다",
   "c35344e6ba77e654": "Zero를 열 수 있도록 Windows 백엔드로 전환합니다. WSL 배포판을 고친 후 설정 > 공유 및 액세스에서 WSL 백엔드를 다시 켜세요.",
-  "132cd6685ad74f84": "백그라운드 서비스 같은 다른 Zero 서버가 이 데이터 디렉터리를 사용 중이거나, 이 디렉터리에 이전 백그라운드 서비스가 설정되어 있습니다. 해당 서버를 중지하거나 `t3 update`를 실행해 보세요. 이전 실행기를 업데이트할 수 없으면 `t3 service uninstall`을 실행하고, 필요하면 최신 CLI에서 `t3 service install`로 다시 설치하세요. `t3`이 없거나 오래되었으면 `npx t3@latest`를 사용하고, 각 명령에 서비스의 Zero 홈과 함께 `--base-dir`을 전달하세요. 그런 다음 Zero를 다시 여세요. 별도의 ZERO_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다.",
-  "516855d8ba0e6330": [
+  "7e0e7b655187e8d5": "백그라운드 서비스 같은 다른 Zero 서버가 이 데이터 디렉터리를 사용 중이거나, 이 디렉터리에 이전 백그라운드 서비스가 설정되어 있습니다. 해당 서버를 중지하거나 `zero update`를 실행해 보세요. 이전 실행기를 업데이트할 수 없으면 `zero service uninstall`을 실행하고, 필요하면 최신 CLI에서 `zero service install`로 다시 설치하세요. `zero`가 없거나 오래되었으면 Zero Releases 또는 `install.sh`로 다시 설치하고, 각 명령에 서비스의 Zero 홈과 함께 `--base-dir`을 전달하세요. 그런 다음 Zero를 다시 여세요. 별도의 ZERO_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다.",
+  "02738d93754f31f2": [
     "Zero 백그라운드 서비스가 이 Zero 홈을 사용 중입니다(PID ",
     ["pid"],
     ", 포트 ",
     ["port"],
     ", 버전 ",
     ["version"],
-    "). 이 Zero 홈과 함께 `--base-dir`을 전달해 `t3 service uninstall`로 중지한 후 Zero를 다시 여세요. 별도의 ZERO_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."
+    "). 이 Zero 홈과 함께 `--base-dir`을 전달해 `zero service uninstall`로 중지한 후 Zero를 다시 여세요. 별도의 ZERO_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."
   ],
-  "9c67ed14a602625f": [
+  "a35dac85f329b476": [
     "Zero 백그라운드 서비스가 이 Zero 홈을 사용 중입니다(PID ",
     ["pid"],
     ", 포트 ",
     ["port"],
-    "). 이 Zero 홈과 함께 `--base-dir`을 전달해 `t3 service uninstall`로 중지한 후 Zero를 다시 여세요. 별도의 ZERO_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."
+    "). 이 Zero 홈과 함께 `--base-dir`을 전달해 `zero service uninstall`로 중지한 후 Zero를 다시 여세요. 별도의 ZERO_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."
   ],
-  "939b856be3bba62d": [
-    "다른 Zero 서버(예: `t3 serve` 또는 SSH로 시작한 서버)가 이 Zero 홈을 사용 중입니다(PID ",
+  "9d8a07fc6b4dc149": [
+    "다른 Zero 서버(예: `zero serve` 또는 SSH로 시작한 서버)가 이 Zero 홈을 사용 중입니다(PID ",
     ["pid"],
     ", 포트 ",
     ["port"],
@@ -71,8 +71,8 @@
     ["version"],
     "). 다른 머신의 Zero 앱이 SSH로 시작했다면 그 앱이 서버를 다시 시작합니다. 그 앱에서 해당 SSH 환경을 제거하거나 연결을 끊거나, 앱을 종료하세요. 그런 다음 서버를 중지하고 Zero를 다시 여세요. 별도의 ZERO_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."
   ],
-  "fbd85fd9c1919b46": [
-    "다른 Zero 서버(예: `t3 serve` 또는 SSH로 시작한 서버)가 이 Zero 홈을 사용 중입니다(PID ",
+  "bc022e48f441059c": [
+    "다른 Zero 서버(예: `zero serve` 또는 SSH로 시작한 서버)가 이 Zero 홈을 사용 중입니다(PID ",
     ["pid"],
     ", 포트 ",
     ["port"],

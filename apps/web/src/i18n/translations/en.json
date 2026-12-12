@@ -7305,12 +7305,12 @@
   "c65de112b48a66ed": "Add pairing link",
   "7b21a89af554d74c": "Install Zero on your computer, then run this command:",
   "5feb9f65792082ec": "Download Zero",
-  "9228523efeb9a7cb": [
+  "81de736d5cbb998f": [
     "If ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "zero"
     },
     " is unavailable, open Zero and select Settings → About → Add to PATH."
   ],
@@ -7759,19 +7759,19 @@
   "4b615738deb70c94": "Update all",
   "fcd997c4fbc229c5": "Update command copied",
   "8b21f11b7c0996f8": "Relaunch command copied",
-  "9aebed060b7e8b35": [
+  "03ef031991ef083a": [
     "Run `",
     ["command"],
     "` on ",
     ["serverLabel"],
-    ", then restart t3 with your usual options."
+    ", then restart zero with your usual options."
   ],
-  "966bdcf0e0beaf09": [
-    "Stop t3 on ",
+  "5aaaf20986ce0cd9": [
+    "Stop zero on ",
     ["serverLabel"],
     ", then relaunch with `",
     ["command"],
-    "` using the same subcommand and options. This does not update an installed t3 command."
+    "` using the same subcommand and options. This does not update an installed zero command."
   ],
   "bb3c0629dd10fa7b": "Could not copy update command",
   "a7990840aa8dffc0": [
@@ -9107,8 +9107,8 @@
   "1b97c33e42a717f1": "The draft's environment is unavailable for transcript cleanup.",
   "1db011556ef33d67": "The original transcript was added.",
   "6efe47ed9a984825": "Transcript cleanup failed",
-  "148bdf408bc16284": "The t3 command is unavailable.",
-  "1fd1fd941607f813": "Failed to load the t3 command state.",
+  "ac9ad54e00d3b438": "The zero command is unavailable.",
+  "b2cc267f646079eb": "Failed to load the zero command state.",
   "9b0bc9933df21dd0": "Desktop network access is unavailable.",
   "cd762e21e23327b2": "Failed to load desktop server exposure state.",
   "fdc822182cb2f080": "Failed to load advertised desktop endpoints.",
@@ -9245,13 +9245,13 @@
   ],
   "c54cc9c75db9dc58": "Only approve a sign-in you just started.",
   "e9f4b93c4ec30453": "Sign-in code",
-  "c79754b90a087fcb": [
+  "8dd266118002bc56": [
     "Get one from Use Zero in another app (MCP), Settings → Sharing & access, or",
     " ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3 auth pairing create"
+      "c": "zero auth pairing create"
     },
     " on this machine."
   ],
@@ -11878,7 +11878,7 @@
   "c246e33dafd359cc": "Add",
   "6e9c8c936d00accd": "Authorization request",
   "574d77de110f6229": "This connect link is incomplete",
-  "44a4ac4b96c80f53": "The link is missing its authorization request. Re-run `t3 connect` in your terminal and open the freshly printed URL.",
+  "43f670958b9e9bc2": "The link is missing its authorization request. Re-run `zero connect` in your terminal and open the freshly printed URL.",
   "07f8d431b51259fc": "Browser authorization",
   "4875506ed308b0d1": "Connecting your terminal",
   "1bde34f41322fad2": "Redirecting to authorize T3 Connect for your CLI…",
@@ -13386,7 +13386,7 @@
   "6e9f46238559db6f": "Previously imported. Importing again replaces Zero's local data.",
   "9c835f56a8841fcb": "Replace Zero's local data?",
   "550767d0aaa1a542": "Importing from T3 Code replaces Zero's current local projects, threads, and settings with a copy from T3 Code. Your original T3 Code data will not be modified.",
-  "cf0f6af764c149e2": [
+  "599bacf6ea19931c": [
     "Added to ",
     {
       "i": 1,
@@ -13397,16 +13397,16 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "zero"
     },
     "."
   ],
-  "aa11fcec9c893353": [
+  "86bda5db88005024": [
     "Use ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "zero"
     },
     " from any terminal. Adds one line to",
     " ",
@@ -15776,10 +15776,10 @@
   "5cfe84c84ebab779": ["Connect to ", ["environment"]],
   "92d06a062c5b5236": "Add Environment",
   "57523972fdd8efe5": "Pair this machine again over another address, such as its Tailscale name. It joins the existing routes instead of adding a second machine.",
-  "063bcb497a48e505": [
+  "5abcbaea2cad9ec7": [
     "Create a pairing code on ",
     ["environment"],
-    ", in its Settings → Sharing & access or with `t3 auth pairing create`, and enter it here."
+    ", in its Settings → Sharing & access or with `zero auth pairing create`, and enter it here."
   ],
   "b8202934a70c3f04": "Pair another environment to this client.",
   "6376c778fad07067": "Enter a backend host and pairing code.",
@@ -16290,15 +16290,15 @@
       "v": "v"
     }
   ],
-  "e2965944edd98775": "Could not install t3",
-  "53d25c6a8148e181": "Could not remove t3",
-  "c5e4d388ae5d901d": "Could not add t3 to PATH",
-  "b2ee1faef3ea46c9": [
-    "Another t3 at ",
+  "6a949cc69349593d": "Could not install zero",
+  "0b9b406bdc3f3e67": "Could not remove zero",
+  "ee384c8bb3810eac": "Could not add zero to PATH",
+  "e4a9d4cc3beebc93": [
+    "Another zero at ",
     ["path"],
     " runs first in a new terminal. Remove it to use Zero's."
   ],
-  "866b794e9483fc9c": "Run Zero's CLI as `t3` from any terminal.",
+  "9498a8151a3ee757": "Run Zero's CLI as `zero` from any terminal.",
   "497204e7b2dfae2d": ["Installed at ", ["path"], ". Open a new terminal to use it."],
   "08a21c563e58a6e1": [
     "Installed at ",
@@ -16308,13 +16308,13 @@
     ". Open a new terminal to use it."
   ],
   "0f4950bf5da43e32": ["Installed at ", ["path"], ", which is not on your PATH yet."],
-  "06d1d1d6663b2bf2": [
+  "b93d5edd0a69cc02": [
     "Installed at ",
     ["path"],
-    ", which is not on your PATH yet. Add its folder to your PATH to run `t3`."
+    ", which is not on your PATH yet. Add its folder to your PATH to run `zero`."
   ],
-  "9fcba6ab75be131d": "Remove",
-  "5a7141d30e272792": "Install",
+  "cb3ff94730e4d9ee": "Remove",
+  "a79f11211e820060": "Install",
   "73076e4b1abe7154": "OpenRouter model",
   "3dd684fce2f7fd48": "Search transcription models",
   "d6a83a50104ff552": "Couldn’t save this change. Check your connection and try again.",
@@ -17730,7 +17730,7 @@
     ["target"],
     " at full access, so it gets the pairing code. No code to paste."
   ],
-  "d7417ba9f3a49bf5": "From Sharing & access there, or t3 pair",
+  "835a51feea6ae6ad": "From Sharing & access there, or zero pair",
   "6cb06b0b48367329": ["Also link ", ["target"], " back to ", ["source"]],
   "0af6c0790a164197": ["Agents on ", ["target"], " can then work on ", ["source"], " too."],
   "390b19792f7b1601": [
@@ -18864,8 +18864,8 @@
   "ab9e1df2e5b6ad0b": "T3 Connect is on, but other devices cannot reach this environment.",
   "62af7bbbac72b205": "T3 Connect is on. Reachability has not been checked yet.",
   "fecead165d17a845": "T3 Connect is out of sync. This environment is linked only to publish agent activity, so other devices cannot connect. Turn T3 Connect on to repair it.",
-  "96c9afd98d0a44c0": "This environment was removed from T3 Connect. Run `t3 connect link` on the host to link it again.",
-  "1d83cd1ca1c1a263": "Run `t3 connect link` on the host, then restart Zero there.",
+  "5e1f78ec868636fd": "This environment was removed from T3 Connect. Run `zero connect link` on the host to link it again.",
+  "baa0293ea25dd9fc": "Run `zero connect link` on the host, then restart Zero there.",
   "6e2e0ba1e1976ebf": "Sign in to send activity to mobile notifications and Live Activities.",
   "ca17332d83eb1bd3": "Send activity to mobile notifications and Live Activities without T3 Connect.",
   "d7034d415686736e": "Publish agent activity to mobile clients",
@@ -21332,7 +21332,7 @@
   "d503b7b5c884e329": "generated thread titles prompt custom style naming rename regenerate",
   "4a586e2689f2d497": "about check for updates download install upgrade release",
   "44d8a71d6a8af6ff": "release channel stable latest nightly prerelease",
-  "57e546f4a6e5972e": "t3 command",
+  "61a71bee1552a669": "zero command",
   "53950e7deed2d40e": "cli terminal shell path install command line",
   "91b2507cf21becbe": "Mobile app",
   "9fd00997254ee3c0": "phone tablet iPhone iPad iOS Android App Store Google Play QR",

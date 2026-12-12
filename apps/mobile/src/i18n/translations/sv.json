@@ -19933,12 +19933,12 @@
       "environment"
     ]
   ],
-  "063bcb497a48e505": [
+  "5abcbaea2cad9ec7": [
     "Skapa en parkopplingskod på ",
     [
       "environment"
     ],
-    ", i dess Inställningar → Delning och åtkomst eller med `t3 auth pairing create`, och ange den här."
+    ", i dess Inställningar → Delning och åtkomst eller med `zero auth pairing create`, och ange den här."
   ],
   "7faad0b047fe4aa9": "Skanna QR-kod",
   "b39cfcc77695cca9": "Eller ange den",

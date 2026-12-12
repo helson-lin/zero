@@ -19901,12 +19901,12 @@
       "environment"
     ]
   ],
-  "063bcb497a48e505": [
+  "5abcbaea2cad9ec7": [
     "Create a pairing code on ",
     [
       "environment"
     ],
-    ", in its Settings → Sharing & access or with `t3 auth pairing create`, and enter it here."
+    ", in its Settings → Sharing & access or with `zero auth pairing create`, and enter it here."
   ],
   "7faad0b047fe4aa9": "Scan QR code",
   "b39cfcc77695cca9": "Or enter it",

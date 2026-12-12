@@ -7439,12 +7439,12 @@
   "c65de112b48a66ed": "Añadir enlace de emparejamiento",
   "7b21a89af554d74c": "Instala Zero en tu computadora y luego ejecuta este comando:",
   "5feb9f65792082ec": "Descargar Zero",
-  "9228523efeb9a7cb": [
+  "81de736d5cbb998f": [
     "Si ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "zero"
     },
     " no está disponible, abre Zero y selecciona Configuración → Acerca de → Agregar a PATH."
   ],
@@ -7898,19 +7898,19 @@
   "4b615738deb70c94": "Actualizar todo",
   "fcd997c4fbc229c5": "Comando de actualización copiado",
   "8b21f11b7c0996f8": "Comando de reinicio copiado",
-  "9aebed060b7e8b35": [
+  "03ef031991ef083a": [
     "Ejecuta `",
     ["command"],
     "` en ",
     ["serverLabel"],
-    " y reinicia t3 con tus opciones habituales."
+    " y reinicia zero con tus opciones habituales."
   ],
-  "966bdcf0e0beaf09": [
-    "Detén t3 en ",
+  "5aaaf20986ce0cd9": [
+    "Detén zero en ",
     ["serverLabel"],
     " y vuelve a iniciarlo con `",
     ["command"],
-    "` usando el mismo subcomando y las mismas opciones. Esto no actualiza un comando t3 instalado."
+    "` usando el mismo subcomando y las mismas opciones. Esto no actualiza un comando zero instalado."
   ],
   "bb3c0629dd10fa7b": "No se pudo copiar el comando de actualización",
   "a7990840aa8dffc0": [
@@ -9250,8 +9250,8 @@
   "1b97c33e42a717f1": "El entorno del borrador no está disponible para limpiar la transcripción.",
   "1db011556ef33d67": "Se añadió la transcripción original.",
   "6efe47ed9a984825": "Falló la limpieza de la transcripción",
-  "148bdf408bc16284": "El comando t3 no está disponible.",
-  "1fd1fd941607f813": "No se pudo cargar el estado del comando t3.",
+  "ac9ad54e00d3b438": "El comando zero no está disponible.",
+  "b2cc267f646079eb": "No se pudo cargar el estado del comando zero.",
   "9b0bc9933df21dd0": "El acceso a la red del escritorio no está disponible.",
   "cd762e21e23327b2": "No se pudo cargar el estado de exposición del servidor de escritorio.",
   "fdc822182cb2f080": "No se pudieron cargar los endpoints anunciados del escritorio.",
@@ -9388,13 +9388,13 @@
   ],
   "c54cc9c75db9dc58": "Aprueba solo un inicio de sesión que acabes de iniciar.",
   "e9f4b93c4ec30453": "Código de inicio de sesión",
-  "c79754b90a087fcb": [
+  "8dd266118002bc56": [
     "Obtén uno en Usar Zero en otra app (MCP), Ajustes → Compartir y acceso, o con",
     " ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3 auth pairing create"
+      "c": "zero auth pairing create"
     },
     " en esta máquina."
   ],
@@ -12060,7 +12060,7 @@
   "c246e33dafd359cc": "Añadir",
   "6e9c8c936d00accd": "Solicitud de autorización",
   "574d77de110f6229": "Este enlace de conexión está incompleto",
-  "44a4ac4b96c80f53": "Al enlace le falta su solicitud de autorización. Vuelve a ejecutar `t3 connect` en tu terminal y abre la URL que se acaba de imprimir.",
+  "43f670958b9e9bc2": "Al enlace le falta su solicitud de autorización. Vuelve a ejecutar `zero connect` en tu terminal y abre la URL que se acaba de imprimir.",
   "07f8d431b51259fc": "Autorización del navegador",
   "4875506ed308b0d1": "Conectando tu terminal",
   "1bde34f41322fad2": "Redirigiendo para autorizar T3 Connect para tu CLI…",
@@ -13601,7 +13601,7 @@
   "6e9f46238559db6f": "Importado anteriormente. Importar de nuevo reemplaza los datos locales de Zero.",
   "9c835f56a8841fcb": "¿Reemplazar los datos locales de Zero?",
   "550767d0aaa1a542": "Importar desde T3 Code reemplaza los proyectos, hilos y ajustes locales actuales de Zero con una copia de T3 Code. Tus datos originales de T3 Code no se modificarán.",
-  "cf0f6af764c149e2": [
+  "599bacf6ea19931c": [
     "Añadido a ",
     {
       "i": 1,
@@ -13612,16 +13612,16 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "zero"
     },
     "."
   ],
-  "aa11fcec9c893353": [
+  "86bda5db88005024": [
     "Usa ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "zero"
     },
     " desde cualquier terminal. Añade una línea a",
     " ",
@@ -15962,10 +15962,10 @@
   "5cfe84c84ebab779": ["Conectar con ", ["environment"]],
   "92d06a062c5b5236": "Añadir entorno",
   "57523972fdd8efe5": "Vuelve a emparejar esta máquina con otra dirección, como su nombre de Tailscale. Se une a las rutas existentes en lugar de añadir una segunda máquina.",
-  "063bcb497a48e505": [
+  "5abcbaea2cad9ec7": [
     "Crea un código de emparejamiento en ",
     ["environment"],
-    ", en sus Ajustes → Compartir y acceso o con `t3 auth pairing create`, e introdúcelo aquí."
+    ", en sus Ajustes → Compartir y acceso o con `zero auth pairing create`, e introdúcelo aquí."
   ],
   "b8202934a70c3f04": "Empareja otro entorno con este cliente.",
   "6376c778fad07067": "Introduce un host de backend y un código de emparejamiento.",
@@ -16476,15 +16476,15 @@
       "v": "v"
     }
   ],
-  "e2965944edd98775": "No se pudo instalar t3",
-  "53d25c6a8148e181": "No se pudo quitar t3",
-  "c5e4d388ae5d901d": "No se pudo añadir t3 al PATH",
-  "b2ee1faef3ea46c9": [
-    "Otro t3 en ",
+  "6a949cc69349593d": "No se pudo instalar zero",
+  "0b9b406bdc3f3e67": "No se pudo quitar zero",
+  "ee384c8bb3810eac": "No se pudo añadir zero al PATH",
+  "e4a9d4cc3beebc93": [
+    "Otro zero en ",
     ["path"],
     " se ejecuta primero en una terminal nueva. Quítalo para usar el de Zero."
   ],
-  "866b794e9483fc9c": "Ejecuta la CLI de Zero como `t3` desde cualquier terminal.",
+  "9498a8151a3ee757": "Ejecuta la CLI de Zero como `zero` desde cualquier terminal.",
   "497204e7b2dfae2d": ["Instalado en ", ["path"], ". Abre una terminal nueva para usarlo."],
   "08a21c563e58a6e1": [
     "Instalado en ",
@@ -16494,13 +16494,13 @@
     ". Abre una terminal nueva para usarlo."
   ],
   "0f4950bf5da43e32": ["Instalado en ", ["path"], ", que aún no está en tu PATH."],
-  "06d1d1d6663b2bf2": [
+  "b93d5edd0a69cc02": [
     "Instalado en ",
     ["path"],
-    ", que aún no está en tu PATH. Añade su carpeta a tu PATH para ejecutar `t3`."
+    ", que aún no está en tu PATH. Añade su carpeta a tu PATH para ejecutar `zero`."
   ],
-  "9fcba6ab75be131d": "Quitar",
-  "5a7141d30e272792": "Instalar",
+  "cb3ff94730e4d9ee": "Quitar",
+  "a79f11211e820060": "Instalar",
   "73076e4b1abe7154": "Modelo de OpenRouter",
   "3dd684fce2f7fd48": "Buscar modelos de transcripción",
   "d6a83a50104ff552": "No se pudo guardar este cambio. Comprueba tu conexión y vuelve a intentarlo.",
@@ -17931,7 +17931,7 @@
     ["target"],
     " con acceso total, así que obtiene el código de emparejamiento. No hay que pegar ningún código."
   ],
-  "d7417ba9f3a49bf5": "Desde Compartir y acceso allí, o t3 pair",
+  "835a51feea6ae6ad": "Desde Compartir y acceso allí, o zero pair",
   "6cb06b0b48367329": ["Vincular también ", ["target"], " de vuelta a ", ["source"]],
   "0af6c0790a164197": [
     "Los agentes de ",
@@ -19083,8 +19083,8 @@
   "ab9e1df2e5b6ad0b": "T3 Connect está activado, pero otros dispositivos no pueden llegar a este entorno.",
   "62af7bbbac72b205": "T3 Connect está activado. Aún no se ha comprobado la accesibilidad.",
   "fecead165d17a845": "T3 Connect no está sincronizado. Este entorno solo está vinculado para publicar la actividad de agentes, así que otros dispositivos no pueden conectarse. Activa T3 Connect para repararlo.",
-  "96c9afd98d0a44c0": "Este entorno se quitó de T3 Connect. Ejecuta `t3 connect link` en el host para volver a vincularlo.",
-  "1d83cd1ca1c1a263": "Ejecuta `t3 connect link` en el host y después reinicia Zero allí.",
+  "5e1f78ec868636fd": "Este entorno se quitó de T3 Connect. Ejecuta `zero connect link` en el host para volver a vincularlo.",
+  "baa0293ea25dd9fc": "Ejecuta `zero connect link` en el host y después reinicia Zero allí.",
   "6e2e0ba1e1976ebf": "Inicia sesión para enviar la actividad a las notificaciones móviles y a las Actividades en directo.",
   "ca17332d83eb1bd3": "Envía la actividad a las notificaciones móviles y a las Actividades en directo sin T3 Connect.",
   "d7034d415686736e": "Publicar la actividad de agentes en los clientes móviles",
@@ -21573,7 +21573,7 @@
   "d503b7b5c884e329": "títulos de hilos generados prompt estilo personalizado nombres renombrar regenerar",
   "4a586e2689f2d497": "acerca de buscar actualizaciones descargar instalar actualizar versión",
   "44d8a71d6a8af6ff": "canal de versiones estable latest nightly preliminar",
-  "57e546f4a6e5972e": "Comando t3",
+  "61a71bee1552a669": "Comando zero",
   "53950e7deed2d40e": "cli terminal shell ruta instalar línea de comandos",
   "91b2507cf21becbe": "App móvil",
   "9fd00997254ee3c0": "teléfono tableta iPhone iPad iOS Android App Store Google Play QR",
