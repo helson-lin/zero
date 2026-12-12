@@ -6642,6 +6642,7 @@
   "6e63446be265174c": "Open issues",
   "eeb7967e3f910062": "Use Zero in another app (MCP)",
   "c4a57796810f295b": "Open workflows",
+  "9761a7e659ae0748": "New workflow",
   "cb786d50180baabf": "Open usage",
   "43bf8f748f083289": "Focus Next Workspace Area",
   "b67bb846c01caafa": "Focus Previous Workspace Area",
@@ -8365,6 +8366,11 @@
   "cbbd08753f9cc234": ["Close Terminal (", ["shortcut"], ")"],
   "c058cbab7f260701": "Close Terminal",
   "9b1326a11cfe3308": "No terminal sessions for this thread yet.",
+  "fb7c965bab9e01e1": "By repository",
+  "bb084b05e4a33159": "By host",
+  "65482d99124d52af": "No grouping",
+  "222987ddb84639e7": "By involvement",
+  "28d23542208e4714": "Group results",
   "f49a87f1d9610d58": "Runs when a worktree thread starts, and when its folder is restored",
   "98afc858aabb8604": "Runs when a thread's worktree is removed",
   "7e8476e7306acabe": "Let this project run its worktree commands?",
@@ -12821,8 +12827,6 @@
   "54420465784bb1bd": "Load older comments",
   "a315f1af55e1949b": "Comments could not be loaded.",
   "9d82ebf35bfb4043": "Nothing has happened here yet.",
-  "72676bb6ee0259c2": "State",
-  "b41dac24853bef0c": "Involvement",
   "5bcb1854d06fdb27": [["hidden"], " hidden"],
   "e339f34bb2e4ad66": "Any",
   "2b234896c0ffea22": [
@@ -12874,6 +12878,18 @@
   "29d8b88c443dab1f": "Recently updated",
   "b09ad1ea73a1d76c": "Newest",
   "ee07a37a7d4fa36f": "The next page failed.",
+  "487e4bdd845ad99f": "Issues breadcrumb",
+  "b556f18aab29ed5a": "Unavailable trackers",
+  "bae60e3f04d27020": "Refresh issues",
+  "d1e2a4e443e39c86": "Select an issue first",
+  "f2fd6e03515d9abc": "Filter by involvement",
+  "4414a8cc89aee2a4": "Filter by state",
+  "e680f3baa388d993": "Search issues",
+  "259ecde6f0782070": "Sort issues",
+  "690ededdfdb226e2": "Sort",
+  "05853523f71247da": "Filter by tracker",
+  "c363d5f79223d724": ["Remove label ", ["label"]],
+  "64817dd4da856a0f": "Remove assignee filter",
   "2efc3a752cd1f1d3": [
     [
       "count",
@@ -12884,14 +12900,6 @@
       }
     ]
   ],
-  "66f919cd9fe92841": "This tracker cannot be read right now.",
-  "487e4bdd845ad99f": "Issues breadcrumb",
-  "d1e2a4e443e39c86": "Select an issue first",
-  "e680f3baa388d993": "Search issues",
-  "259ecde6f0782070": "Sort issues",
-  "690ededdfdb226e2": "Sort",
-  "05853523f71247da": "Filter by tracker",
-  "bae60e3f04d27020": "Refresh issues",
   "df23678c28c56593": "Every project is hidden",
   "2ccf231996dc89c2": "No trackers to read",
   "ffdb63a22901a1fa": "Add a project whose remote is on a supported tracker.",
@@ -12906,6 +12914,8 @@
   "50d0eefcbc70f840": "No issues under these filters.",
   "c9cae7bac5f42342": "Load more",
   "54f59582f641cbaf": "Issues",
+  "2d9e7431743c70a5": "Unavailable trackers",
+  "0de9e9ab6fe3bb66": "This tracker cannot be read right now.",
   "5e187b57c02408b8": "Issues Assigned to Me",
   "d10b9053652c352a": "App",
   "e97ae06dbdd1bb66": "Access",
@@ -14618,7 +14628,6 @@
       }
     ]
   ],
-  "fe4d961437e66da1": "State",
   "336454176dc64618": "Draft",
   "724d858915fac684": "Review",
   "0437621fc311ddec": "Checks",
@@ -15279,10 +15288,6 @@
     ],
     " title"
   ],
-  "ccf87bd521a6262a": "Pull request scope",
-  "4414a8cc89aee2a4": "Filter by state",
-  "f2fd6e03515d9abc": "Filter by involvement",
-  "e6ba20b59a594ac7": "Filter by host",
   "47d7e9df6c3317f4": "Pull requests breadcrumb",
   "d30468c73618914d": "Filter by provider",
   "ab01f9bb26df7457": "All",
@@ -22373,6 +22378,49 @@
   "31d67745f32ff01e": "7 days",
   "034099202926ab1d": "30 days",
   "c641e18bae73f231": "90 days",
+  "cf3c1fbb03c5795f": "No project (set later)",
+  "582a21c2e85e1008": "Scheduled agent",
+  "541f9a6bfecbbc5a": "Run an agent on a schedule for reviews or summaries",
+  "f3b9179c11cc6418": "Approval pipeline",
+  "01c4a9fd8c1f8972": "Run checks first, then pause for your approval",
+  "cf9a789fa9f329a3": "Event webhook",
+  "a4b6581368a1e899": "Trigger automatically from an incoming webhook",
+  "5307d95c72e5426e": "Blank TypeScript",
+  "7dae6dc7e265e141": "Start with a minimal scaffold and open the editor",
+  "1aba15d288267a0f": "Daily",
+  "d1a4bc08377537c4": "Weekdays",
+  "4a1a244bbe7dfc07": "Enter a workflow name.",
+  "d18148acc9d9ad81": "Use letters, digits, underscores, or dashes for the workflow name.",
+  "143c77e1e5ceb3c9": [
+    ["file"],
+    " already exists. Choose a different name or edit it in Definitions."
+  ],
+  "e3eb26868ec03f73": "Enter a valid schedule time or interval.",
+  "db28cff1bf12d78d": "Could not create workflow",
+  "a35e203303a6dbf6": "Could not read the workflow files",
+  "be14682c7770a486": "Starter template",
+  "579aee6d3c03fabd": "Target project",
+  "7d0b77f5a0a6e80e": "Trigger",
+  "79c9709e46a90a89": "Interval unit",
+  "03ca4c88ecf876b3": "Describe what the agent should do…",
+  "c50d455210682a28": "New workflow",
+  "ee99ef0957804c91": "Choose a template and trigger; saved files hot-reload automatically",
+  "b7ebcd21f6de604f": "This server is configured with a single workflow file, so additional workflow files cannot be created here.",
+  "2de9b2514c056d57": "Open definitions",
+  "05e7f6e0db89fd1b": "You do not have permission to create or edit workflow definition files.",
+  "faeb34b22635c263": "View definitions",
+  "b4ef45bca39e78fe": "Starter template",
+  "78831023c4acd5e5": "Workflow name",
+  "fc9bf7499bb981cc": "Target project",
+  "e24133653ed9d08f": "No project (set later)",
+  "eee48a76a4db9371": "Trigger",
+  "2a17509ca7a7b200": "Every",
+  "3e5a28c2f5c0adda": "Instructions (Agent prompt)",
+  "fc4d5ed54427d01c": "Hide code preview",
+  "430a549410320eea": "Show code preview",
+  "3002dc1648e3cf39": "Edit in code editor",
+  "a9259586993dea80": "Creating…",
+  "2323238ba8880ad3": "Create workflow",
   "ce090394867122c2": "Leave without saving? Your changes to this file are lost.",
   "b2b0196ed100a298": "Unsaved changes",
   "e2c568e32501dd8e": "Saved and running",
@@ -22382,7 +22430,6 @@
   "aa9de22e6979bf06": "Could not save",
   "eb70fb86f07d8766": [["name"], " is not connected"],
   "afa988b92bfd930b": "Its workflows show again when it reconnects. Pick another environment to see its runs.",
-  "a35e203303a6dbf6": "Could not read the workflow files",
   "d06916c7f844b313": ["Delete ", ["file"], "? The workflows it defines can no longer be started."],
   "a2ffa16af33852b3": [
     ["name"],
@@ -22391,7 +22438,6 @@
   "b84ceb271c31d4d2": "Deleted, but what runs has not caught up yet.",
   "26fbf055c91139cc": "Not deleted. Nothing changed on the server.",
   "975bae8637348e11": "These files do not fit together. What ran before keeps running.",
-  "f1b07f6969cbae2f": "File name",
   "3a7cb50c01031bdc": "Defines no workflows",
   "40fb3e84f3a54aca": [
     "Line ",
@@ -22420,8 +22466,6 @@
     " ",
     "defines workflows. A change to one is picked up without a restart."
   ],
-  "0c165251a06f10f1": "New file",
-  "8e97cf734b4463e7": "Create",
   "2ec0d5108fd6cebe": "No workflows yet. Make the first file here, or ask an agent to write one in that folder.",
   "5601350626e8cfe9": "Does not load",
   "83efb570f1e48e8a": "Could not load workflows",
@@ -22446,7 +22490,6 @@
       }
     ]
   ],
-  "ec677c11b82d92be": "Workflow views",
   "1165e8fad8e3e91d": "Search workflows",
   "5bacdcb0ddfb9c50": "Search run history",
   "25de50b9b3a895eb": "Search name, schedule, or status…",
@@ -22457,11 +22500,20 @@
   "e55fd8b022f9e001": "Waiting for first scheduled run",
   "824ce6d82e91b64a": ["v", ["version"]],
   "678419f720a080d4": ["Edit schedule for ", ["name"], ": ", ["schedule"]],
-  "9206c86551c74dc8": ["View details for ", ["name"]],
+  "ea8ffb3231be1db1": [["title"], " · ", ["status"]],
   "93a78c8e3616c66d": ["Open definition for ", ["name"]],
   "eb3bbb778e1f929e": "Loading workflows…",
-  "6b90364915a3566d": "Run agent tasks on a schedule or trigger them on demand",
-  "dcb1575416904873": [
+  "ec92d79f1c134bdc": "Workflow definition issue",
+  "80f9d8b645e22010": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " needs your input"
+  ],
+  "ed656516c8fa073b": "Older paused or waiting runs need your review in the queue.",
+  "71d9508fc6ca1906": "Review now",
+  "74502ceff6a1ef8d": [
     "Scheduled",
     " ",
     {
@@ -22472,47 +22524,21 @@
         "v": "v"
       }
     },
-    " ",
-    "/ ",
+    "/",
     {
       "i": 3,
       "v": "v"
     }
   ],
-  "b33f03f83656cc71": [
-    "Needs attention ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "faeb34b22635c263": "View definitions",
-  "ec92d79f1c134bdc": "Workflow definition issue",
-  "2de9b2514c056d57": "Open definitions",
-  "80f9d8b645e22010": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " needs your input"
-  ],
-  "ed656516c8fa073b": "Older paused or waiting runs need your review in the queue.",
-  "61e1f62a3bf8ac7f": "View details",
-  "71d9508fc6ca1906": "Review now",
-  "97574b07bd67579b": "My workflows",
-  "4fbd3406ce57b057": "Run history",
-  "e47e4d620dda9ffe": "Click any schedule to edit its run time",
   "5d1d588012e70b8d": "Workflow",
-  "9878ab33d1a2c270": "Schedule (click to edit)",
-  "2cfb3ec683dc6b58": "Latest status",
+  "36e5c74996929451": "Trigger / schedule (click to edit)",
+  "f54a99398b0460d1": "Recent runs and status",
   "8fd76fb760f07d7b": "Actions",
   "1b3bb1880b200183": "No workflows defined yet",
-  "184434d669acb871": "Create your first workflow definition file to run it on a schedule or manually.",
-  "2323238ba8880ad3": "Create workflow",
+  "928e61d7d0469f08": "Create your first workflow from a template or edit definition files directly to run agent tasks on a schedule or on demand.",
   "7af41fe4169615ed": "No matching workflows",
   "03bf71fd05f7ddf1": "Try a different search keyword or reset your filters.",
   "9d67576540538403": "Reset filters",
-  "3aa2ab5897aa068f": "Set schedule",
   "ddc73ef9b0b25d35": [
     "Next ",
     {
@@ -22530,8 +22556,7 @@
   "7fcdb4d7762fad1c": "Run on demand · Click to schedule",
   "fac2f2cb668972e2": "Event trigger · Edit in definition",
   "92916d8bfa1904b1": "No runs yet",
-  "9a62beacbbc61b40": "Edit schedule",
-  "f1a1d5bbe0c78854": "Code",
+  "df20d45c44c1d604": "Respond",
   "747b7871bc536b00": "Workflow / Run",
   "d315e005f56ed5a4": "Started & duration",
   "204167c06dc9fb6e": "Status",
@@ -22560,21 +22585,8 @@
       "v": "v"
     }
   ],
+  "9a62beacbbc61b40": "Edit schedule",
   "3a374723d809ce08": "View log",
-  "30d755b5ba72fdf2": [
-    "Schedules are triggered by the server in the",
-    " ",
-    {
-      "t": "strong",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    },
-    " ",
-    "time zone."
-  ],
   "4ac409f8bf70ce6e": "Other",
   "7d6347e616f3d1dd": "Could not load workflow runs",
   "e9afc8b777d5ad22": "This run is not here",
@@ -22948,11 +22960,8 @@
   "5b89593fcd070edf": "may be stalled",
   "f97cf2305f8913b0": "Manual trigger",
   "df0717c400eaf43a": "Could not save the schedule",
-  "1aba15d288267a0f": "Daily",
-  "d1a4bc08377537c4": "Weekdays",
   "b3f11f03195b5d6b": "Weekly",
   "872a1bc7b17d41b2": "Repeat frequency",
-  "79c9709e46a90a89": "Interval unit",
   "6da517f01da97652": "Set schedule",
   "1422b5bc48808d7b": "Edit schedule",
   "54855490cb0825d9": "This workflow defines multiple triggers. Manage its schedule directly in the definition file.",
@@ -22997,16 +23006,19 @@
   "b51e94657ff345d9": "Loading schedule editor…",
   "16f1a3f1b6ae2035": "This thread is no longer there.",
   "4963c6955bddfb92": "Loading the thread…",
+  "e2e34e4135c80ff1": "Workflow created, but it does not run yet.",
+  "62e1e499708d3529": "Workflow created",
   "11dd359b78813cb2": "Workflows breadcrumb",
   "c4591a69f9e9c90b": "Environment",
-  "1cc2901cea59419c": "How to show workflows",
-  "5a91caa9e89d9378": "Definitions",
+  "ec677c11b82d92be": "Workflow views",
   "97c2f81dfd3f97c7": "Workflows are off",
   "6b3d4937bd201f1a": "No environment connected",
   "1f4cbbe2dbf718ea": "Connect an environment to see its workflow runs.",
-  "bf25ea7a59cfa33d": "Needs you",
-  "ff20ebd6cbe36638": "All runs",
   "16f7df687349b399": "Definitions",
+  "bf25ea7a59cfa33d": "Needs you",
+  "4fbd3406ce57b057": "Run history",
+  "ff20ebd6cbe36638": "All runs",
+  "97574b07bd67579b": "My workflows",
   "f0a212aadfe1257b": "Loading the editor…",
   "2400254d362de84d": "Loading workflow runs…",
   "20f194e003885e95": [

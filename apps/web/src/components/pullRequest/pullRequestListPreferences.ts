@@ -19,6 +19,14 @@ export const PullRequestListSort = Schema.Literals([
 ]);
 export type PullRequestListSort = typeof PullRequestListSort.Type;
 
+export const PullRequestListGrouping = Schema.Literals([
+  "repository",
+  "host",
+  "none",
+  "involvement",
+]);
+export type PullRequestListGrouping = typeof PullRequestListGrouping.Type;
+
 export interface PullRequestListPreferences {
   readonly involvement: PullRequestInvolvement;
   readonly state: PullRequestListState;
@@ -32,6 +40,7 @@ export interface PullRequestListPreferences {
   readonly author?: string | undefined;
   readonly labels?: ReadonlyArray<string> | undefined;
   readonly sort?: PullRequestListSort | undefined;
+  readonly group?: PullRequestListGrouping | undefined;
 }
 
 export type PullRequestListPreferencePatch = {
@@ -71,6 +80,7 @@ export const PullRequestListPreferencesSchema = Schema.Struct({
   author: Schema.optional(BoundedPreference),
   labels: Schema.optional(Schema.Array(BoundedPreference).check(Schema.isMaxLength(LABELS_MAX))),
   sort: Schema.optional(PullRequestListSort),
+  group: Schema.optional(PullRequestListGrouping),
 });
 
 const decodePullRequestListPreferences = Schema.decodeUnknownOption(
@@ -103,6 +113,7 @@ export function pullRequestListPreferences(
       ? { labels: search.labels.slice(0, LABELS_MAX).map(boundPullRequestFilterText) }
       : {}),
     ...(search.sort && search.sort !== "ready" ? { sort: search.sort } : {}),
+    ...(search.group && search.group !== "repository" ? { group: search.group } : {}),
   };
 }
 

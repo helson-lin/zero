@@ -6842,6 +6842,7 @@
   "6e63446be265174c": "Issues öffnen",
   "eeb7967e3f910062": "Zero in einer anderen App verwenden (MCP)",
   "c4a57796810f295b": "Workflows öffnen",
+  "9761a7e659ae0748": "Neuer Workflow",
   "cb786d50180baabf": "Nutzung öffnen",
   "43bf8f748f083289": "Nächsten Arbeitsbereich fokussieren",
   "b67bb846c01caafa": "Vorherigen Arbeitsbereich fokussieren",
@@ -8548,6 +8549,11 @@
   "cbbd08753f9cc234": ["Terminal schließen (", ["shortcut"], ")"],
   "c058cbab7f260701": "Terminal schließen",
   "9b1326a11cfe3308": "Noch keine Terminal-Sitzungen für diesen Thread.",
+  "fb7c965bab9e01e1": "Nach Repository",
+  "bb084b05e4a33159": "Nach Host",
+  "65482d99124d52af": "Keine Gruppierung",
+  "222987ddb84639e7": "Nach Beteiligung",
+  "28d23542208e4714": "Ergebnisse gruppieren",
   "f49a87f1d9610d58": "Läuft, wenn ein Worktree-Thread startet und wenn sein Ordner wiederhergestellt wird",
   "98afc858aabb8604": "Läuft, wenn der Worktree eines Threads entfernt wird",
   "7e8476e7306acabe": "Darf dieses Projekt seine Worktree-Befehle ausführen?",
@@ -13146,8 +13152,6 @@
   "54420465784bb1bd": "Ältere Kommentare laden",
   "a315f1af55e1949b": "Kommentare konnten nicht geladen werden.",
   "9d82ebf35bfb4043": "Hier ist noch nichts passiert.",
-  "72676bb6ee0259c2": "Status",
-  "b41dac24853bef0c": "Beteiligung",
   "5bcb1854d06fdb27": [["hidden"], " ausgeblendet"],
   "e339f34bb2e4ad66": "Beliebig",
   "2b234896c0ffea22": [
@@ -13199,6 +13203,18 @@
   "29d8b88c443dab1f": "Kürzlich aktualisiert",
   "b09ad1ea73a1d76c": "Neueste",
   "ee07a37a7d4fa36f": "Die nächste Seite konnte nicht geladen werden.",
+  "487e4bdd845ad99f": "Issue-Pfad",
+  "b556f18aab29ed5a": "Nicht verfügbare Tracker",
+  "bae60e3f04d27020": "Issues aktualisieren",
+  "d1e2a4e443e39c86": "Wähle zuerst ein Issue aus",
+  "f2fd6e03515d9abc": "Nach Beteiligung filtern",
+  "4414a8cc89aee2a4": "Nach Status filtern",
+  "e680f3baa388d993": "Issues durchsuchen",
+  "259ecde6f0782070": "Issues sortieren",
+  "690ededdfdb226e2": "Sortieren",
+  "05853523f71247da": "Nach Tracker filtern",
+  "c363d5f79223d724": ["Label entfernen: ", ["label"]],
+  "64817dd4da856a0f": "Filter für zugewiesene Person entfernen",
   "2efc3a752cd1f1d3": [
     [
       "count",
@@ -13209,14 +13225,6 @@
       }
     ]
   ],
-  "66f919cd9fe92841": "Dieser Tracker kann gerade nicht gelesen werden.",
-  "487e4bdd845ad99f": "Issue-Pfad",
-  "d1e2a4e443e39c86": "Wähle zuerst ein Issue aus",
-  "e680f3baa388d993": "Issues durchsuchen",
-  "259ecde6f0782070": "Issues sortieren",
-  "690ededdfdb226e2": "Sortieren",
-  "05853523f71247da": "Nach Tracker filtern",
-  "bae60e3f04d27020": "Issues aktualisieren",
   "df23678c28c56593": "Alle Projekte sind ausgeblendet",
   "2ccf231996dc89c2": "Keine Tracker zum Lesen",
   "ffdb63a22901a1fa": "Füge ein Projekt hinzu, dessen Remote bei einem unterstützten Tracker liegt.",
@@ -13231,6 +13239,8 @@
   "50d0eefcbc70f840": "Keine Issues mit diesen Filtern.",
   "c9cae7bac5f42342": "Mehr laden",
   "54f59582f641cbaf": "Issues",
+  "2d9e7431743c70a5": "Nicht verfügbare Tracker",
+  "0de9e9ab6fe3bb66": "Dieser Tracker kann derzeit nicht gelesen werden.",
   "5e187b57c02408b8": "Mir zugewiesene Issues",
   "d10b9053652c352a": "App",
   "e97ae06dbdd1bb66": "Zugriff",
@@ -14886,7 +14896,6 @@
       }
     ]
   ],
-  "fe4d961437e66da1": "Status",
   "336454176dc64618": "Entwurf",
   "724d858915fac684": "Review",
   "0437621fc311ddec": "Checks",
@@ -15531,10 +15540,6 @@
       }
     ]
   ],
-  "ccf87bd521a6262a": "Umfang der Pull Requests",
-  "4414a8cc89aee2a4": "Nach Status filtern",
-  "f2fd6e03515d9abc": "Nach Beteiligung filtern",
-  "e6ba20b59a594ac7": "Nach Host filtern",
   "47d7e9df6c3317f4": "Pull-Request-Pfad",
   "d30468c73618914d": "Nach Anbieter filtern",
   "ab01f9bb26df7457": "Alle",
@@ -22728,6 +22733,49 @@
   "31d67745f32ff01e": "7 Tage",
   "034099202926ab1d": "30 Tage",
   "c641e18bae73f231": "90 Tage",
+  "cf3c1fbb03c5795f": "Kein Projekt (später festlegen)",
+  "582a21c2e85e1008": "Geplanter Agent",
+  "541f9a6bfecbbc5a": "Einen Agenten nach Zeitplan für Reviews oder Zusammenfassungen ausführen",
+  "f3b9179c11cc6418": "Freigabe-Pipeline",
+  "01c4a9fd8c1f8972": "Zuerst Prüfungen ausführen, dann auf deine Freigabe warten",
+  "cf9a789fa9f329a3": "Ereignis-Webhook",
+  "a4b6581368a1e899": "Automatisch über einen eingehenden Webhook auslösen",
+  "5307d95c72e5426e": "Leeres TypeScript",
+  "7dae6dc7e265e141": "Mit einem minimalen Grundgerüst starten und den Editor öffnen",
+  "1aba15d288267a0f": "Täglich",
+  "d1a4bc08377537c4": "Werktags",
+  "4a1a244bbe7dfc07": "Gib einen Workflow-Namen ein.",
+  "d18148acc9d9ad81": "Verwende Buchstaben, Ziffern, Unterstriche oder Bindestriche für den Workflow-Namen.",
+  "143c77e1e5ceb3c9": [
+    ["file"],
+    " existiert bereits. Wähle einen anderen Namen oder bearbeite die Datei unter Definitionen."
+  ],
+  "e3eb26868ec03f73": "Gib eine gültige Zeit oder ein gültiges Intervall ein.",
+  "db28cff1bf12d78d": "Workflow konnte nicht erstellt werden",
+  "a35e203303a6dbf6": "Die Workflow-Dateien konnten nicht gelesen werden",
+  "be14682c7770a486": "Startvorlage",
+  "579aee6d3c03fabd": "Zielprojekt",
+  "7d0b77f5a0a6e80e": "Auslöser",
+  "79c9709e46a90a89": "Intervall-Einheit",
+  "03ca4c88ecf876b3": "Beschreibe, was der Agent tun soll…",
+  "c50d455210682a28": "Neuer Workflow",
+  "ee99ef0957804c91": "Wähle eine Vorlage und einen Auslöser; gespeicherte Dateien werden automatisch neu geladen",
+  "b7ebcd21f6de604f": "Dieser Server ist für eine einzelne Workflow-Datei konfiguriert, sodass hier keine weiteren Workflow-Dateien erstellt werden können.",
+  "2de9b2514c056d57": "Definitionen öffnen",
+  "05e7f6e0db89fd1b": "Du hast keine Berechtigung, Workflow-Definitionsdateien zu erstellen oder zu bearbeiten.",
+  "faeb34b22635c263": "Definitionen ansehen",
+  "b4ef45bca39e78fe": "Startvorlage",
+  "78831023c4acd5e5": "Workflow-Name",
+  "fc9bf7499bb981cc": "Zielprojekt",
+  "e24133653ed9d08f": "Kein Projekt (später festlegen)",
+  "eee48a76a4db9371": "Auslöser",
+  "2a17509ca7a7b200": "Alle",
+  "3e5a28c2f5c0adda": "Anweisungen (Agent-Prompt)",
+  "fc4d5ed54427d01c": "Code-Vorschau ausblenden",
+  "430a549410320eea": "Code-Vorschau anzeigen",
+  "3002dc1648e3cf39": "Im Code-Editor bearbeiten",
+  "a9259586993dea80": "Wird erstellt…",
+  "2323238ba8880ad3": "Workflow erstellen",
   "ce090394867122c2": "Ohne Speichern verlassen? Deine Änderungen an dieser Datei gehen verloren.",
   "b2b0196ed100a298": "Ungespeicherte Änderungen",
   "e2c568e32501dd8e": "Gespeichert und aktiv",
@@ -22737,7 +22785,6 @@
   "aa9de22e6979bf06": "Speichern fehlgeschlagen",
   "eb70fb86f07d8766": [["name"], " ist nicht verbunden"],
   "afa988b92bfd930b": "Ihre Workflows erscheinen wieder, sobald sie sich neu verbindet. Wähle eine andere Umgebung, um deren Läufe zu sehen.",
-  "a35e203303a6dbf6": "Die Workflow-Dateien konnten nicht gelesen werden",
   "d06916c7f844b313": [
     ["file"],
     " löschen? Die darin definierten Workflows können dann nicht mehr gestartet werden."
@@ -22749,7 +22796,6 @@
   "b84ceb271c31d4d2": "Gelöscht, aber was läuft, ist noch nicht nachgezogen.",
   "26fbf055c91139cc": "Nicht gelöscht. Auf dem Server hat sich nichts geändert.",
   "975bae8637348e11": "Diese Dateien passen nicht zusammen. Was bisher lief, läuft weiter.",
-  "f1b07f6969cbae2f": "Dateiname",
   "3a7cb50c01031bdc": "Definiert keine Workflows",
   "40fb3e84f3a54aca": [
     "Zeile ",
@@ -22778,8 +22824,6 @@
     " ",
     "definiert Workflows. Änderungen werden ohne Neustart übernommen."
   ],
-  "0c165251a06f10f1": "Neue Datei",
-  "8e97cf734b4463e7": "Erstellen",
   "2ec0d5108fd6cebe": "Noch keine Workflows. Erstelle hier die erste Datei oder bitte einen Agenten, eine in diesem Ordner zu schreiben.",
   "5601350626e8cfe9": "Lässt sich nicht laden",
   "83efb570f1e48e8a": "Workflows konnten nicht geladen werden",
@@ -22804,7 +22848,6 @@
       }
     ]
   ],
-  "ec677c11b82d92be": "Workflow-Ansichten",
   "1165e8fad8e3e91d": "Workflows suchen",
   "5bacdcb0ddfb9c50": "Verlauf suchen",
   "25de50b9b3a895eb": "Name, Zeitplan oder Status suchen…",
@@ -22815,36 +22858,10 @@
   "e55fd8b022f9e001": "Wartet auf ersten geplanten Lauf",
   "824ce6d82e91b64a": ["v", ["version"]],
   "678419f720a080d4": ["Zeitplan für ", ["name"], " bearbeiten: ", ["schedule"]],
-  "9206c86551c74dc8": ["Details für ", ["name"], " anzeigen"],
+  "ea8ffb3231be1db1": [["title"], " · ", ["status"]],
   "93a78c8e3616c66d": ["Definition für ", ["name"], " öffnen"],
   "eb3bbb778e1f929e": "Workflows werden geladen…",
-  "6b90364915a3566d": "Agenten-Aufgaben nach Zeitplan oder bei Bedarf ausführen",
-  "dcb1575416904873": [
-    "Geplant ",
-    {
-      "t": "strong",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    },
-    " / ",
-    {
-      "i": 3,
-      "v": "v"
-    }
-  ],
-  "b33f03f83656cc71": [
-    "Braucht dich ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "faeb34b22635c263": "Definitionen ansehen",
   "ec92d79f1c134bdc": "Problem mit Workflow-Definition",
-  "2de9b2514c056d57": "Definitionen öffnen",
   "80f9d8b645e22010": [
     {
       "i": 1,
@@ -22853,22 +22870,33 @@
     " wartet auf deine Eingabe"
   ],
   "ed656516c8fa073b": "Ältere pausierte oder wartende Läufe benötigen deine Prüfung.",
-  "61e1f62a3bf8ac7f": "Details ansehen",
   "71d9508fc6ca1906": "Jetzt prüfen",
-  "97574b07bd67579b": "Meine Workflows",
-  "4fbd3406ce57b057": "Laufverlauf",
-  "e47e4d620dda9ffe": "Auf einen Zeitplan klicken, um die Ausführungszeit zu ändern",
+  "74502ceff6a1ef8d": [
+    "Geplant",
+    " ",
+    {
+      "t": "strong",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    },
+    "/",
+    {
+      "i": 3,
+      "v": "v"
+    }
+  ],
   "5d1d588012e70b8d": "Workflow",
-  "9878ab33d1a2c270": "Zeitplan (zum Bearbeiten klicken)",
-  "2cfb3ec683dc6b58": "Letzter Status",
+  "36e5c74996929451": "Auslöser / Zeitplan (zum Bearbeiten klicken)",
+  "f54a99398b0460d1": "Letzte Läufe und Status",
   "8fd76fb760f07d7b": "Aktionen",
   "1b3bb1880b200183": "Noch keine Workflows definiert",
-  "184434d669acb871": "Erstelle deine erste Definitionsdatei, um Workflows geplant oder manuell auszuführen.",
-  "2323238ba8880ad3": "Workflow erstellen",
+  "928e61d7d0469f08": "Erstelle deinen ersten Workflow aus einer Vorlage oder bearbeite Definitionsdateien direkt, um Agentenaufgaben nach Zeitplan oder bei Bedarf auszuführen.",
   "7af41fe4169615ed": "Keine passenden Workflows",
   "03bf71fd05f7ddf1": "Versuche einen anderen Suchbegriff oder setze die Filter zurück.",
   "9d67576540538403": "Filter zurücksetzen",
-  "3aa2ab5897aa068f": "Zeitplan festlegen",
   "ddc73ef9b0b25d35": [
     "Nächster: ",
     {
@@ -22886,8 +22914,7 @@
   "7fcdb4d7762fad1c": "Bei Bedarf · Zum Planen klicken",
   "fac2f2cb668972e2": "Ereignis-Trigger · In Definition ändern",
   "92916d8bfa1904b1": "Noch keine Läufe",
-  "9a62beacbbc61b40": "Zeitplan bearbeiten",
-  "f1a1d5bbe0c78854": "Code",
+  "df20d45c44c1d604": "Antworten",
   "747b7871bc536b00": "Workflow / Lauf",
   "d315e005f56ed5a4": "Startzeit & Dauer",
   "204167c06dc9fb6e": "Status",
@@ -22916,19 +22943,8 @@
       "v": "v"
     }
   ],
+  "9a62beacbbc61b40": "Zeitplan bearbeiten",
   "3a374723d809ce08": "Protokoll",
-  "30d755b5ba72fdf2": [
-    "Zeitpläne werden vom Server in der Zeitzone ",
-    {
-      "t": "strong",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    },
-    " ausgelöst."
-  ],
   "4ac409f8bf70ce6e": "Sonstige",
   "7d6347e616f3d1dd": "Workflow-Ausführungen konnten nicht geladen werden",
   "e9afc8b777d5ad22": "Diesen Lauf gibt es hier nicht",
@@ -23305,11 +23321,8 @@
   "5b89593fcd070edf": "hängt möglicherweise",
   "f97cf2305f8913b0": "Manueller Start",
   "df0717c400eaf43a": "Zeitplan konnte nicht gespeichert werden",
-  "1aba15d288267a0f": "Täglich",
-  "d1a4bc08377537c4": "Werktags",
   "b3f11f03195b5d6b": "Wöchentlich",
   "872a1bc7b17d41b2": "Wiederholung",
-  "79c9709e46a90a89": "Intervall-Einheit",
   "6da517f01da97652": "Zeitplan festlegen",
   "1422b5bc48808d7b": "Zeitplan bearbeiten",
   "54855490cb0825d9": "Dieser Workflow definiert mehrere Trigger. Bearbeite den Zeitplan direkt in der Definitionsdatei.",
@@ -23353,16 +23366,19 @@
   "b51e94657ff345d9": "Zeitplan-Editor wird geladen…",
   "16f1a3f1b6ae2035": "Diesen Thread gibt es nicht mehr.",
   "4963c6955bddfb92": "Thread wird geladen…",
+  "e2e34e4135c80ff1": "Workflow erstellt, läuft aber noch nicht.",
+  "62e1e499708d3529": "Workflow erstellt",
   "11dd359b78813cb2": "Workflows-Breadcrumb",
   "c4591a69f9e9c90b": "Environment",
-  "1cc2901cea59419c": "Anzeige der Workflows",
-  "5a91caa9e89d9378": "Definitionen",
+  "ec677c11b82d92be": "Workflow-Ansichten",
   "97c2f81dfd3f97c7": "Workflows sind aus",
   "6b3d4937bd201f1a": "Keine Umgebung verbunden",
   "1f4cbbe2dbf718ea": "Verbinde eine Umgebung, um ihre Workflow-Ausführungen zu sehen.",
-  "bf25ea7a59cfa33d": "Braucht dich",
-  "ff20ebd6cbe36638": "Alle Läufe",
   "16f7df687349b399": "Definitionen",
+  "bf25ea7a59cfa33d": "Braucht dich",
+  "4fbd3406ce57b057": "Laufverlauf",
+  "ff20ebd6cbe36638": "Alle Läufe",
+  "97574b07bd67579b": "Meine Workflows",
   "f0a212aadfe1257b": "Editor wird geladen…",
   "2400254d362de84d": "Workflow-Ausführungen werden geladen…",
   "20f194e003885e95": [

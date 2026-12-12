@@ -8,11 +8,14 @@ import {
   ProjectId,
 } from "@t3tools/contracts";
 
+export const IssueListGrouping = Schema.Literals(["repository", "host", "none"]);
+export type IssueListGrouping = typeof IssueListGrouping.Type;
+
 /**
  * What the issues page remembers between visits; the selection in the URL is not part of it.
- * `who` and `status` rather than `involvement` and `state`: the router merges every route's
- * search into one type for `navigate`, and sharing the pull-request page's key names would widen
- * its own literal unions with this page's values.
+ * `who`, `status`, and `groupBy` rather than `involvement`, `state`, and `group`: the router merges
+ * every route's search into one type for `navigate`, and sharing the pull-request page's key
+ * names would widen its own literal unions with this page's values.
  */
 export interface IssueListPreferences {
   readonly who: IssueInvolvement;
@@ -25,6 +28,7 @@ export interface IssueListPreferences {
   readonly label?: ReadonlyArray<string> | undefined;
   readonly assignee?: string | undefined;
   readonly order?: "created" | undefined;
+  readonly groupBy?: IssueListGrouping | undefined;
 }
 
 const DEFAULT_ISSUE_LIST_PREFERENCES = {
@@ -62,6 +66,7 @@ export const IssueListPreferencesSchema = Schema.Struct({
   label: Schema.optional(Schema.Array(BoundedPreference).check(Schema.isMaxLength(LABELS_MAX))),
   assignee: Schema.optional(BoundedPreference),
   order: Schema.optional(Schema.Literal("created")),
+  groupBy: Schema.optional(IssueListGrouping),
 });
 const decodePreferences = Schema.decodeUnknownOption(IssueListPreferencesSchema);
 
@@ -81,6 +86,7 @@ export function issueListPreferences(search: {
   readonly label?: ReadonlyArray<string> | undefined;
   readonly assignee?: string | undefined;
   readonly order?: "created" | undefined;
+  readonly groupBy?: IssueListGrouping | undefined;
 }): IssueListPreferences {
   const host = search.host ? boundIssueFilterText(search.host) : "";
   const q = search.q ? boundIssueFilterText(search.q) : "";
@@ -100,6 +106,7 @@ export function issueListPreferences(search: {
     ...(label?.length ? { label } : {}),
     ...(assignee ? { assignee } : {}),
     ...(search.order ? { order: search.order } : {}),
+    ...(search.groupBy && search.groupBy !== "repository" ? { groupBy: search.groupBy } : {}),
   };
 }
 

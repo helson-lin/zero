@@ -1,3 +1,4 @@
+import { WORKSPACE_LIST_SELECTED_ROW } from "../WorkspaceListLayout";
 import type { PullRequestAction } from "@t3tools/contracts";
 import { contextMenuSourceOf } from "../../contextMenuSource";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
@@ -24,7 +25,8 @@ import {
   PULL_REQUEST_ROW_NUMBER_CLASS,
   PullRequestRowAuthor,
   PullRequestRowGlyph,
-  PullRequestRowLines,
+  PullRequestRowBranches,
+  WorkspaceTrackerRow,
 } from "./PullRequestListRow";
 import { PullRequestPrivateMark } from "./PullRequestDetailLayout";
 import { PullRequestLabelChip, PullRequestReviewDecisionGlyph } from "./pullRequestPresentation";
@@ -113,8 +115,8 @@ function PullRequestRowImpl({
       data-pull-request-stats-key={statsKey}
       data-pull-request-key={statsKey}
       className={cn(
-        "flex items-center rounded-md [content-visibility:auto] [contain-intrinsic-block-size:56.5px]",
-        selected ? "bg-accent" : "hover:bg-accent/60",
+        "flex items-center [content-visibility:auto] [contain-intrinsic-block-size:56.5px]",
+        selected ? WORKSPACE_LIST_SELECTED_ROW : "hover:bg-accent/60",
       )}
     >
       <button
@@ -129,16 +131,21 @@ function PullRequestRowImpl({
         onBlur={(event) => {
           if (!event.currentTarget.matches(":hover")) onIntent?.(null);
         }}
-        className={cn(PULL_REQUEST_ROW_CLASS, PULL_REQUEST_PAGE_ROW_CLASS)}
+        className={cn(
+          PULL_REQUEST_ROW_CLASS,
+          PULL_REQUEST_PAGE_ROW_CLASS,
+          "@container/pr-row-meta",
+        )}
       >
-        <PullRequestRowGlyph
-          state={entry.state}
-          isDraft={entry.isDraft}
-          mergeability={entry.mergeability}
-          baseBranch={entry.baseBranch}
-          className="mt-0.75 self-start"
-        />
-        <PullRequestRowLines
+        <WorkspaceTrackerRow
+          glyph={
+            <PullRequestRowGlyph
+              state={entry.state}
+              isDraft={entry.isDraft}
+              mergeability={entry.mergeability}
+              baseBranch={entry.baseBranch}
+            />
+          }
           number={
             <span
               className={PULL_REQUEST_ROW_NUMBER_CLASS}
@@ -157,14 +164,12 @@ function PullRequestRowImpl({
             </span>
           }
           title={entry.title}
-          signals={
+          status={
             <>
-              {entry.visibility === "private" ? (
-                <PullRequestPrivateMark className="size-3 text-muted-foreground" />
-              ) : null}
               {entry.checksState === undefined ? null : (
                 <PullRequestChecksPopover
                   checksState={entry.checksState}
+                  variant="label"
                   environmentId={entry.environmentId}
                   reference={{
                     ...pullRequestPanelReference({ ...entry, host: entry.host.toLowerCase() }),
@@ -173,12 +178,8 @@ function PullRequestRowImpl({
                 />
               )}
               {entry.reviewDecision === undefined ? null : (
-                <PullRequestReviewDecisionGlyph decision={entry.reviewDecision} />
+                <PullRequestReviewDecisionGlyph decision={entry.reviewDecision} showLabel />
               )}
-            </>
-          }
-          status={
-            <>
               {entry.stack ? (
                 <PullRequestStackPopover
                   environmentId={entry.environmentId}
@@ -208,7 +209,6 @@ function PullRequestRowImpl({
               />
             </>
           }
-          metaClassName="@container/pr-row-meta"
           meta={
             <>
               {matchedElsewhere ? (
@@ -244,7 +244,19 @@ function PullRequestRowImpl({
                 className="min-w-3.5 max-w-40"
                 labelClassName="sr-only @xs/pr-row-meta:not-sr-only @xs/pr-row-meta:truncate"
               />
-              {showProjectTitle ? <span className="truncate">{entry.repository}</span> : null}
+              {entry.visibility === "private" ? (
+                <PullRequestPrivateMark className="size-3 shrink-0 text-muted-foreground" />
+              ) : null}
+              {showProjectTitle ? (
+                <span className="max-w-36 truncate rounded-sm bg-muted px-1.5 font-mono">
+                  {entry.repository}
+                </span>
+              ) : null}
+              {entry.headBranch && entry.baseBranch ? (
+                <span className="hidden min-w-0 max-w-44 @lg/pr-row-meta:inline-flex">
+                  <PullRequestRowBranches head={entry.headBranch} base={entry.baseBranch} />
+                </span>
+              ) : null}
               {environmentLabel ? (
                 <span className="min-w-0 max-w-32 truncate">{environmentLabel}</span>
               ) : null}

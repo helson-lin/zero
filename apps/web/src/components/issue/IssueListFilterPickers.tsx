@@ -3,8 +3,6 @@ import type { IssueCandidatesTarget } from "@t3tools/client-runtime/state/issues
 import {
   ISSUE_CANDIDATES_QUERY_MAX_LENGTH,
   type EnvironmentId,
-  type IssueInvolvement,
-  type IssueListState,
   type ProjectId,
 } from "@t3tools/contracts";
 import { FolderGit2Icon, LayersIcon, ListFilterIcon, TagIcon, UserIcon } from "lucide-react";
@@ -31,11 +29,7 @@ import { useDebouncedValue } from "~/state/queries";
 
 import { ProjectFavicon, type ProjectFaviconProject } from "../ProjectFavicon";
 
-import {
-  PullRequestFilterRadioSubmenu,
-  pullRequestProjectKey,
-  type PullRequestFilterOption,
-} from "../pullRequest/PullRequestListFilters";
+import { pullRequestProjectKey } from "../pullRequest/PullRequestListFilters";
 import { pullRequestLabelColor } from "../pullRequest/pullRequestList.logic";
 import {
   issueFilterAssigneeChoices,
@@ -43,14 +37,7 @@ import {
   matchesIssueFilterQuery,
 } from "./IssueListFilterPickers.logic";
 
-/** Every issue list filter behind one button, as the pull request page keeps its own. */
 export function IssueFiltersMenu(props: {
-  state: IssueListState;
-  stateOptions: ReadonlyArray<PullRequestFilterOption<IssueListState>>;
-  onState: (state: IssueListState) => void;
-  involvement: IssueInvolvement;
-  involvementOptions: ReadonlyArray<PullRequestFilterOption<IssueInvolvement>>;
-  onInvolvement: (involvement: IssueInvolvement) => void;
   scopes: ReadonlyArray<IssueCandidatesTarget>;
   labels: ReadonlyArray<string>;
   onLabels: (labels: ReadonlyArray<string>) => void;
@@ -62,20 +49,14 @@ export function IssueFiltersMenu(props: {
 }) {
   const gt = useGT();
   const [open, setOpen] = useState(false);
-  const count = [
-    props.state !== "open",
-    props.involvement !== "all",
-    props.hiddenProjects.size > 0,
-    props.assignee,
-    ...props.labels,
-  ].filter(Boolean).length;
+  const count = [props.hiddenProjects.size > 0, props.assignee, ...props.labels].filter(
+    Boolean,
+  ).length;
   // Read when the menu opens, not with every listing: one request per scope.
   const scopes = open ? props.scopes : [];
   return (
     <Menu onOpenChange={setOpen}>
-      <MenuTrigger
-        render={<Button variant="segmented" size="compact" data-active={count > 0 || undefined} />}
-      >
+      <MenuTrigger render={<Button variant={count > 0 ? "secondary" : "outline"} />}>
         <ListFilterIcon />
         <span>
           <T>Filters</T>
@@ -87,18 +68,6 @@ export function IssueFiltersMenu(props: {
         ) : null}
       </MenuTrigger>
       <MenuPopup align="end" side="bottom">
-        <PullRequestFilterRadioSubmenu
-          label={gt({ context: "issue state filter" })`State`}
-          value={props.state}
-          options={props.stateOptions}
-          onChange={props.onState}
-        />
-        <PullRequestFilterRadioSubmenu
-          label={gt`Involvement`}
-          value={props.involvement}
-          options={props.involvementOptions}
-          onChange={props.onInvolvement}
-        />
         {props.projects.length > 0 || props.hiddenProjects.size > 0 ? (
           <ProjectsSubmenu searchable={props.projects.length > PROJECT_SEARCH_THRESHOLD}>
             <MenuSubTrigger>
@@ -119,7 +88,7 @@ export function IssueFiltersMenu(props: {
             </MenuSubPopup>
           </ProjectsSubmenu>
         ) : null}
-        <MenuSeparator />
+        {props.projects.length > 0 || props.hiddenProjects.size > 0 ? <MenuSeparator /> : null}
         <MenuPrimitive.FilterProvider filter={null}>
           <MenuSub>
             <MenuSubTrigger>

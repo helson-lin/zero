@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { EnvironmentId, ProjectId } from "@t3tools/contracts";
 
-import { issueListTargets } from "./issuesSearch.logic";
+import { issueListTargets, issuesSearchFromUrl } from "./issuesSearch.logic";
 
 describe("issueListTargets", () => {
   it("leaves hidden projects out and skips an environment with every project hidden", () => {
@@ -30,5 +30,14 @@ describe("issueListTargets", () => {
       { environmentId: laptop, input },
       { environmentId: vps, input },
     ]);
+  });
+});
+
+describe("issuesSearchFromUrl", () => {
+  it("preserves valid groupBy values and drops invalid ones", () => {
+    expect(issuesSearchFromUrl({ groupBy: "host" }).groupBy).toBe("host");
+    expect(issuesSearchFromUrl({ groupBy: "none" }).groupBy).toBe("none");
+    expect(issuesSearchFromUrl({ groupBy: "repository" }).groupBy).toBe("repository");
+    expect(issuesSearchFromUrl({ groupBy: "invalid" }).groupBy).toBeUndefined();
   });
 });

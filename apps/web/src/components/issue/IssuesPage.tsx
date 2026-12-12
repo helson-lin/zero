@@ -5,10 +5,12 @@ import {
   holdIssuePages,
   issueCursorsForHost,
   issueMoreFailureForHost,
+  issueOrder,
   issueFilterScopes,
   issueTrackerKey,
   createIssuePageRereader,
   type HeldIssuePage,
+  type EnvironmentIssueEntry,
 } from "@t3tools/client-runtime/issue-list";
 import { issueTrackerDetailText } from "@t3tools/client-runtime/state/issue-trackers";
 import { issueEntryKey } from "@t3tools/client-runtime/state/issues";
@@ -29,6 +31,7 @@ import {
   AtSignIcon,
   CalendarArrowDownIcon,
   CircleCheckIcon,
+  CircleAlertIcon,
   ClockIcon,
   LayersIcon,
   PenLineIcon,
@@ -65,7 +68,6 @@ import { PullRequestDetailPanel } from "~/components/pullRequest/PullRequestDeta
 import { PullRequestMarkdownPanelContext } from "~/components/pullRequest/PullRequestMarkdown";
 import { PullRequestListGhost } from "~/components/pullRequest/PullRequestGhosts";
 import {
-  PullRequestFilterOptionIcon,
   pullRequestProjectKey,
   PullRequestSearchInput,
   type PullRequestFilterOption,
@@ -80,8 +82,20 @@ import { PullRequestCompactFilterMenu } from "../pullRequest/PullRequestCompactF
 import { PullRequestsUnavailableState } from "~/components/pullRequest/PullRequestsUnavailableState";
 import { RightPanelTabs, type RightPanelTabsHandle } from "~/components/RightPanelTabs";
 import { WorkspaceBreadcrumb, WorkspaceBreadcrumbItem } from "~/components/WorkspaceBreadcrumb";
-import { WorkspacePageContainer } from "~/components/WorkspacePageContainer";
+import { ScrollArea } from "~/components/ui/scroll-area";
 import { WorkspacePageHeader } from "~/components/WorkspacePageHeader";
+import {
+  WORKSPACE_LIST_CONTENT,
+  WORKSPACE_LIST_HEADER,
+  WorkspaceListCount,
+  WorkspaceListFilterChips,
+  WorkspaceListGroup,
+  WorkspaceListGroupingMenu,
+  WorkspaceListScopeBar,
+  WorkspaceListSegments,
+  WorkspaceListToolbar,
+} from "~/components/WorkspaceListLayout";
+import { groupWorkspaceRows } from "../workspaceListGrouping";
 import { PanelLayoutControls } from "~/components/chat/PanelLayoutControls";
 import { Button } from "~/components/ui/button";
 import {
@@ -92,7 +106,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "~/components/ui/empty";
-import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "~/components/ui/menu";
+import { Popover, PopoverPopup, PopoverTitle, PopoverTrigger } from "~/components/ui/popover";
 import { SidebarInset } from "~/components/ui/sidebar";
 import { isCommandPaletteOpen } from "~/commandPaletteBus";
 import { isElectron } from "~/env";
@@ -353,7 +367,9 @@ export function IssuesPage() {
           ]),
         )
       : held;
-  const groups = groupIssues(shown, debouncedQuery, projects, search.order ?? "updated");
+  const grouping = search.groupBy ?? "repository";
+  const order = search.order ?? "updated";
+  const groups = groupIssues(shown, debouncedQuery, projects, order);
   const filterScopes = issueFilterScopes(
     shown,
     projects.filter((project) => !hiddenProjects.has(pullRequestProjectKey(project))),
@@ -376,6 +392,7 @@ export function IssuesPage() {
       ...(merged.label?.length ? { label: merged.label } : {}),
       ...(merged.assignee ? { assignee: merged.assignee } : {}),
       ...(merged.order ? { order: merged.order } : {}),
+      ...(merged.groupBy && merged.groupBy !== "repository" ? { groupBy: merged.groupBy } : {}),
       ...(merged.selectedEnvironmentId
         ? { selectedEnvironmentId: merged.selectedEnvironmentId }
         : {}),
@@ -560,7 +577,34 @@ export function IssuesPage() {
   // Every writable scope the workspace has, for the composer.
 
   const showTracker = groups.length > 1;
+  const unavailableTrackers = groups.filter((group) => !group.tracker.configured);
+  const resultCount = groups.reduce((count, group) => count + group.rows.length, 0);
   const noneAnswered = list.answers.length === 0;
+
+  const renderRows = (rows: readonly EnvironmentIssueEntry[], showRepository: boolean) =>
+    rows.map((row) => (
+      <IssueRow
+        key={`${row.environmentId}:${issueEntryKey(row)}`}
+        entry={row}
+        selected={row === panelListEntry}
+        showScope={showRepository}
+        showTracker={showTracker && grouping === "none"}
+        {...(capableEnvironments.length > 1 && environmentLabels.has(row.environmentId)
+          ? { environmentLabel: environmentLabels.get(row.environmentId) }
+          : {})}
+        onSelect={selectEntry}
+        onIntent={prefetchEntry}
+      />
+    ));
+  const orderedRows =
+    grouping === "host" ? [] : groups.flatMap((group) => group.rows).sort(issueOrder(order));
+  const repositoryGroups =
+    grouping === "repository"
+      ? groupWorkspaceRows(orderedRows, (row) => ({
+          key: `${issueTrackerKey(row)}/${row.scope.toLowerCase()}`,
+          label: showTracker ? `${row.scope} · ${row.host}` : row.scope,
+        }))
+      : [];
 
   const listBody: ReactNode = !issuesSupported ? (
     <PullRequestsUnavailableState
@@ -606,7 +650,7 @@ export function IssuesPage() {
       </EmptyHeader>
     </Empty>
   ) : (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-3">
       {list.error ? (
         <div className="flex items-center justify-between gap-3 rounded-lg border border-warning/30 bg-warning-surface px-3 py-2 text-xs">
           <span>
@@ -619,68 +663,70 @@ export function IssuesPage() {
           </Button>
         </div>
       ) : null}
+      {grouping === "repository" ? (
+        repositoryGroups.map((group) => (
+          <WorkspaceListGroup
+            key={group.key}
+            label={
+              <>
+                <span className="min-w-0 flex-1 truncate">{group.label}</span>
+                <WorkspaceListCount count={group.entries.length} />
+              </>
+            }
+          >
+            {renderRows(group.entries, false)}
+          </WorkspaceListGroup>
+        ))
+      ) : grouping === "none" && orderedRows.length > 0 ? (
+        <WorkspaceListGroup>{renderRows(orderedRows, true)}</WorkspaceListGroup>
+      ) : null}
+      {grouping !== "host" &&
+      resultCount === 0 &&
+      groups.some((group) => group.tracker.configured && group.errors.length === 0) ? (
+        <WorkspaceListGroup>
+          <p className="px-3 py-3 text-sm text-muted-foreground">
+            {debouncedQuery ? <T>Nothing matches that.</T> : <T>No issues under these filters.</T>}
+          </p>
+        </WorkspaceListGroup>
+      ) : null}
       {groups.map((group) => {
         const presentation = issueTrackerPresentation(group.tracker.tracker);
         const showScope = new Set(group.rows.map((row) => row.scope.toLowerCase())).size > 1;
-        return (
-          <section key={issueTrackerKey(group.tracker)} className="flex flex-col gap-1">
-            <h2 className="flex min-w-0 items-center gap-1.5 whitespace-nowrap px-3 text-xs font-medium text-muted-foreground">
-              <presentation.Icon aria-hidden className="size-3.5 shrink-0" />
-              <span className="shrink-0">{presentation.providerName}</span>
-              <span className="min-w-0 truncate font-normal">
-                {presentation.providerName.toLowerCase() !== group.tracker.host
-                  ? `· ${group.tracker.host} `
-                  : null}
-                ·{" "}
-                {gt`${plural(
-                  { count: group.tracker.projectCount },
-                  {
-                    one: part`${{ count: group.tracker.projectCount }} project`,
-                    other: part`${{ count: group.tracker.projectCount }} projects`,
-                  },
-                )}`}
-              </span>
-            </h2>
-            {!group.tracker.configured ? (
-              <p className="px-3 text-sm text-muted-foreground">
-                {group.tracker.detail === null
-                  ? gt`This tracker cannot be read right now.`
-                  : issueTrackerDetailText(group.tracker.detail, resolve)}
-              </p>
-            ) : null}
-            {group.errors.map((error) => (
-              <p
-                key={`${error.environmentId}:${error.projectTitle}`}
-                className="px-3 text-xs text-destructive"
-              >
-                {error.projectTitle}: {error.message}
+        const errorsByMessage = new Map<string, Set<string>>();
+        for (const error of group.errors) {
+          if (!group.tracker.configured && error.message === group.tracker.detail) continue;
+          const names = errorsByMessage.get(error.message) ?? new Set<string>();
+          names.add(error.projectTitle);
+          errorsByMessage.set(error.message, names);
+        }
+        if (!group.tracker.configured && group.rows.length === 0 && group.more.length === 0) {
+          return null;
+        }
+        if (grouping !== "host" && errorsByMessage.size === 0 && group.more.length === 0) {
+          return null;
+        }
+        const trackerLabel = (
+          <span className="flex min-w-0 flex-1 items-center gap-2">
+            <presentation.Icon aria-hidden className="size-3.5 shrink-0" />
+            <span className="truncate">
+              {presentation.providerName}
+              {presentation.providerName.toLowerCase() !== group.tracker.host
+                ? ` · ${group.tracker.host}`
+                : null}
+            </span>
+          </span>
+        );
+        const trackerMessages = (
+          <>
+            {[...errorsByMessage].map(([message, names]) => (
+              <p key={message} className="px-3 py-2 text-xs text-destructive">
+                {[...names].join(", ")}: {message}
               </p>
             ))}
-            {group.tracker.configured && group.rows.length === 0 && group.errors.length === 0 ? (
-              <p className="px-3 text-sm text-muted-foreground">
-                {debouncedQuery ? (
-                  <T>Nothing matches that.</T>
-                ) : (
-                  <T>No issues under these filters.</T>
-                )}
-              </p>
-            ) : null}
-            {group.rows.map((row) => {
-              return (
-                <IssueRow
-                  key={`${row.environmentId}:${issueEntryKey(row)}`}
-                  entry={row}
-                  selected={row === panelListEntry}
-                  showScope={showScope}
-                  showTracker={showTracker}
-                  {...(capableEnvironments.length > 1 && environmentLabels.has(row.environmentId)
-                    ? { environmentLabel: environmentLabels.get(row.environmentId) }
-                    : {})}
-                  onSelect={selectEntry}
-                  onIntent={prefetchEntry}
-                />
-              );
-            })}
+          </>
+        );
+        const continuation = (
+          <>
             {group.more.map((environmentId) => {
               const page = held.get(environmentId);
               const moreFailure = page ? issueMoreFailureForHost(page, group.tracker.host) : null;
@@ -707,9 +753,50 @@ export function IssuesPage() {
                 </Fragment>
               );
             })}
-          </section>
+          </>
+        );
+        const key = issueTrackerKey(group.tracker);
+        if (grouping !== "host") {
+          return (
+            <div key={key} className="flex flex-col rounded-lg border border-border/60">
+              {trackerMessages}
+              <div className="flex min-h-8 flex-wrap items-center gap-x-2 px-3 text-xs text-muted-foreground">
+                {trackerLabel}
+                {continuation}
+              </div>
+            </div>
+          );
+        }
+        return (
+          <WorkspaceListGroup
+            key={key}
+            label={
+              <>
+                {trackerLabel}
+                <WorkspaceListCount count={group.rows.length} />
+              </>
+            }
+          >
+            {trackerMessages}
+            {group.tracker.configured && group.rows.length === 0 && group.errors.length === 0 ? (
+              <p className="px-3 py-3 text-sm text-muted-foreground">
+                {debouncedQuery ? (
+                  <T>Nothing matches that.</T>
+                ) : (
+                  <T>No issues under these filters.</T>
+                )}
+              </p>
+            ) : null}
+            {renderRows(group.rows, showScope)}
+            {continuation}
+          </WorkspaceListGroup>
         );
       })}
+      {unavailableTrackers.length > 0 ? (
+        <div className="rounded-xl border border-dashed border-border px-3 py-2.5 text-xs text-muted-foreground">
+          <TrackerUnavailableDetails groups={unavailableTrackers} />
+        </div>
+      ) : null}
     </div>
   );
 
@@ -723,7 +810,7 @@ export function IssuesPage() {
           <WorkspacePageHeader
             electron={isElectron}
             reserveNativeControls={!rightPanelState.isOpen}
-            className="relative bg-background"
+            className={WORKSPACE_LIST_HEADER}
           >
             <WorkspaceBreadcrumb ariaLabel={gt`Issues breadcrumb`}>
               <WorkspaceBreadcrumbItem current>
@@ -732,11 +819,43 @@ export function IssuesPage() {
                 </h1>
               </WorkspaceBreadcrumbItem>
             </WorkspaceBreadcrumb>
+            {groups.length > 0 ? <WorkspaceListCount count={resultCount} /> : null}
             <div className="min-w-0 flex-1" />
             <div
               className="flex items-center gap-1 [-webkit-app-region:no-drag]"
               data-workspace-titlebar-controls
             >
+              {unavailableTrackers.length > 0 ? (
+                <Popover>
+                  <PopoverTrigger
+                    render={<Button size="xs" variant="warning-outline" />}
+                    aria-label={gt`Unavailable trackers`}
+                  >
+                    <CircleAlertIcon aria-hidden />
+                    <span className="hidden @xl/issue-list:inline">
+                      <T>Unavailable trackers</T>
+                    </span>
+                    <span className="tabular-nums">{unavailableTrackers.length}</span>
+                  </PopoverTrigger>
+                  <PopoverPopup align="end" width="md">
+                    <PopoverTitle>
+                      <T>Unavailable trackers</T>
+                    </PopoverTitle>
+                    <div className="mt-2 text-xs text-muted-foreground">
+                      <TrackerUnavailableDetails groups={unavailableTrackers} />
+                    </div>
+                  </PopoverPopup>
+                </Popover>
+              ) : null}
+              <Button
+                size="icon-sm"
+                variant="ghost-muted"
+                aria-label={gt`Refresh issues`}
+                onClick={list.refresh}
+                disabled={list.isPending}
+              >
+                <RefreshIcon size="sm" refreshing={list.isPending} />
+              </Button>
               <PanelLayoutControls
                 showTerminalControl={false}
                 showThreadPanelControl={false}
@@ -757,10 +876,24 @@ export function IssuesPage() {
             </div>
           </WorkspacePageHeader>
 
-          <div className="topbar-scroll-fade scrollbar-gutter-both min-h-0 flex-1 overflow-y-auto">
-            <WorkspacePageContainer width="expanded" className="min-h-full gap-4">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-                <div className="min-w-0 basis-full @2xl/issue-list:min-w-48 @2xl/issue-list:basis-0 @2xl/issue-list:flex-1">
+          <ScrollArea className="min-h-0 flex-1" radius="none" focusRing={false}>
+            <div className={WORKSPACE_LIST_CONTENT}>
+              <WorkspaceListScopeBar>
+                <WorkspaceListSegments
+                  label={gt`Filter by involvement`}
+                  value={search.who}
+                  options={resolveFilterOptions(INVOLVEMENT_TABS, resolve)}
+                  onChange={(who) => updateSearch({ who })}
+                />
+                <WorkspaceListSegments
+                  label={gt`Filter by state`}
+                  value={search.status}
+                  options={resolveFilterOptions(STATE_TABS, resolve)}
+                  onChange={(status) => updateSearch({ status })}
+                />
+              </WorkspaceListScopeBar>
+              <WorkspaceListToolbar
+                search={
                   <PullRequestSearchInput
                     value={search.q ?? ""}
                     label={gt`Search issues`}
@@ -772,78 +905,88 @@ export function IssuesPage() {
                     onChange={(q) => updateSearch({ q: q || undefined })}
                     onSubmit={(q) => updateSearch({ q: q || undefined })}
                   />
-                </div>
-                <div className="flex min-w-0 flex-1 items-center gap-1.5 @2xl/issue-list:flex-none">
-                  <div className="flex min-w-0 flex-wrap items-center gap-0.5 rounded-lg bg-input/40 p-0.5">
-                    <PullRequestCompactFilterMenu
-                      segmented
-                      label={gt`Sort issues`}
-                      triggerIcon={<ArrowDownUpIcon aria-hidden />}
-                      triggerLabel={gt({ context: "verb, button that sorts a list" })`Sort`}
-                      active={search.order === "created"}
-                      value={search.order ?? "updated"}
-                      options={resolveFilterOptions(SORT_OPTIONS, resolve)}
-                      onChange={(order) =>
-                        updateSearch({ order: order === "created" ? "created" : undefined })
-                      }
-                    />
-                    <IssueFiltersMenu
-                      state={search.status}
-                      stateOptions={resolveFilterOptions(STATE_TABS, resolve)}
-                      onState={(status) => updateSearch({ status })}
-                      involvement={search.who}
-                      involvementOptions={resolveFilterOptions(INVOLVEMENT_TABS, resolve)}
-                      onInvolvement={(who) => updateSearch({ who })}
-                      scopes={filterScopes}
-                      labels={search.label ?? []}
-                      onLabels={(label) => updateSearch({ label })}
-                      assignee={search.assignee}
-                      onAssignee={(assignee) => updateSearch({ assignee })}
-                      projects={filterProjects}
-                      hiddenProjects={hiddenProjects}
-                      onHiddenProjects={(hideProjects) => updateSearch({ hideProjects })}
-                    />
-                    <SavedViewsMenu
-                      kind={ISSUE_SAVED_VIEWS}
-                      preferences={search}
-                      onApply={(view) =>
-                        // Explicit clears replace the old list scope; the selected issue stays open.
-                        updateSearch({
-                          who: view.who,
-                          status: view.status,
-                          hideProjects: view.hideProjects,
-                          host: view.host,
-                          q: view.q,
-                          label: view.label,
-                          assignee: view.assignee,
-                          order: view.order,
-                        })
-                      }
-                    />
-                    {hostOptions.length > 1 ? (
-                      <FilterMenu
-                        label={gt`Filter by tracker`}
-                        value={search.host ?? ""}
-                        options={hostOptions}
-                        onChange={(host) => updateSearch({ host: host || undefined })}
-                      />
-                    ) : null}
-                  </div>
-                  <Button
-                    size="icon"
-                    variant="ghost-muted"
-                    className="ms-auto @2xl/issue-list:ms-0"
-                    aria-label={gt`Refresh issues`}
-                    onClick={list.refresh}
-                    disabled={list.isPending}
-                  >
-                    <RefreshIcon size="sm" refreshing={list.isPending} />
-                  </Button>
-                </div>
-              </div>
+                }
+              >
+                <WorkspaceListGroupingMenu
+                  value={grouping}
+                  options={["repository", "host", "none"]}
+                  onChange={(groupBy) =>
+                    updateSearch({ groupBy: groupBy === "repository" ? undefined : groupBy })
+                  }
+                />
+                <PullRequestCompactFilterMenu
+                  label={gt`Sort issues`}
+                  triggerIcon={<ArrowDownUpIcon aria-hidden />}
+                  triggerLabel={gt({ context: "verb, button that sorts a list" })`Sort`}
+                  active={search.order === "created"}
+                  value={search.order ?? "updated"}
+                  options={resolveFilterOptions(SORT_OPTIONS, resolve)}
+                  onChange={(order) =>
+                    updateSearch({ order: order === "created" ? "created" : undefined })
+                  }
+                />
+                <IssueFiltersMenu
+                  scopes={filterScopes}
+                  labels={search.label ?? []}
+                  onLabels={(label) => updateSearch({ label })}
+                  assignee={search.assignee}
+                  onAssignee={(assignee) => updateSearch({ assignee })}
+                  projects={filterProjects}
+                  hiddenProjects={hiddenProjects}
+                  onHiddenProjects={(hideProjects) => updateSearch({ hideProjects })}
+                />
+                <SavedViewsMenu
+                  kind={ISSUE_SAVED_VIEWS}
+                  preferences={search}
+                  onApply={(view) =>
+                    // Explicit clears replace the old list scope; the selected issue stays open.
+                    updateSearch({
+                      who: view.who,
+                      status: view.status,
+                      hideProjects: view.hideProjects,
+                      host: view.host,
+                      q: view.q,
+                      label: view.label,
+                      assignee: view.assignee,
+                      order: view.order,
+                      groupBy: view.groupBy,
+                    })
+                  }
+                />
+                {hostOptions.length > 2 || search.host !== undefined ? (
+                  <PullRequestCompactFilterMenu
+                    label={gt`Filter by tracker`}
+                    active={search.host !== undefined}
+                    value={search.host ?? ""}
+                    options={hostOptions}
+                    onChange={(host) => updateSearch({ host: host || undefined })}
+                  />
+                ) : null}
+              </WorkspaceListToolbar>
+              <WorkspaceListFilterChips
+                filters={[
+                  ...[...new Set(search.label)].map((label) => ({
+                    label,
+                    removeLabel: gt`Remove label ${{ label }}`,
+                    onRemove: () => {
+                      const next = search.label?.filter((value) => value !== label);
+                      updateSearch({ label: next?.length ? next : undefined });
+                    },
+                  })),
+                  ...(search.assignee === undefined
+                    ? []
+                    : [
+                        {
+                          label: search.assignee,
+                          removeLabel: gt`Remove assignee filter`,
+                          onRemove: () => updateSearch({ assignee: undefined }),
+                        },
+                      ]),
+                ]}
+              />
               {listBody}
-            </WorkspacePageContainer>
-          </div>
+            </div>
+          </ScrollArea>
         </div>
 
         {presence.present &&
@@ -962,46 +1105,42 @@ export function IssuesPage() {
   );
 }
 
-function FilterMenu<Value extends string>({
-  label,
-  value,
-  options,
-  onChange,
+function TrackerUnavailableDetails({
+  groups,
 }: {
-  label: string;
-  value: Value;
-  options: ReadonlyArray<PullRequestFilterOption<Value>>;
-  onChange: (value: Value) => void;
+  groups: ReadonlyArray<ReturnType<typeof groupIssues>[number]>;
 }) {
-  const current = options.find((option) => option.value === value) ?? options[0];
-  if (!current) return null;
+  const gt = useGT();
+  const resolve = useMessages();
   return (
-    <Menu>
-      <MenuTrigger
-        aria-label={`${label}: ${current.label}`}
-        render={
-          <Button variant="segmented" size="compact" data-active={value !== "" || undefined} />
-        }
-      >
-        <PullRequestFilterOptionIcon option={current} />
-        <span className="max-w-40 truncate">{current.label}</span>
-      </MenuTrigger>
-      <MenuPopup align="start">
-        <MenuRadioGroup value={value} onValueChange={(next) => onChange(next as Value)}>
-          {options.map((option) => (
-            <MenuRadioItem
-              key={option.value}
-              value={option.value}
-              disabled={option.unavailable !== undefined}
-            >
-              <span className="flex min-w-0 items-center gap-2">
-                <PullRequestFilterOptionIcon option={option} />
-                <span className="min-w-0 flex-1 truncate">{option.label}</span>
-              </span>
-            </MenuRadioItem>
-          ))}
-        </MenuRadioGroup>
-      </MenuPopup>
-    </Menu>
+    <ul className="space-y-2">
+      {groups.map(({ tracker, errors }) => {
+        const { providerName } = issueTrackerPresentation(tracker.tracker);
+        const messages = new Set(errors.map((error) => error.message));
+        if (tracker.detail !== null) messages.add(tracker.detail);
+        const count = tracker.projectCount;
+        return (
+          <li key={issueTrackerKey(tracker)} className="space-y-0.5">
+            <p className="font-medium text-foreground">
+              {providerName}
+              {providerName.toLowerCase() !== tracker.host ? ` · ${tracker.host}` : null}
+              {" · "}
+              {gt`${plural({ count }, { one: part`${{ count }} project`, other: part`${{ count }} projects` })}`}
+            </p>
+            {messages.size === 0 ? (
+              <p>
+                <T>This tracker cannot be read right now.</T>
+              </p>
+            ) : (
+              [...messages].map((message) => (
+                <p key={message} className="break-words">
+                  {issueTrackerDetailText(message, resolve)}
+                </p>
+              ))
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }

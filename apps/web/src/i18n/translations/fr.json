@@ -6819,6 +6819,7 @@
   "6e63446be265174c": "Ouvrir les tickets",
   "eeb7967e3f910062": "Utiliser Zero dans une autre app (MCP)",
   "c4a57796810f295b": "Ouvrir les workflows",
+  "9761a7e659ae0748": "Nouveau workflow",
   "cb786d50180baabf": "Ouvrir l’utilisation",
   "43bf8f748f083289": "Activer la zone de travail suivante",
   "b67bb846c01caafa": "Activer la zone de travail précédente",
@@ -8551,6 +8552,11 @@
   "cbbd08753f9cc234": ["Fermer le terminal (", ["shortcut"], ")"],
   "c058cbab7f260701": "Fermer le terminal",
   "9b1326a11cfe3308": "Pas encore de session de terminal pour ce fil.",
+  "fb7c965bab9e01e1": "Par dépôt",
+  "bb084b05e4a33159": "Par hôte",
+  "65482d99124d52af": "Sans regroupement",
+  "222987ddb84639e7": "Par participation",
+  "28d23542208e4714": "Regrouper les résultats",
   "f49a87f1d9610d58": "S’exécute au démarrage d’un fil dans un worktree et à la restauration de son dossier",
   "98afc858aabb8604": "S’exécute à la suppression du worktree d’un fil",
   "7e8476e7306acabe": "Autoriser ce projet à exécuter ses commandes de worktree ?",
@@ -13094,8 +13100,6 @@
   "54420465784bb1bd": "Charger les commentaires plus anciens",
   "a315f1af55e1949b": "Impossible de charger les commentaires.",
   "9d82ebf35bfb4043": "Rien ne s’est encore passé ici.",
-  "72676bb6ee0259c2": "État",
-  "b41dac24853bef0c": "Participation",
   "5bcb1854d06fdb27": [["hidden"], " masqués"],
   "e339f34bb2e4ad66": "Tous",
   "2b234896c0ffea22": [
@@ -13147,6 +13151,18 @@
   "29d8b88c443dab1f": "Mises à jour récemment",
   "b09ad1ea73a1d76c": "Plus récents",
   "ee07a37a7d4fa36f": "Le chargement de la page suivante a échoué.",
+  "487e4bdd845ad99f": "Fil d’Ariane des tickets",
+  "b556f18aab29ed5a": "Outils de suivi indisponibles",
+  "bae60e3f04d27020": "Actualiser les tickets",
+  "d1e2a4e443e39c86": "Sélectionnez d’abord un ticket",
+  "f2fd6e03515d9abc": "Filtrer par participation",
+  "4414a8cc89aee2a4": "Filtrer par état",
+  "e680f3baa388d993": "Rechercher des tickets",
+  "259ecde6f0782070": "Trier les tickets",
+  "690ededdfdb226e2": "Trier",
+  "05853523f71247da": "Filtrer par gestionnaire de tickets",
+  "c363d5f79223d724": ["Retirer l’étiquette ", ["label"]],
+  "64817dd4da856a0f": "Retirer le filtre de responsable",
   "2efc3a752cd1f1d3": [
     [
       "count",
@@ -13157,14 +13173,6 @@
       }
     ]
   ],
-  "66f919cd9fe92841": "Ce gestionnaire de tickets ne peut pas être lu pour le moment.",
-  "487e4bdd845ad99f": "Fil d’Ariane des tickets",
-  "d1e2a4e443e39c86": "Sélectionnez d’abord un ticket",
-  "e680f3baa388d993": "Rechercher des tickets",
-  "259ecde6f0782070": "Trier les tickets",
-  "690ededdfdb226e2": "Trier",
-  "05853523f71247da": "Filtrer par gestionnaire de tickets",
-  "bae60e3f04d27020": "Actualiser les tickets",
   "df23678c28c56593": "Tous les projets sont masqués",
   "2ccf231996dc89c2": "Aucun gestionnaire de tickets à lire",
   "ffdb63a22901a1fa": "Ajoutez un projet dont le remote est sur un gestionnaire de tickets pris en charge.",
@@ -13179,6 +13187,8 @@
   "50d0eefcbc70f840": "Aucun ticket avec ces filtres.",
   "c9cae7bac5f42342": "Charger plus",
   "54f59582f641cbaf": "Tickets",
+  "2d9e7431743c70a5": "Outils de suivi indisponibles",
+  "0de9e9ab6fe3bb66": "Cet outil de suivi ne peut pas être consulté pour le moment.",
   "5e187b57c02408b8": "Tickets qui me sont assignés",
   "d10b9053652c352a": "App",
   "e97ae06dbdd1bb66": "Accès",
@@ -14877,7 +14887,6 @@
       }
     ]
   ],
-  "fe4d961437e66da1": "État",
   "336454176dc64618": "Brouillon",
   "724d858915fac684": "Revue",
   "0437621fc311ddec": "Vérifications",
@@ -15540,10 +15549,6 @@
       }
     ]
   ],
-  "ccf87bd521a6262a": "Portée des pull requests",
-  "4414a8cc89aee2a4": "Filtrer par état",
-  "f2fd6e03515d9abc": "Filtrer par participation",
-  "e6ba20b59a594ac7": "Filtrer par hôte",
   "47d7e9df6c3317f4": "Fil d’Ariane des pull requests",
   "d30468c73618914d": "Filtrer par fournisseur",
   "ab01f9bb26df7457": "Tous",
@@ -22761,6 +22766,49 @@
   "31d67745f32ff01e": "7 jours",
   "034099202926ab1d": "30 jours",
   "c641e18bae73f231": "90 jours",
+  "cf3c1fbb03c5795f": "Aucun projet (à définir plus tard)",
+  "582a21c2e85e1008": "Agent planifié",
+  "541f9a6bfecbbc5a": "Exécuter un agent selon un planning pour des revues ou des résumés",
+  "f3b9179c11cc6418": "Pipeline d’approbation",
+  "01c4a9fd8c1f8972": "Exécuter d’abord des vérifications, puis attendre votre approbation",
+  "cf9a789fa9f329a3": "Webhook d’événement",
+  "a4b6581368a1e899": "Déclencher automatiquement à partir d’un webhook entrant",
+  "5307d95c72e5426e": "TypeScript vide",
+  "7dae6dc7e265e141": "Démarrer avec une structure minimale et ouvrir l’éditeur",
+  "1aba15d288267a0f": "Tous les jours",
+  "d1a4bc08377537c4": "Jours ouvrés",
+  "4a1a244bbe7dfc07": "Saisissez un nom de workflow.",
+  "d18148acc9d9ad81": "Utilisez des lettres, des chiffres, des tirets bas ou des tirets pour le nom du workflow.",
+  "143c77e1e5ceb3c9": [
+    ["file"],
+    " existe déjà. Choisissez un autre nom ou modifiez-le dans Définitions."
+  ],
+  "e3eb26868ec03f73": "Saisissez une heure ou un intervalle valide.",
+  "db28cff1bf12d78d": "Impossible de créer le workflow",
+  "a35e203303a6dbf6": "Impossible de lire les fichiers de workflow",
+  "be14682c7770a486": "Modèle de départ",
+  "579aee6d3c03fabd": "Projet cible",
+  "7d0b77f5a0a6e80e": "Déclencheur",
+  "79c9709e46a90a89": "Unité d'intervalle",
+  "03ca4c88ecf876b3": "Décrivez ce que l’agent doit faire…",
+  "c50d455210682a28": "Nouveau workflow",
+  "ee99ef0957804c91": "Choisissez un modèle et un déclencheur ; les fichiers enregistrés se rechargent automatiquement",
+  "b7ebcd21f6de604f": "Ce serveur est configuré avec un seul fichier de workflow ; aucun fichier supplémentaire ne peut être créé ici.",
+  "2de9b2514c056d57": "Ouvrir les définitions",
+  "05e7f6e0db89fd1b": "Vous n’avez pas l’autorisation de créer ou de modifier les fichiers de définition de workflow.",
+  "faeb34b22635c263": "Voir les définitions",
+  "b4ef45bca39e78fe": "Modèle de départ",
+  "78831023c4acd5e5": "Nom du workflow",
+  "fc9bf7499bb981cc": "Projet cible",
+  "e24133653ed9d08f": "Aucun projet (à définir plus tard)",
+  "eee48a76a4db9371": "Déclencheur",
+  "2a17509ca7a7b200": "Toutes les",
+  "3e5a28c2f5c0adda": "Instructions (prompt de l’agent)",
+  "fc4d5ed54427d01c": "Masquer l’aperçu du code",
+  "430a549410320eea": "Afficher l’aperçu du code",
+  "3002dc1648e3cf39": "Modifier dans l’éditeur de code",
+  "a9259586993dea80": "Création…",
+  "2323238ba8880ad3": "Créer un workflow",
   "ce090394867122c2": "Quitter sans enregistrer ? Vos modifications de ce fichier seront perdues.",
   "b2b0196ed100a298": "Modifications non enregistrées",
   "e2c568e32501dd8e": "Enregistré et en service",
@@ -22770,7 +22818,6 @@
   "aa9de22e6979bf06": "Impossible d’enregistrer",
   "eb70fb86f07d8766": [["name"], " n’est pas connecté"],
   "afa988b92bfd930b": "Ses workflows réapparaissent quand il se reconnecte. Choisis un autre environnement pour voir ses exécutions.",
-  "a35e203303a6dbf6": "Impossible de lire les fichiers de workflow",
   "d06916c7f844b313": [
     "Supprimer ",
     ["file"],
@@ -22783,7 +22830,6 @@
   "b84ceb271c31d4d2": "Supprimé, mais ce qui s’exécute n’a pas encore suivi.",
   "26fbf055c91139cc": "Non supprimé. Rien n’a changé sur le serveur.",
   "975bae8637348e11": "Ces fichiers ne sont pas cohérents entre eux. Ce qui s’exécutait avant continue de s’exécuter.",
-  "f1b07f6969cbae2f": "Nom du fichier",
   "3a7cb50c01031bdc": "Ne définit aucun workflow",
   "40fb3e84f3a54aca": [
     "Ligne ",
@@ -22812,8 +22858,6 @@
     " ",
     "définit des workflows. Toute modification est prise en compte sans redémarrage."
   ],
-  "0c165251a06f10f1": "Nouveau fichier",
-  "8e97cf734b4463e7": "Créer",
   "2ec0d5108fd6cebe": "Aucun workflow pour l’instant. Créez le premier fichier ici ou demandez à un agent d’en écrire un dans ce dossier.",
   "5601350626e8cfe9": "Ne se charge pas",
   "83efb570f1e48e8a": "Impossible de charger les workflows",
@@ -22838,7 +22882,6 @@
       }
     ]
   ],
-  "ec677c11b82d92be": "Vues des workflows",
   "1165e8fad8e3e91d": "Rechercher des workflows",
   "5bacdcb0ddfb9c50": "Rechercher dans l'historique",
   "25de50b9b3a895eb": "Rechercher par nom, horaire ou statut…",
@@ -22849,36 +22892,10 @@
   "e55fd8b022f9e001": "En attente de la première exécution planifiée",
   "824ce6d82e91b64a": ["v", ["version"]],
   "678419f720a080d4": ["Modifier la planification de ", ["name"], " : ", ["schedule"]],
-  "9206c86551c74dc8": ["Voir les détails de ", ["name"]],
+  "ea8ffb3231be1db1": [["title"], " · ", ["status"]],
   "93a78c8e3616c66d": ["Ouvrir la définition de ", ["name"]],
   "eb3bbb778e1f929e": "Chargement des workflows…",
-  "6b90364915a3566d": "Exécutez des tâches d'agent selon un horaire ou à la demande",
-  "dcb1575416904873": [
-    "Planifiés ",
-    {
-      "t": "strong",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    },
-    " / ",
-    {
-      "i": 3,
-      "v": "v"
-    }
-  ],
-  "b33f03f83656cc71": [
-    "À traiter ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "faeb34b22635c263": "Voir les définitions",
   "ec92d79f1c134bdc": "Problème de définition du workflow",
-  "2de9b2514c056d57": "Ouvrir les définitions",
   "80f9d8b645e22010": [
     {
       "i": 1,
@@ -22887,22 +22904,33 @@
     " attend votre réponse"
   ],
   "ed656516c8fa073b": "D'autres exécutions en pause ou en attente doivent être examinées.",
-  "61e1f62a3bf8ac7f": "Voir les détails",
   "71d9508fc6ca1906": "Examiner",
-  "97574b07bd67579b": "Mes workflows",
-  "4fbd3406ce57b057": "Historique",
-  "e47e4d620dda9ffe": "Cliquez sur un horaire pour modifier l'heure de déclenchement",
+  "74502ceff6a1ef8d": [
+    "Planifiés",
+    " ",
+    {
+      "t": "strong",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    },
+    "/",
+    {
+      "i": 3,
+      "v": "v"
+    }
+  ],
   "5d1d588012e70b8d": "Workflow",
-  "9878ab33d1a2c270": "Planification (cliquer pour modifier)",
-  "2cfb3ec683dc6b58": "Dernier statut",
+  "36e5c74996929451": "Déclencheur / planification (cliquer pour modifier)",
+  "f54a99398b0460d1": "Exécutions récentes et état",
   "8fd76fb760f07d7b": "Actions",
   "1b3bb1880b200183": "Aucun workflow défini",
-  "184434d669acb871": "Créez votre premier fichier de définition pour lancer un workflow manuellement ou selon un horaire.",
-  "2323238ba8880ad3": "Créer un workflow",
+  "928e61d7d0469f08": "Créez votre premier workflow à partir d’un modèle ou modifiez directement les fichiers de définition pour exécuter des tâches d’agent selon un planning ou à la demande.",
   "7af41fe4169615ed": "Aucun workflow correspondant",
   "03bf71fd05f7ddf1": "Essayez un autre mot-clé ou réinitialisez les filtres.",
   "9d67576540538403": "Réinitialiser",
-  "3aa2ab5897aa068f": "Planifier",
   "ddc73ef9b0b25d35": [
     "Prochaine : ",
     {
@@ -22920,8 +22948,7 @@
   "7fcdb4d7762fad1c": "À la demande · Cliquer pour planifier",
   "fac2f2cb668972e2": "Déclencheur d'événement · Modifier dans la définition",
   "92916d8bfa1904b1": "Aucune exécution",
-  "9a62beacbbc61b40": "Modifier l'horaire",
-  "f1a1d5bbe0c78854": "Code",
+  "df20d45c44c1d604": "Répondre",
   "747b7871bc536b00": "Workflow / Exécution",
   "d315e005f56ed5a4": "Début et durée",
   "204167c06dc9fb6e": "Statut",
@@ -22950,19 +22977,8 @@
       "v": "v"
     }
   ],
+  "9a62beacbbc61b40": "Modifier l'horaire",
   "3a374723d809ce08": "Voir le journal",
-  "30d755b5ba72fdf2": [
-    "Les planifications sont déclenchées par le serveur dans le fuseau horaire ",
-    {
-      "t": "strong",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    },
-    "."
-  ],
   "4ac409f8bf70ce6e": "Autres",
   "7d6347e616f3d1dd": "Impossible de charger les exécutions de workflow",
   "e9afc8b777d5ad22": "Cette exécution n’est pas ici",
@@ -23342,11 +23358,8 @@
   "5b89593fcd070edf": "peut-être bloquée",
   "f97cf2305f8913b0": "Déclenchement manuel",
   "df0717c400eaf43a": "Impossible d'enregistrer la planification",
-  "1aba15d288267a0f": "Tous les jours",
-  "d1a4bc08377537c4": "Jours ouvrés",
   "b3f11f03195b5d6b": "Hebdomadaire",
   "872a1bc7b17d41b2": "Fréquence",
-  "79c9709e46a90a89": "Unité d'intervalle",
   "6da517f01da97652": "Définir l'horaire",
   "1422b5bc48808d7b": "Modifier l'horaire",
   "54855490cb0825d9": "Ce workflow définit plusieurs déclencheurs. Gérez-les directement dans le fichier de définition.",
@@ -23390,16 +23403,19 @@
   "b51e94657ff345d9": "Chargement de l'éditeur…",
   "16f1a3f1b6ae2035": "Ce fil n’existe plus.",
   "4963c6955bddfb92": "Chargement du fil…",
+  "e2e34e4135c80ff1": "Workflow créé, mais il ne s’exécute pas encore.",
+  "62e1e499708d3529": "Workflow créé",
   "11dd359b78813cb2": "Fil d’Ariane des workflows",
   "c4591a69f9e9c90b": "Environment",
-  "1cc2901cea59419c": "Affichage des workflows",
-  "5a91caa9e89d9378": "Définitions",
+  "ec677c11b82d92be": "Vues des workflows",
   "97c2f81dfd3f97c7": "Les workflows sont désactivés",
   "6b3d4937bd201f1a": "Aucun environnement connecté",
   "1f4cbbe2dbf718ea": "Connectez un environnement pour voir ses exécutions de workflow.",
-  "bf25ea7a59cfa33d": "Vous attendent",
-  "ff20ebd6cbe36638": "Toutes les exécutions",
   "16f7df687349b399": "Définitions",
+  "bf25ea7a59cfa33d": "Vous attendent",
+  "4fbd3406ce57b057": "Historique",
+  "ff20ebd6cbe36638": "Toutes les exécutions",
+  "97574b07bd67579b": "Mes workflows",
   "f0a212aadfe1257b": "Chargement de l’éditeur…",
   "2400254d362de84d": "Chargement des exécutions de workflow…",
   "20f194e003885e95": [
