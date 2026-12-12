@@ -5,7 +5,7 @@ import { type AppModelOption } from "../../modelSelection";
 import { useGT, useMessages } from "gt-react";
 import { CircleAlertIcon } from "lucide-react";
 import { CompactComposerControlsMenu } from "./CompactComposerControlsMenu";
-import { ComposerControl } from "./ComposerControl";
+import { COMPOSER_FOOTER_PILL_BUTTON_CLASS, ComposerControl } from "./ComposerControl";
 import {
   ComposerFooterModeControls,
   ComposerModelPicker,
@@ -222,7 +222,7 @@ export function ComposerControlsBar(props: {
         MODEL_TRIGGER_STATES,
         composerControlsCollapsed
           ? "min-w-13 shrink text-xs!"
-          : "min-w-13 rounded-full border-border/55 bg-background/85 px-2.5 shadow-2xs hover:border-border hover:bg-background dark:border-white/8 dark:bg-white/4 dark:hover:border-white/14 dark:hover:bg-white/8",
+          : cn("min-w-13", COMPOSER_FOOTER_PILL_BUTTON_CLASS),
       )}
       triggerSuffix={effort.suffix}
       triggerDetail={effort.detail}

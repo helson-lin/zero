@@ -7,6 +7,11 @@ import { cn } from "~/lib/utils";
 
 export type ComposerControlSize = "sm" | "xs";
 
+export const COMPOSER_FOOTER_PILL_SURFACE_CLASS =
+  "rounded-full border border-foreground/5 bg-foreground/4 shadow-none hover:border-foreground/8 dark:border-white/5 dark:bg-white/6 dark:hover:border-white/10";
+
+export const COMPOSER_FOOTER_PILL_BUTTON_CLASS = `${COMPOSER_FOOTER_PILL_SURFACE_CLASS} px-2.5 hover:bg-foreground/8 dark:hover:bg-white/10`;
+
 function composerControlClassName(size: ComposerControlSize, className?: string) {
   return cn(
     "relative inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-(--control-radius) border border-transparent text-base outline-none transition-[background-color,border-color,color,box-shadow,scale] duration-150 hover:bg-accent data-pressed:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-64 data-disabled:pointer-events-none data-disabled:opacity-64 pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 [&:active:not([aria-haspopup])]:scale-[0.97] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:-mx-0.5 [&_svg[data-composer-control-icon]]:mx-0",
