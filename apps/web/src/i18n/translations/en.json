@@ -13259,6 +13259,37 @@
     ]
   ],
   "e91952ce5869d80c": "now",
+  "d95855c349d15cb6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread"],
+        "other": [["count"], " threads"]
+      }
+    ]
+  ],
+  "0f9d4b65f9388cf0": [
+    "Found ",
+    ["projects"],
+    " and ",
+    ["threads"],
+    ". Copies projects, threads, and settings into Zero without modifying T3 Code."
+  ],
+  "16e1f995fc725883": [
+    "Found ",
+    ["projects"],
+    ". Copies projects, threads, and settings into Zero without modifying T3 Code."
+  ],
+  "439c0f53ff7b0bb7": [
+    "Found ",
+    ["threads"],
+    ". Copies projects, threads, and settings into Zero without modifying T3 Code."
+  ],
+  "6f7c5fd9a74a0eb4": "Found existing T3 Code data. Copies projects, threads, and settings into Zero without modifying T3 Code.",
+  "fcfc92e97881d7e3": "Could not import T3 Code data",
+  "27b14ab9fd37362c": "Import again",
+  "fbecd088fa73cff9": "Import",
   "216ab7514aea1d61": "Start without an agent",
   "95302a35bf649e51": [
     "Zero collects pseudonymous product usage data to improve the app. To opt out, see the",
@@ -13341,6 +13372,10 @@
     "in this terminal."
   ],
   "9d9b9624c7bd95df": "Other folders",
+  "7a5cda596aa40f4a": "Import your T3 Code data",
+  "6e9f46238559db6f": "Previously imported. Importing again replaces Zero's local data.",
+  "9c835f56a8841fcb": "Replace Zero's local data?",
+  "550767d0aaa1a542": "Importing from T3 Code replaces Zero's current local projects, threads, and settings with a copy from T3 Code. Your original T3 Code data will not be modified.",
   "cf0f6af764c149e2": [
     "Added to ",
     {
@@ -17537,7 +17572,7 @@
   "53d1365efb943e75": "Share a thread with a guest who watches it live in a browser and sends messages you approve. Sign in to T3 Connect to use guest links.",
   "8d64869059ad6f90": "Guest links",
   "1c1929d5704758d3": "Linked environments",
-  "612cd1682e2c6ea7": "Run multi-step workflows from files in the workflows folder of this server's T3 home. Open them from the command palette. While off, nothing in that folder runs; runs wait until it is on again.",
+  "630b47147a39df2a": "Run multi-step workflows from files in the workflows folder of this server's Zero home. Open them from the command palette. While off, nothing in that folder runs; runs wait until it is on again.",
   "b43641ed4dc3539a": "Workflows",
   "1740c3938dd7faa9": "How many skipped runs each workflow keeps in its history. Older skipped runs are deleted; runs that did something are always kept.",
   "a8db80235fa5f820": "Reset skipped runs kept to default",
@@ -17548,7 +17583,7 @@
   "ef73033352ecdd90": "Agents reach HTTP MCP servers through Zero, which signs them in and keeps the sign-in out of the agent's config. Servers signed in elsewhere sign in again here. Open threads switch over when their agent restarts.",
   "889c35cc22f62748": "MCP gateway",
   "a9a30551ce8c448f": "Simlock device hosts",
-  "852caba091be79ab": "On a Mac, clone new worktrees from a checkout cached in the T3 home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
+  "74a18cd64ab8669e": "On a Mac, clone new worktrees from a checkout cached in the Zero home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
   "eaa192350a5a77de": "Fast worktree checkout",
   "c883c4e2a030429c": "The selected machines use different agent feedback modes.",
   "81db114dcfa23e26": "Agent feedback",
@@ -20283,7 +20318,7 @@
   "4d6851557ad60082": "Uncommitted changes",
   "768b9a26068535b1": "Edited tracked files",
   "80efb3b748eec039": [["counts"], " on every machine"],
-  "a075d846d0c9faef": "Folder where new worktrees are created, on any drive, such as D:\\worktrees or ~/worktrees. Existing worktrees stay where they are. Leave empty to use the T3 home folder.",
+  "cbbb09b59e4cb9e3": "Folder where new worktrees are created, on any drive, such as D:\\worktrees or ~/worktrees. Existing worktrees stay where they are. Leave empty to use the Zero home folder.",
   "d8db23c37e3b4683": "Reset worktree location to default",
   "06488e13efb35ebc": "Worktree location",
   "95e2dbc011342486": ["Decrease ", ["label"]],

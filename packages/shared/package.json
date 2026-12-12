@@ -747,6 +747,10 @@
     "./turnFoldReplies": {
       "types": "./src/turnFoldReplies.ts",
       "import": "./src/turnFoldReplies.ts"
+    },
+    "./zeroHome": {
+      "types": "./src/zeroHome.ts",
+      "import": "./src/zeroHome.ts"
     }
   },
   "scripts": {

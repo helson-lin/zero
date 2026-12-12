@@ -23,10 +23,10 @@ it.each(["prod"])("rejects APP_VARIANT=%j before selecting production IDs", asyn
 });
 
 it.each([
-  [undefined, "com.jianglin.zero.mobile", "t3code"],
-  ["production", "com.jianglin.zero.mobile", "t3code"],
-  ["preview", "com.jianglin.zero.mobile.preview", "t3code-preview"],
-  ["development", "com.jianglin.zero.mobile.dev", "t3code-dev"],
+  [undefined, "com.jianglin.zero.mobile", "zero"],
+  ["production", "com.jianglin.zero.mobile", "zero"],
+  ["preview", "com.jianglin.zero.mobile.preview", "zero-preview"],
+  ["development", "com.jianglin.zero.mobile.dev", "zero-dev"],
 ])("uses the fork's native identity for APP_VARIANT=%j", async (value, identifier, scheme) => {
   const config = await loadConfig(value);
   expect(config.ios?.bundleIdentifier).toBe(identifier);

@@ -38,11 +38,21 @@ const WIDGET_PUBLISH_DEBOUNCE_MS = 300;
 
 const snapshotAtoms = new Map<string, ReturnType<typeof makeSnapshotAtom>>();
 
+function usageWidgetDeepLinkUrl(): string {
+  try {
+    return t3Platform().getAppBuild().bundleId.endsWith(".dev")
+      ? "zero-dev://settings/usage?tab=limits"
+      : "zero://settings/usage?tab=limits";
+  } catch {
+    return "zero://settings/usage?tab=limits";
+  }
+}
+
 function makeSnapshotAtom(resolve: MessageResolver) {
   return Atom.make((get) =>
     buildSubscriptionUsageSnapshot(
       get(environmentPresentations.presentationsWithProvidersAtom),
-      "t3nitro://settings/usage?tab=limits",
+      usageWidgetDeepLinkUrl(),
       Platform.OS === "android" ? Infinity : 6,
       resolve,
     ),

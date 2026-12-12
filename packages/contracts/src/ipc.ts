@@ -358,6 +358,25 @@ export const DesktopCliCommandStateSchema = Schema.Struct({
 });
 export type DesktopCliCommandState = typeof DesktopCliCommandStateSchema.Type;
 
+export const DesktopLegacyT3ImportStateSchema = Schema.Struct({
+  available: Schema.Boolean,
+  sourcePath: Schema.String,
+  projectCount: Schema.Int,
+  threadCount: Schema.Int,
+  hasSettings: Schema.Boolean,
+  hasKeybindings: Schema.Boolean,
+  hasThemes: Schema.Boolean,
+  hasWorkflows: Schema.Boolean,
+  alreadyImported: Schema.Boolean,
+});
+export type DesktopLegacyT3ImportState = typeof DesktopLegacyT3ImportStateSchema.Type;
+
+export const DesktopLegacyT3ImportResultSchema = Schema.Struct({
+  projectCount: Schema.Int,
+  threadCount: Schema.Int,
+});
+export type DesktopLegacyT3ImportResult = typeof DesktopLegacyT3ImportResultSchema.Type;
+
 export interface DesktopUpdateActionResult {
   accepted: boolean;
   completed: boolean;
@@ -1266,6 +1285,10 @@ export interface DesktopBridge {
     install: () => Promise<DesktopCliCommandState>;
     uninstall: () => Promise<DesktopCliCommandState>;
     addToPath: () => Promise<DesktopCliCommandState>;
+  };
+  legacyT3Import?: {
+    getState: () => Promise<DesktopLegacyT3ImportState>;
+    importData: () => Promise<DesktopLegacyT3ImportResult>;
   };
   webLinks: {
     setReady: (ready: boolean) => Promise<void>;

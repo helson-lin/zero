@@ -27,11 +27,13 @@ android {
   buildTypes {
     getByName("debug") {
       signingConfig = signingConfigs.getByName("debug")
+      manifestPlaceholders["appUrlScheme"] = "zero-dev"
     }
     getByName("release") {
       // Caution! In production, you need to generate your own keystore file.
       // See https://developer.android.com/studio/publish/app-signing.
       signingConfig = signingConfigs.getByName("debug")
+      manifestPlaceholders["appUrlScheme"] = "zero"
     }
   }
 }

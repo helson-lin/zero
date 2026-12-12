@@ -1,6 +1,6 @@
 {
   "195044b9c8a11653": "Zero failed to start",
-  "eb7a98801da6a8d7": "This T3 home is unavailable",
+  "c1b92a7ed2c328b7": "This Zero home is unavailable",
   "68315f1e077ff69b": "Enter the root URL of a running Zero development server on this device, your LAN or your tailnet.",
   "be9c862bf6362cf6": "Enter the full path to a build folder containing index.html.",
   "2fcf62b16083c240": "Could not save the frontend preference",
@@ -39,38 +39,38 @@
   "0479bdbab8a683e7": "Zero will use the Windows backend for this launch and retry WSL the next time the app starts.",
   "1d2cdba7f33a334f": "WSL backend couldn't start",
   "c35344e6ba77e654": "Falling back to the Windows backend so Zero can open. Re-enable the WSL backend from Settings > Sharing & access once the WSL distro is fixed.",
-  "3772da979fbe36dc": "Another Zero server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `--base-dir` with the service's T3 home to each command. Then reopen Zero. You can also set a separate T3CODE_HOME and pair with the running server.",
-  "1e09c397cfc7b2d2": [
-    "The Zero background service is using this T3 home (PID ",
+  "132cd6685ad74f84": "Another Zero server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `--base-dir` with the service's Zero home to each command. Then reopen Zero. You can also set a separate ZERO_HOME and pair with the running server.",
+  "516855d8ba0e6330": [
+    "The Zero background service is using this Zero home (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", version ",
     ["version"],
-    "). Stop it with `t3 service uninstall`, passing `--base-dir` with this T3 home, and reopen Zero. You can also set a separate T3CODE_HOME and pair with the running server."
+    "). Stop it with `t3 service uninstall`, passing `--base-dir` with this Zero home, and reopen Zero. You can also set a separate ZERO_HOME and pair with the running server."
   ],
-  "7cd81c45f0e379fe": [
-    "The Zero background service is using this T3 home (PID ",
+  "9c67ed14a602625f": [
+    "The Zero background service is using this Zero home (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Stop it with `t3 service uninstall`, passing `--base-dir` with this T3 home, and reopen Zero. You can also set a separate T3CODE_HOME and pair with the running server."
+    "). Stop it with `t3 service uninstall`, passing `--base-dir` with this Zero home, and reopen Zero. You can also set a separate ZERO_HOME and pair with the running server."
   ],
-  "7d347882eeada87e": [
-    "Another Zero server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID ",
+  "939b856be3bba62d": [
+    "Another Zero server (for example `t3 serve`, or one started over SSH) is using this Zero home (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", version ",
     ["version"],
-    "). If a Zero app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Zero. You can also set a separate T3CODE_HOME and pair with the running server."
+    "). If a Zero app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Zero. You can also set a separate ZERO_HOME and pair with the running server."
   ],
-  "c104325195faa109": [
-    "Another Zero server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID ",
+  "fbd85fd9c1919b46": [
+    "Another Zero server (for example `t3 serve`, or one started over SSH) is using this Zero home (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). If a Zero app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Zero. You can also set a separate T3CODE_HOME and pair with the running server."
+    "). If a Zero app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Zero. You can also set a separate ZERO_HOME and pair with the running server."
   ],
   "90ccaf218f2b1927": "Set up Screen Recording",
   "bec9cd92b8557fb9": "Set up Accessibility",

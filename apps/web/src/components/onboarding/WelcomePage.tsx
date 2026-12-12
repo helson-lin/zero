@@ -2,6 +2,7 @@ import { useAuth } from "@clerk/react";
 import { useAtomValue } from "@effect/atom-react";
 import type {
   AgentSessionProjectCandidate,
+  DesktopLegacyT3ImportState,
   EnvironmentId,
   ProjectId,
   ProviderInstanceId,
@@ -9,11 +10,13 @@ import type {
   ServerConfig,
   ServerProvider,
 } from "@t3tools/contracts";
+import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { vendorCliInstallCommand } from "@t3tools/shared/vendorCliInstall";
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { resolveProviderInstanceDisplayName as agentName } from "@t3tools/client-runtime/state/provider-instance-display";
 import {
   isAtomCommandInterrupted,
+  settlePromise,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import {
@@ -35,6 +38,7 @@ import {
   CheckIcon,
   ChevronDownIcon,
   ChevronRightIcon,
+  DownloadIcon,
   FolderSearchIcon,
   PlusIcon,
   SmartphoneIcon,
@@ -118,6 +122,15 @@ import {
   useWelcomeSetup,
 } from "./WelcomeAgentSetup";
 import { ACPRegistryIcon } from "../Icons";
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogPopup,
+  AlertDialogTitle,
+} from "../ui/alert-dialog";
 import { Button, InlineButton } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
@@ -188,6 +201,11 @@ export function WelcomePage({
     storeSelection(next);
   };
   const [isImporting, setIsImporting] = useState(false);
+  const [isImportingLegacyT3, setIsImportingLegacyT3] = useState(false);
+  const busy = isImporting || isImportingLegacyT3;
+  const existingEnvironmentProjectCount = useProjects().filter(
+    (project) => project.environmentId === environmentId,
+  ).length;
   // True from Start until the landing; leaving earlier would drop the import or the landing.
   const holdPageRef = useRef(false);
   useBlocker({
@@ -316,6 +334,21 @@ export function WelcomePage({
               isPrimary={isPrimary}
               setupInstanceId={setupInstanceId}
               onImportSourceEnabled={() => scans[0]?.refresh()}
+              beforeAgents={
+                isPrimary ? (
+                  <LegacyT3ImportSection
+                    disabled={busy}
+                    existingProjectCount={existingEnvironmentProjectCount}
+                    holdPageRef={holdPageRef}
+                    onRunningChange={setIsImportingLegacyT3}
+                    onImported={() => {
+                      setImportSelection(null);
+                      window.location.hash = "#/";
+                      window.location.reload();
+                    }}
+                  />
+                ) : null
+              }
             />
             {projectsOpen ? (
               <div id={`projects:${environmentId}`}>
@@ -324,13 +357,13 @@ export function WelcomePage({
                     environmentId={environmentId}
                     scan={scans[0]}
                     projectImport={projectImport}
-                    isImporting={isImporting}
+                    isImporting={busy}
                     initiallyReviewing={reviewProjects}
                   />
                 ) : (
                   <FindProjectsSection
                     environmentId={environmentId}
-                    disabled={isImporting}
+                    disabled={busy}
                     onFind={() => setScanRequested(true)}
                   />
                 )}
@@ -347,11 +380,11 @@ export function WelcomePage({
               )}
               <div className="flex items-center gap-3">
                 {agentReady ? null : (
-                  <InlineButton tone="muted" disabled={isImporting} onClick={start}>
+                  <InlineButton tone="muted" disabled={busy} onClick={start}>
                     <T>Start without an agent</T>
                   </InlineButton>
                 )}
-                <Button disabled={!agentReady || isImporting} onClick={start}>
+                <Button disabled={!agentReady || busy} onClick={start}>
                   {isImporting
                     ? selected.length > 0
                       ? gt`Importing…`
@@ -525,6 +558,7 @@ function AgentsSection({
   isPrimary,
   setupInstanceId,
   onImportSourceEnabled,
+  beforeAgents,
 }: {
   readonly environmentId: EnvironmentId;
   readonly label: string;
@@ -532,6 +566,7 @@ function AgentsSection({
   readonly setupInstanceId: ProviderInstanceId | undefined;
   // The project scan only reads agents that are on, so turning one on can find more history.
   readonly onImportSourceEnabled: () => void;
+  readonly beforeAgents?: ReactNode;
 }) {
   const { serverConfig, checking, readyCount, firstClass, found, available } =
     useWelcomeAgents(environmentId);
@@ -761,6 +796,7 @@ function AgentsSection({
         }
       />
       <div className="mt-10 border-t border-border/60">
+        {beforeAgents}
         <WelcomeSection title={gt`Agents`}>
           {firstClass.map((provider) => (
             <SetupAgentRow
@@ -2135,6 +2171,156 @@ function ImportRowMeta({
       <span className="text-right">{threadCount}</span>
       <span className="text-right whitespace-nowrap">{age}</span>
     </span>
+  );
+}
+
+/** Detects an existing local T3 Code install (~/.t3/userdata) and offers a read-only copy into Zero. */
+function LegacyT3ImportSection({
+  disabled,
+  existingProjectCount,
+  holdPageRef,
+  onRunningChange,
+  onImported,
+}: {
+  readonly disabled: boolean;
+  readonly existingProjectCount: number;
+  readonly holdPageRef: { current: boolean };
+  readonly onRunningChange: (running: boolean) => void;
+  readonly onImported: () => void;
+}) {
+  const gt = useGT();
+  const messages = useMessages();
+  const [state, setState] = useState<DesktopLegacyT3ImportState | null>(null);
+  const [isRunning, setIsRunning] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- loads legacy T3 Code data availability from desktop IPC on mount
+  useEffect(() => {
+    const bridge = window.desktopBridge?.legacyT3Import;
+    if (!bridge) return;
+    let cancelled = false;
+    void settlePromise(() => bridge.getState()).then((result) => {
+      if (!cancelled && result._tag === "Success") {
+        setState(result.value);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (state === null || !state.available) return null;
+
+  const projectsSummary = gt`${plural(
+    { count: state.projectCount },
+    {
+      one: part`${{ count: state.projectCount }} project`,
+      other: part`${{ count: state.projectCount }} projects`,
+    },
+  )}`;
+  const threadsSummary = gt`${plural(
+    { count: state.threadCount },
+    {
+      one: part`${{ count: state.threadCount }} thread`,
+      other: part`${{ count: state.threadCount }} threads`,
+    },
+  )}`;
+
+  const summary =
+    state.projectCount > 0 && state.threadCount > 0
+      ? gt`Found ${{ projects: projectsSummary }} and ${{ threads: threadsSummary }}. Copies projects, threads, and settings into Zero without modifying T3 Code.`
+      : state.projectCount > 0
+        ? gt`Found ${{ projects: projectsSummary }}. Copies projects, threads, and settings into Zero without modifying T3 Code.`
+        : state.threadCount > 0
+          ? gt`Found ${{ threads: threadsSummary }}. Copies projects, threads, and settings into Zero without modifying T3 Code.`
+          : gt`Found existing T3 Code data. Copies projects, threads, and settings into Zero without modifying T3 Code.`;
+
+  const requiresConfirmation = state.alreadyImported || existingProjectCount > 0;
+
+  const executeImport = async () => {
+    const bridge = window.desktopBridge?.legacyT3Import;
+    if (!bridge || isRunning) return;
+    setConfirmOpen(false);
+    setIsRunning(true);
+    onRunningChange(true);
+    holdPageRef.current = true;
+    const result = await settlePromise(() => bridge.importData());
+    holdPageRef.current = false;
+    setIsRunning(false);
+    onRunningChange(false);
+    if (result._tag !== "Success") {
+      toastManager.add({
+        type: "error",
+        title: gt`Could not import T3 Code data`,
+        description:
+          thrownErrorMessage(squashAtomCommandFailure(result), messages) ?? gt`Try again.`,
+      });
+      return;
+    }
+    onImported();
+  };
+
+  return (
+    <WelcomeSection title="T3 Code">
+      <div className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-2 py-1">
+        <RowIcon>
+          <DownloadIcon className="size-4" />
+        </RowIcon>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-medium text-foreground">
+            <T>Import your T3 Code data</T>
+          </span>
+          <span className="block text-xs text-muted-foreground">{summary}</span>
+          {state.alreadyImported ? (
+            <span className="mt-0.5 block text-xs text-muted-foreground">
+              <T>Previously imported. Importing again replaces Zero's local data.</T>
+            </span>
+          ) : null}
+        </span>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={disabled || isRunning}
+          onClick={() => {
+            if (requiresConfirmation) {
+              setConfirmOpen(true);
+              return;
+            }
+            void executeImport();
+          }}
+        >
+          {isRunning ? gt`Importing…` : state.alreadyImported ? gt`Import again` : gt`Import`}
+        </Button>
+      </div>
+      <AlertDialog
+        open={confirmOpen}
+        onOpenChange={(open) => {
+          if (!isRunning) setConfirmOpen(open);
+        }}
+      >
+        <AlertDialogPopup>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              <T>Replace Zero's local data?</T>
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              <T>
+                Importing from T3 Code replaces Zero's current local projects, threads, and settings
+                with a copy from T3 Code. Your original T3 Code data will not be modified.
+              </T>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogClose disabled={isRunning} render={<Button variant="outline" />}>
+              <T>Cancel</T>
+            </AlertDialogClose>
+            <Button disabled={isRunning} onClick={() => void executeImport()}>
+              {isRunning ? gt`Importing…` : gt`Import`}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogPopup>
+      </AlertDialog>
+    </WelcomeSection>
   );
 }
 
