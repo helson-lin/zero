@@ -133,6 +133,9 @@ it("keeps a held side popup in place when its trigger moves as the pointer enter
   );
 
   const trigger = screen.getByRole("button", { name: "Badge" });
+  const row = screen.container.querySelector<HTMLElement>(".group")!;
+  await userEvent.hover(row, { position: { x: 4, y: 4 } });
+  await vi.waitFor(() => expect(trigger.element().getBoundingClientRect().right).toBeLessThan(250));
   await userEvent.hover(trigger);
   const label = page.getByText("Linked pull request");
   await expect.element(label).toBeVisible();

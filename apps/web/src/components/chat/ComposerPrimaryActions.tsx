@@ -10,7 +10,8 @@ import { msg, useGT, useMessages } from "gt-react";
 import {
   CheckIcon,
   ArrowUpIcon,
-  desktopIcons,
+  getDesktopIcons,
+  withDesktopIcon,
   ChevronLeftIcon,
   Minimize2Icon,
   PlayIcon,
@@ -32,6 +33,16 @@ import {
   alternateComposerDispatchAction,
   resolveComposerDispatchMode,
 } from "@t3tools/client-runtime/state/composer-dispatch";
+
+function BrowserStopIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+      <rect x="2" y="2" width="8" height="8" rx="1.5" />
+    </svg>
+  );
+}
+
+const ComposerStopIcon = withDesktopIcon("StopIcon", BrowserStopIcon);
 
 interface PendingActionState {
   questionIndex: number;
@@ -189,13 +200,7 @@ function StopGenerationButton({
             : gt({ context: "verb, stops the running agent" })`Interrupt`
       }
     >
-      {desktopIcons ? (
-        <desktopIcons.StopIcon size={16} fill="currentColor" aria-hidden="true" />
-      ) : (
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
-          <rect x="2" y="2" width="8" height="8" rx="1.5" />
-        </svg>
-      )}
+      <ComposerStopIcon size={16} fill="currentColor" aria-hidden="true" />
     </SharedTooltipTrigger>
   );
 }
@@ -499,7 +504,7 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
         <ListPlusIcon className="size-4" aria-hidden="true" />
       ) : isRunning ? (
         <CornerUpRightIcon className="size-4" aria-hidden="true" />
-      ) : desktopIcons ? (
+      ) : getDesktopIcons() ? (
         <ArrowUpIcon
           size={18}
           strokeWidth={2.6}

@@ -1,293 +1,523 @@
-import { isElectron } from "~/env";
+import { createElement, type ComponentType } from "react";
 // oxlint-disable-next-line eslint/no-restricted-imports -- Only the browser fallbacks below are referenced. PR glyphs stay in pullRequestIcons.
 import * as web from "lucide-react";
-export type { AppIcon, AppIconProps } from "./desktopIcons";
+import type { AppIcon, AppIconProps } from "./desktopIcons";
+import { getDesktopIcons, type DesktopIcons } from "./desktopIconRegistry";
 
-// The preload installs the bridge before the renderer starts. Browser sessions skip this chunk.
-export const desktopIcons = isElectron ? await import("./desktopIcons") : undefined;
+export type { AppIcon, AppIconProps };
+export { getDesktopIcons };
 
-export const ActivityIcon = desktopIcons?.ActivityIcon ?? web.ActivityIcon;
-export const AlarmClockIcon = desktopIcons?.AlarmClockIcon ?? web.AlarmClockIcon;
-export const AlarmClockOffIcon = desktopIcons?.AlarmClockOffIcon ?? web.AlarmClockOffIcon;
-export const AlertTriangleIcon = desktopIcons?.AlertTriangleIcon ?? web.AlertTriangleIcon;
-export const AppWindowIcon = desktopIcons?.AppWindowIcon ?? web.AppWindowIcon;
-export const ArchiveIcon = desktopIcons?.ArchiveIcon ?? web.ArchiveIcon;
-const ArchiveXIcon = desktopIcons?.ArchiveXIcon ?? web.ArchiveXIcon;
-export const ArrowDownIcon = desktopIcons?.ArrowDownIcon ?? web.ArrowDownIcon;
-export const ArrowDownUpIcon = desktopIcons?.ArrowDownUpIcon ?? web.ArrowDownUpIcon;
-export const ArrowLeftIcon = desktopIcons?.ArrowLeftIcon ?? web.ArrowLeftIcon;
-export const ArrowRightIcon = desktopIcons?.ArrowRightIcon ?? web.ArrowRightIcon;
-export const ArrowRightLeftIcon = desktopIcons?.ArrowRightLeftIcon ?? web.ArrowRightLeftIcon;
-export const ArrowUpCircleIcon = desktopIcons?.ArrowUpCircleIcon ?? web.ArrowUpCircleIcon;
-export const ArrowUpDownIcon = desktopIcons?.ArrowUpDownIcon ?? web.ArrowUpDownIcon;
-export const ArrowUpIcon = desktopIcons?.ArrowUpIcon ?? web.ArrowUpIcon;
-export const ArrowUpLeftIcon = desktopIcons?.ArrowUpLeftIcon ?? web.ArrowUpLeftIcon;
-export const ArrowUpRightIcon = desktopIcons?.ArrowUpRightIcon ?? web.ArrowUpRightIcon;
-export const AtSignIcon = desktopIcons?.AtSignIcon ?? web.AtSignIcon;
-export const AudioLinesIcon = desktopIcons?.AudioLinesIcon ?? web.AudioLinesIcon;
-export const BatteryIcon = desktopIcons?.BatteryIcon ?? web.BatteryIcon;
-export const BlocksIcon = desktopIcons?.BlocksIcon ?? web.BlocksIcon;
-export const BookOpenIcon = desktopIcons?.BookOpenIcon ?? web.BookOpenIcon;
-export const BookmarkIcon = desktopIcons?.BookmarkIcon ?? web.BookmarkIcon;
-export const BotIcon = desktopIcons?.BotIcon ?? web.BotIcon;
-export const BoxIcon = desktopIcons?.BoxIcon ?? web.BoxIcon;
-export const BrainIcon = desktopIcons?.BrainIcon ?? web.BrainIcon;
-export const BugIcon = desktopIcons?.BugIcon ?? web.BugIcon;
-export const BuildingIcon = desktopIcons?.BuildingIcon ?? web.BuildingIcon;
-export const CableIcon = desktopIcons?.CableIcon ?? web.CableIcon;
-export const CalendarArrowDownIcon =
-  desktopIcons?.CalendarArrowDownIcon ?? web.CalendarArrowDownIcon;
-export const CalendarArrowUpIcon = desktopIcons?.CalendarArrowUpIcon ?? web.CalendarArrowUpIcon;
-export const CalendarClockIcon = desktopIcons?.CalendarClockIcon ?? web.CalendarClockIcon;
-export const CalendarIcon = desktopIcons?.CalendarIcon ?? web.CalendarIcon;
-const CameraIcon = desktopIcons?.CameraIcon ?? web.CameraIcon;
-export const ChartNoAxesColumnIcon =
-  desktopIcons?.ChartNoAxesColumnIcon ?? web.ChartNoAxesColumnIcon;
-export const CheckIcon = desktopIcons?.CheckIcon ?? web.CheckIcon;
-export const CheckCheckIcon = desktopIcons?.CheckCheckIcon ?? web.CheckCheckIcon;
-export const CheckCircle2Icon = desktopIcons?.CheckCircle2Icon ?? web.CheckCircle2Icon;
-export const ChevronDownIcon = desktopIcons?.ChevronDownIcon ?? web.ChevronDownIcon;
-export const ChevronLeftIcon = desktopIcons?.ChevronLeftIcon ?? web.ChevronLeftIcon;
-export const ChevronRightIcon = desktopIcons?.ChevronRightIcon ?? web.ChevronRightIcon;
-export const ChevronUpIcon = desktopIcons?.ChevronUpIcon ?? web.ChevronUpIcon;
-export const ChevronsDownUpIcon = desktopIcons?.ChevronsDownUpIcon ?? web.ChevronsDownUpIcon;
-export const ChevronsLeftRightEllipsisIcon =
-  desktopIcons?.ChevronsLeftRightEllipsisIcon ?? web.ChevronsLeftRightEllipsisIcon;
-export const ChevronsUpDownIcon = desktopIcons?.ChevronsUpDownIcon ?? web.ChevronsUpDownIcon;
-export const CircleAlertIcon = desktopIcons?.CircleAlertIcon ?? web.CircleAlertIcon;
-export const CircleArrowUpIcon = desktopIcons?.CircleArrowUpIcon ?? web.CircleArrowUpIcon;
-export const CircleCheckIcon = desktopIcons?.CircleCheckIcon ?? web.CircleCheckIcon;
-export const CircleDashedIcon = desktopIcons?.CircleDashedIcon ?? web.CircleDashedIcon;
-export const CircleDotDashedIcon = desktopIcons?.CircleDotDashedIcon ?? web.CircleDotDashedIcon;
-export const CircleDotIcon = desktopIcons?.CircleDotIcon ?? web.CircleDotIcon;
-export const CircleHelpIcon = desktopIcons?.CircleHelpIcon ?? web.CircleHelpIcon;
-export const CircleIcon = desktopIcons?.CircleIcon ?? web.CircleIcon;
-export const CircleSlashIcon = desktopIcons?.CircleSlashIcon ?? web.CircleSlashIcon;
-export const CircleStopIcon = desktopIcons?.CircleStopIcon ?? web.CircleStopIcon;
-export const CircleXIcon = desktopIcons?.CircleXIcon ?? web.CircleXIcon;
-export const ClipboardCopyIcon = desktopIcons?.ClipboardCopyIcon ?? web.ClipboardCopyIcon;
-export const Clock3Icon = desktopIcons?.Clock3Icon ?? web.Clock3Icon;
-export const ClockAlertIcon = desktopIcons?.ClockAlertIcon ?? web.ClockAlertIcon;
-export const ClockIcon = desktopIcons?.ClockIcon ?? web.ClockIcon;
-export const CloudDownloadIcon = desktopIcons?.CloudDownloadIcon ?? web.CloudDownloadIcon;
-export const CloudIcon = desktopIcons?.CloudIcon ?? web.CloudIcon;
-export const CloudOffIcon = desktopIcons?.CloudOffIcon ?? web.CloudOffIcon;
-export const CloudUploadIcon = desktopIcons?.CloudUploadIcon ?? web.CloudUploadIcon;
-export const Code2Icon = desktopIcons?.Code2Icon ?? web.Code2Icon;
-export const CodeIcon = desktopIcons?.CodeIcon ?? web.CodeIcon;
-export const Columns2Icon = desktopIcons?.Columns2Icon ?? web.Columns2Icon;
-export const CopyIcon = desktopIcons?.CopyIcon ?? web.CopyIcon;
-export const CornerLeftUpIcon = desktopIcons?.CornerLeftUpIcon ?? web.CornerLeftUpIcon;
-export const CornerUpRightIcon = desktopIcons?.CornerUpRightIcon ?? web.CornerUpRightIcon;
-export const CpuIcon = desktopIcons?.CpuIcon ?? web.CpuIcon;
-export const DatabaseIcon = desktopIcons?.DatabaseIcon ?? web.DatabaseIcon;
-export const DownloadIcon = desktopIcons?.DownloadIcon ?? web.DownloadIcon;
-export const EllipsisIcon = desktopIcons?.EllipsisIcon ?? web.EllipsisIcon;
-export const EraserIcon = desktopIcons?.EraserIcon ?? web.EraserIcon;
-export const ExternalLinkIcon = desktopIcons?.ExternalLinkIcon ?? web.ExternalLinkIcon;
-export const EyeIcon = desktopIcons?.EyeIcon ?? web.EyeIcon;
-export const EyeOffIcon = desktopIcons?.EyeOffIcon ?? web.EyeOffIcon;
-export const FileCode2Icon = desktopIcons?.FileCode2Icon ?? web.FileCode2Icon;
-export const FileDiffIcon = desktopIcons?.FileDiffIcon ?? web.FileDiffIcon;
-export const FileIcon = desktopIcons?.FileIcon ?? web.FileIcon;
-export const FileJsonIcon = desktopIcons?.FileJsonIcon ?? web.FileJsonIcon;
-export const FileSearchIcon = desktopIcons?.FileSearchIcon ?? web.FileSearchIcon;
-export const FileSpreadsheetIcon = desktopIcons?.FileSpreadsheetIcon ?? web.FileSpreadsheetIcon;
-export const FileTextIcon = desktopIcons?.FileTextIcon ?? web.FileTextIcon;
-const FilesIcon = desktopIcons?.FilesIcon ?? web.FilesIcon;
-export const FilmIcon = desktopIcons?.FilmIcon ?? web.FilmIcon;
-export const FingerprintPatternIcon =
-  desktopIcons?.FingerprintPatternIcon ?? web.FingerprintPatternIcon;
-export const FlaskConicalIcon = desktopIcons?.FlaskConicalIcon ?? web.FlaskConicalIcon;
-export const FlaskConicalOffIcon = desktopIcons?.FlaskConicalOffIcon ?? web.FlaskConicalOffIcon;
-export const FoldVerticalIcon = desktopIcons?.FoldVerticalIcon ?? web.FoldVerticalIcon;
-export const FolderClosedIcon = desktopIcons?.FolderClosedIcon ?? web.FolderClosedIcon;
-export const FolderCodeIcon = desktopIcons?.FolderCodeIcon ?? web.FolderCodeIcon;
-export const FolderGit2Icon = desktopIcons?.FolderGit2Icon ?? web.FolderGit2Icon;
-export const FolderGitIcon = desktopIcons?.FolderGitIcon ?? web.FolderGitIcon;
-export const FolderIcon = desktopIcons?.FolderIcon ?? web.FolderIcon;
-export const FolderOpenIcon = desktopIcons?.FolderOpenIcon ?? web.FolderOpenIcon;
-export const FolderPlusIcon = desktopIcons?.FolderPlusIcon ?? web.FolderPlusIcon;
-export const FolderSearchIcon = desktopIcons?.FolderSearchIcon ?? web.FolderSearchIcon;
-export const FolderTreeIcon = desktopIcons?.FolderTreeIcon ?? web.FolderTreeIcon;
-export const FolderXIcon = desktopIcons?.FolderXIcon ?? web.FolderXIcon;
-export const GaugeIcon = desktopIcons?.GaugeIcon ?? web.GaugeIcon;
-export const GitBranchIcon = desktopIcons?.GitBranchIcon ?? web.GitBranchIcon;
-export const GitBranchPlusIcon = desktopIcons?.GitBranchPlusIcon ?? web.GitBranchPlusIcon;
-export const GitCommitHorizontalIcon =
-  desktopIcons?.GitCommitHorizontalIcon ?? web.GitCommitHorizontalIcon;
-export const GitCommitIcon = desktopIcons?.GitCommitIcon ?? web.GitCommitIcon;
-export const GitForkIcon = desktopIcons?.GitForkIcon ?? web.GitForkIcon;
-export const GlobeIcon = desktopIcons?.GlobeIcon ?? web.GlobeIcon;
-const Globe2Icon = desktopIcons?.Globe2Icon ?? web.Globe2Icon;
-export const GripVerticalIcon = desktopIcons?.GripVerticalIcon ?? web.GripVerticalIcon;
-export const HammerIcon = desktopIcons?.HammerIcon ?? web.HammerIcon;
-export const HardDriveIcon = desktopIcons?.HardDriveIcon ?? web.HardDriveIcon;
-export const HashIcon = desktopIcons?.HashIcon ?? web.HashIcon;
-export const HeadphonesIcon = desktopIcons?.HeadphonesIcon ?? web.HeadphonesIcon;
-export const HistoryIcon = desktopIcons?.HistoryIcon ?? web.HistoryIcon;
-const HomeIcon = desktopIcons?.HomeIcon ?? web.HomeIcon;
-export const HourglassIcon = desktopIcons?.HourglassIcon ?? web.HourglassIcon;
-export const ImageIcon = desktopIcons?.ImageIcon ?? web.ImageIcon;
-export const InboxIcon = desktopIcons?.InboxIcon ?? web.InboxIcon;
-export const InfoIcon = desktopIcons?.InfoIcon ?? web.InfoIcon;
-export const KeyRoundIcon = desktopIcons?.KeyRoundIcon ?? web.KeyRoundIcon;
-export const KeyboardIcon = desktopIcons?.KeyboardIcon ?? web.KeyboardIcon;
-export const LanguagesIcon = desktopIcons?.LanguagesIcon ?? web.LanguagesIcon;
-export const LaptopIcon = desktopIcons?.LaptopIcon ?? web.LaptopIcon;
-export const LayersIcon = desktopIcons?.LayersIcon ?? web.LayersIcon;
-export const LightbulbIcon = desktopIcons?.LightbulbIcon ?? web.LightbulbIcon;
-export const Link2Icon = desktopIcons?.Link2Icon ?? web.Link2Icon;
-export const Link2OffIcon = desktopIcons?.Link2OffIcon ?? web.Link2OffIcon;
-export const LinkIcon = desktopIcons?.LinkIcon ?? web.LinkIcon;
-export const ListChecksIcon = desktopIcons?.ListChecksIcon ?? web.ListChecksIcon;
-export const ListFilterIcon = desktopIcons?.ListFilterIcon ?? web.ListFilterIcon;
-export const ListPlusIcon = desktopIcons?.ListPlusIcon ?? web.ListPlusIcon;
-export const ListTodoIcon = desktopIcons?.ListTodoIcon ?? web.ListTodoIcon;
-export const ListTreeIcon = desktopIcons?.ListTreeIcon ?? web.ListTreeIcon;
-export const LoaderCircleIcon = desktopIcons?.LoaderCircleIcon ?? web.LoaderCircleIcon;
-export const LockIcon = desktopIcons?.LockIcon ?? web.LockIcon;
-export const LockOpenIcon = desktopIcons?.LockOpenIcon ?? web.LockOpenIcon;
-export const LogInIcon = desktopIcons?.LogInIcon ?? web.LogInIcon;
-export const MailIcon = desktopIcons?.MailIcon ?? web.MailIcon;
-export const MailOpenIcon = desktopIcons?.MailOpenIcon ?? web.MailOpenIcon;
-export const MaximizeIcon = desktopIcons?.MaximizeIcon ?? web.MaximizeIcon;
-export const Maximize2Icon = desktopIcons?.Maximize2Icon ?? web.Maximize2Icon;
-export const MemoryStickIcon = desktopIcons?.MemoryStickIcon ?? web.MemoryStickIcon;
-export const MessageCircleIcon = desktopIcons?.MessageCircleIcon ?? web.MessageCircleIcon;
-export const MessageCircleQuestionIcon =
-  desktopIcons?.MessageCircleQuestionIcon ?? web.MessageCircleQuestionIcon;
-export const MessageSquareDashedIcon =
-  desktopIcons?.MessageSquareDashedIcon ?? web.MessageSquareDashedIcon;
-export const MessageSquareIcon = desktopIcons?.MessageSquareIcon ?? web.MessageSquareIcon;
-export const MessageSquareOffIcon = desktopIcons?.MessageSquareOffIcon ?? web.MessageSquareOffIcon;
-export const MessageSquarePlusIcon =
-  desktopIcons?.MessageSquarePlusIcon ?? web.MessageSquarePlusIcon;
-export const MessageSquareTextIcon =
-  desktopIcons?.MessageSquareTextIcon ?? web.MessageSquareTextIcon;
-export const MessageSquareWarningIcon =
-  desktopIcons?.MessageSquareWarningIcon ?? web.MessageSquareWarningIcon;
-export const MessagesSquareIcon = desktopIcons?.MessagesSquareIcon ?? web.MessagesSquareIcon;
-export const MicIcon = desktopIcons?.MicIcon ?? web.MicIcon;
-export const MicOffIcon = desktopIcons?.MicOffIcon ?? web.MicOffIcon;
-export const Minimize2Icon = desktopIcons?.Minimize2Icon ?? web.Minimize2Icon;
-export const MinusIcon = desktopIcons?.MinusIcon ?? web.MinusIcon;
-export const MonitorIcon = desktopIcons?.MonitorIcon ?? web.MonitorIcon;
-export const MonitorSmartphoneIcon =
-  desktopIcons?.MonitorSmartphoneIcon ?? web.MonitorSmartphoneIcon;
-export const MonitorUpIcon = desktopIcons?.MonitorUpIcon ?? web.MonitorUpIcon;
-export const MoonIcon = desktopIcons?.MoonIcon ?? web.MoonIcon;
-export const MoreHorizontalIcon = desktopIcons?.MoreHorizontalIcon ?? web.MoreHorizontalIcon;
-const MoreVerticalIcon = desktopIcons?.MoreVerticalIcon ?? web.MoreVerticalIcon;
-export const MousePointer2Icon = desktopIcons?.MousePointer2Icon ?? web.MousePointer2Icon;
-export const MousePointerClickIcon =
-  desktopIcons?.MousePointerClickIcon ?? web.MousePointerClickIcon;
-export const MoveUpRightIcon = desktopIcons?.MoveUpRightIcon ?? web.MoveUpRightIcon;
-export const OctagonAlertIcon = desktopIcons?.OctagonAlertIcon ?? web.OctagonAlertIcon;
-export const OctagonXIcon = desktopIcons?.OctagonXIcon ?? web.OctagonXIcon;
-export const PackageIcon = desktopIcons?.PackageIcon ?? web.PackageIcon;
-export const PackagePlusIcon = desktopIcons?.PackagePlusIcon ?? web.PackagePlusIcon;
-export const PaintbrushIcon = desktopIcons?.PaintbrushIcon ?? web.PaintbrushIcon;
-export const PaletteIcon = desktopIcons?.PaletteIcon ?? web.PaletteIcon;
-export const PanelBottomIcon = desktopIcons?.PanelBottomIcon ?? web.PanelBottomIcon;
-export const PanelLeftCloseIcon = desktopIcons?.PanelLeftCloseIcon ?? web.PanelLeftCloseIcon;
-export const PanelLeftIcon = desktopIcons?.PanelLeftIcon ?? web.PanelLeftIcon;
-export const PanelRightIcon = desktopIcons?.PanelRightIcon ?? web.PanelRightIcon;
-export const PanelsTopLeftIcon = desktopIcons?.PanelsTopLeftIcon ?? web.PanelsTopLeftIcon;
-export const PaperclipIcon = desktopIcons?.PaperclipIcon ?? web.PaperclipIcon;
-export const PauseIcon = desktopIcons?.PauseIcon ?? web.PauseIcon;
-export const PenLineIcon = desktopIcons?.PenLineIcon ?? web.PenLineIcon;
-export const PencilIcon = desktopIcons?.PencilIcon ?? web.PencilIcon;
-const PictureInPicture2Icon = desktopIcons?.PictureInPicture2Icon ?? web.PictureInPicture2Icon;
-export const PilcrowIcon = desktopIcons?.PilcrowIcon ?? web.PilcrowIcon;
-export const PinIcon = desktopIcons?.PinIcon ?? web.PinIcon;
-export const PinOffIcon = desktopIcons?.PinOffIcon ?? web.PinOffIcon;
-export const PlayIcon = desktopIcons?.PlayIcon ?? web.PlayIcon;
-export const Plug2Icon = desktopIcons?.Plug2Icon ?? web.Plug2Icon;
-export const PlugIcon = desktopIcons?.PlugIcon ?? web.PlugIcon;
-export const PlusIcon = desktopIcons?.PlusIcon ?? web.PlusIcon;
-const PowerIcon = desktopIcons?.PowerIcon ?? web.PowerIcon;
-export const PresentationIcon = desktopIcons?.PresentationIcon ?? web.PresentationIcon;
-export const QrCodeIcon = desktopIcons?.QrCodeIcon ?? web.QrCodeIcon;
-export const QuoteIcon = desktopIcons?.QuoteIcon ?? web.QuoteIcon;
-const RadioTowerIcon = desktopIcons?.RadioTowerIcon ?? web.RadioTowerIcon;
-export const Redo2Icon = desktopIcons?.Redo2Icon ?? web.Redo2Icon;
-export const RefreshCwIcon = desktopIcons?.RefreshCwIcon ?? web.RefreshCwIcon;
-export const ReplyIcon = desktopIcons?.ReplyIcon ?? web.ReplyIcon;
-export const RotateCcwIcon = desktopIcons?.RotateCcwIcon ?? web.RotateCcwIcon;
-export const RotateCwIcon = desktopIcons?.RotateCwIcon ?? web.RotateCwIcon;
-export const RouteIcon = desktopIcons?.RouteIcon ?? web.RouteIcon;
-export const Rows3Icon = desktopIcons?.Rows3Icon ?? web.Rows3Icon;
-export const ScaleIcon = desktopIcons?.ScaleIcon ?? web.ScaleIcon;
-export const ScanIcon = desktopIcons?.ScanIcon ?? web.ScanIcon;
-export const ScrollTextIcon = desktopIcons?.ScrollTextIcon ?? web.ScrollTextIcon;
-export const SearchIcon = desktopIcons?.SearchIcon ?? web.SearchIcon;
-export const SendIcon = desktopIcons?.SendIcon ?? web.SendIcon;
-export const ServerIcon = desktopIcons?.ServerIcon ?? web.ServerIcon;
-export const Settings2Icon = desktopIcons?.Settings2Icon ?? web.Settings2Icon;
-export const SettingsIcon = desktopIcons?.SettingsIcon ?? web.SettingsIcon;
-export const ShieldAlertIcon = desktopIcons?.ShieldAlertIcon ?? web.ShieldAlertIcon;
-export const ShieldCheckIcon = desktopIcons?.ShieldCheckIcon ?? web.ShieldCheckIcon;
-export const ShieldIcon = desktopIcons?.ShieldIcon ?? web.ShieldIcon;
-export const ShieldOffIcon = desktopIcons?.ShieldOffIcon ?? web.ShieldOffIcon;
-export const ShieldQuestionIcon = desktopIcons?.ShieldQuestionIcon ?? web.ShieldQuestionIcon;
-export const ShuffleIcon = desktopIcons?.ShuffleIcon ?? web.ShuffleIcon;
-export const SlidersHorizontalIcon =
-  desktopIcons?.SlidersHorizontalIcon ?? web.SlidersHorizontalIcon;
-export const SmartphoneIcon = desktopIcons?.SmartphoneIcon ?? web.SmartphoneIcon;
-export const SmilePlusIcon = desktopIcons?.SmilePlusIcon ?? web.SmilePlusIcon;
-export const SquareIcon = desktopIcons?.SquareIcon ?? web.SquareIcon;
-export const SquareArrowDownLeftIcon =
-  desktopIcons?.SquareArrowDownLeftIcon ?? web.SquareArrowDownLeftIcon;
-export const SquareArrowOutUpRightIcon =
-  desktopIcons?.SquareArrowOutUpRightIcon ?? web.SquareArrowOutUpRightIcon;
-export const SquareDashedIcon = desktopIcons?.SquareDashedIcon ?? web.SquareDashedIcon;
-export const SquareMenuIcon = desktopIcons?.SquareMenuIcon ?? web.SquareMenuIcon;
-export const SquarePenIcon = desktopIcons?.SquarePenIcon ?? web.SquarePenIcon;
-const SquareSplitHorizontalIcon =
-  desktopIcons?.SquareSplitHorizontalIcon ?? web.SquareSplitHorizontalIcon;
-const SquareSplitVerticalIcon =
-  desktopIcons?.SquareSplitVerticalIcon ?? web.SquareSplitVerticalIcon;
-export const StarIcon = desktopIcons?.StarIcon ?? web.StarIcon;
-export const SunIcon = desktopIcons?.SunIcon ?? web.SunIcon;
-export const Table2Icon = desktopIcons?.Table2Icon ?? web.Table2Icon;
-export const TagIcon = desktopIcons?.TagIcon ?? web.TagIcon;
-export const TargetIcon = desktopIcons?.TargetIcon ?? web.TargetIcon;
-export const TerminalIcon = desktopIcons?.TerminalIcon ?? web.TerminalIcon;
-const TerminalSquareIcon = desktopIcons?.TerminalSquareIcon ?? web.TerminalSquareIcon;
-export const TextIcon = desktopIcons?.TextIcon ?? web.TextIcon;
-export const TextSearchIcon = desktopIcons?.TextSearchIcon ?? web.TextSearchIcon;
-export const TextWrapIcon = desktopIcons?.TextWrapIcon ?? web.TextWrapIcon;
-export const TicketIcon = desktopIcons?.TicketIcon ?? web.TicketIcon;
-export const TimerIcon = desktopIcons?.TimerIcon ?? web.TimerIcon;
-export const Trash2Icon = desktopIcons?.Trash2Icon ?? web.Trash2Icon;
-export const TrendingDownIcon = desktopIcons?.TrendingDownIcon ?? web.TrendingDownIcon;
-export const TrendingUpIcon = desktopIcons?.TrendingUpIcon ?? web.TrendingUpIcon;
-export const TriangleAlertIcon = desktopIcons?.TriangleAlertIcon ?? web.TriangleAlertIcon;
-export const TypeIcon = desktopIcons?.TypeIcon ?? web.TypeIcon;
-export const Undo2Icon = desktopIcons?.Undo2Icon ?? web.Undo2Icon;
-export const UnfoldVerticalIcon = desktopIcons?.UnfoldVerticalIcon ?? web.UnfoldVerticalIcon;
-export const UngroupIcon = desktopIcons?.UngroupIcon ?? web.UngroupIcon;
-export const Unlink2Icon = desktopIcons?.Unlink2Icon ?? web.Unlink2Icon;
-export const UnplugIcon = desktopIcons?.UnplugIcon ?? web.UnplugIcon;
-export const UploadIcon = desktopIcons?.UploadIcon ?? web.UploadIcon;
-export const UserCheckIcon = desktopIcons?.UserCheckIcon ?? web.UserCheckIcon;
-export const UserIcon = desktopIcons?.UserIcon ?? web.UserIcon;
-export const UserLockIcon = desktopIcons?.UserLockIcon ?? web.UserLockIcon;
-export const UserPlusIcon = desktopIcons?.UserPlusIcon ?? web.UserPlusIcon;
-export const UserRoundIcon = desktopIcons?.UserRoundIcon ?? web.UserRoundIcon;
-export const UserRoundXIcon = desktopIcons?.UserRoundXIcon ?? web.UserRoundXIcon;
-export const UsersIcon = desktopIcons?.UsersIcon ?? web.UsersIcon;
-export const Volume2Icon = desktopIcons?.Volume2Icon ?? web.Volume2Icon;
-export const VolumeOffIcon = desktopIcons?.VolumeOffIcon ?? web.VolumeOffIcon;
-export const VolumeXIcon = desktopIcons?.VolumeXIcon ?? web.VolumeXIcon;
-export const WifiOffIcon = desktopIcons?.WifiOffIcon ?? web.WifiOffIcon;
-export const WorkflowIcon = desktopIcons?.WorkflowIcon ?? web.WorkflowIcon;
-export const WrapTextIcon = desktopIcons?.WrapTextIcon ?? web.WrapTextIcon;
-export const WrenchIcon = desktopIcons?.WrenchIcon ?? web.WrenchIcon;
-export const XIcon = desktopIcons?.XIcon ?? web.XIcon;
-export const XCircleIcon = desktopIcons?.XCircleIcon ?? web.XCircleIcon;
-export const ZapIcon = desktopIcons?.ZapIcon ?? web.ZapIcon;
+type DesktopIconKey = {
+  [K in keyof DesktopIcons]: DesktopIcons[K] extends AppIcon ? K : never;
+}[keyof DesktopIcons];
+
+// Resolves the preloaded Electron icon set at render time so this module stays synchronous
+// without a top-level await that fractures Rolldown's startup chunk graph.
+export function withDesktopIcon(
+  key: DesktopIconKey,
+  Fallback: ComponentType<AppIconProps>,
+): AppIcon {
+  const Icon: AppIcon = (props) => createElement(getDesktopIcons()?.[key] ?? Fallback, props);
+  Icon.displayName = key;
+  return Icon;
+}
+
+export const ActivityIcon = /* @__PURE__ */ withDesktopIcon("ActivityIcon", web.ActivityIcon);
+export const AlarmClockIcon = /* @__PURE__ */ withDesktopIcon("AlarmClockIcon", web.AlarmClockIcon);
+export const AlarmClockOffIcon = /* @__PURE__ */ withDesktopIcon(
+  "AlarmClockOffIcon",
+  web.AlarmClockOffIcon,
+);
+export const AlertTriangleIcon = /* @__PURE__ */ withDesktopIcon(
+  "AlertTriangleIcon",
+  web.AlertTriangleIcon,
+);
+export const AppWindowIcon = /* @__PURE__ */ withDesktopIcon("AppWindowIcon", web.AppWindowIcon);
+export const ArchiveIcon = /* @__PURE__ */ withDesktopIcon("ArchiveIcon", web.ArchiveIcon);
+const ArchiveXIcon = /* @__PURE__ */ withDesktopIcon("ArchiveXIcon", web.ArchiveXIcon);
+export const ArrowDownIcon = /* @__PURE__ */ withDesktopIcon("ArrowDownIcon", web.ArrowDownIcon);
+export const ArrowDownUpIcon = /* @__PURE__ */ withDesktopIcon(
+  "ArrowDownUpIcon",
+  web.ArrowDownUpIcon,
+);
+export const ArrowLeftIcon = /* @__PURE__ */ withDesktopIcon("ArrowLeftIcon", web.ArrowLeftIcon);
+export const ArrowRightIcon = /* @__PURE__ */ withDesktopIcon("ArrowRightIcon", web.ArrowRightIcon);
+export const ArrowRightLeftIcon = /* @__PURE__ */ withDesktopIcon(
+  "ArrowRightLeftIcon",
+  web.ArrowRightLeftIcon,
+);
+export const ArrowUpCircleIcon = /* @__PURE__ */ withDesktopIcon(
+  "ArrowUpCircleIcon",
+  web.ArrowUpCircleIcon,
+);
+export const ArrowUpDownIcon = /* @__PURE__ */ withDesktopIcon(
+  "ArrowUpDownIcon",
+  web.ArrowUpDownIcon,
+);
+export const ArrowUpIcon = /* @__PURE__ */ withDesktopIcon("ArrowUpIcon", web.ArrowUpIcon);
+export const ArrowUpLeftIcon = /* @__PURE__ */ withDesktopIcon(
+  "ArrowUpLeftIcon",
+  web.ArrowUpLeftIcon,
+);
+export const ArrowUpRightIcon = /* @__PURE__ */ withDesktopIcon(
+  "ArrowUpRightIcon",
+  web.ArrowUpRightIcon,
+);
+export const AtSignIcon = /* @__PURE__ */ withDesktopIcon("AtSignIcon", web.AtSignIcon);
+export const AudioLinesIcon = /* @__PURE__ */ withDesktopIcon("AudioLinesIcon", web.AudioLinesIcon);
+export const BatteryIcon = /* @__PURE__ */ withDesktopIcon("BatteryIcon", web.BatteryIcon);
+export const BlocksIcon = /* @__PURE__ */ withDesktopIcon("BlocksIcon", web.BlocksIcon);
+export const BookOpenIcon = /* @__PURE__ */ withDesktopIcon("BookOpenIcon", web.BookOpenIcon);
+export const BookmarkIcon = /* @__PURE__ */ withDesktopIcon("BookmarkIcon", web.BookmarkIcon);
+export const BotIcon = /* @__PURE__ */ withDesktopIcon("BotIcon", web.BotIcon);
+export const BoxIcon = /* @__PURE__ */ withDesktopIcon("BoxIcon", web.BoxIcon);
+export const BrainIcon = /* @__PURE__ */ withDesktopIcon("BrainIcon", web.BrainIcon);
+export const BugIcon = /* @__PURE__ */ withDesktopIcon("BugIcon", web.BugIcon);
+export const BuildingIcon = /* @__PURE__ */ withDesktopIcon("BuildingIcon", web.BuildingIcon);
+export const CableIcon = /* @__PURE__ */ withDesktopIcon("CableIcon", web.CableIcon);
+export const CalendarArrowDownIcon = /* @__PURE__ */ withDesktopIcon(
+  "CalendarArrowDownIcon",
+  web.CalendarArrowDownIcon,
+);
+export const CalendarArrowUpIcon = /* @__PURE__ */ withDesktopIcon(
+  "CalendarArrowUpIcon",
+  web.CalendarArrowUpIcon,
+);
+export const CalendarClockIcon = /* @__PURE__ */ withDesktopIcon(
+  "CalendarClockIcon",
+  web.CalendarClockIcon,
+);
+export const CalendarIcon = /* @__PURE__ */ withDesktopIcon("CalendarIcon", web.CalendarIcon);
+const CameraIcon = /* @__PURE__ */ withDesktopIcon("CameraIcon", web.CameraIcon);
+export const ChartNoAxesColumnIcon = /* @__PURE__ */ withDesktopIcon(
+  "ChartNoAxesColumnIcon",
+  web.ChartNoAxesColumnIcon,
+);
+export const CheckIcon = /* @__PURE__ */ withDesktopIcon("CheckIcon", web.CheckIcon);
+export const CheckCheckIcon = /* @__PURE__ */ withDesktopIcon("CheckCheckIcon", web.CheckCheckIcon);
+export const CheckCircle2Icon = /* @__PURE__ */ withDesktopIcon(
+  "CheckCircle2Icon",
+  web.CheckCircle2Icon,
+);
+export const ChevronDownIcon = /* @__PURE__ */ withDesktopIcon(
+  "ChevronDownIcon",
+  web.ChevronDownIcon,
+);
+export const ChevronLeftIcon = /* @__PURE__ */ withDesktopIcon(
+  "ChevronLeftIcon",
+  web.ChevronLeftIcon,
+);
+export const ChevronRightIcon = /* @__PURE__ */ withDesktopIcon(
+  "ChevronRightIcon",
+  web.ChevronRightIcon,
+);
+export const ChevronUpIcon = /* @__PURE__ */ withDesktopIcon("ChevronUpIcon", web.ChevronUpIcon);
+export const ChevronsDownUpIcon = /* @__PURE__ */ withDesktopIcon(
+  "ChevronsDownUpIcon",
+  web.ChevronsDownUpIcon,
+);
+export const ChevronsLeftRightEllipsisIcon = /* @__PURE__ */ withDesktopIcon(
+  "ChevronsLeftRightEllipsisIcon",
+  web.ChevronsLeftRightEllipsisIcon,
+);
+export const ChevronsUpDownIcon = /* @__PURE__ */ withDesktopIcon(
+  "ChevronsUpDownIcon",
+  web.ChevronsUpDownIcon,
+);
+export const CircleAlertIcon = /* @__PURE__ */ withDesktopIcon(
+  "CircleAlertIcon",
+  web.CircleAlertIcon,
+);
+export const CircleArrowUpIcon = /* @__PURE__ */ withDesktopIcon(
+  "CircleArrowUpIcon",
+  web.CircleArrowUpIcon,
+);
+export const CircleCheckIcon = /* @__PURE__ */ withDesktopIcon(
+  "CircleCheckIcon",
+  web.CircleCheckIcon,
+);
+export const CircleDashedIcon = /* @__PURE__ */ withDesktopIcon(
+  "CircleDashedIcon",
+  web.CircleDashedIcon,
+);
+export const CircleDotDashedIcon = /* @__PURE__ */ withDesktopIcon(
+  "CircleDotDashedIcon",
+  web.CircleDotDashedIcon,
+);
+export const CircleDotIcon = /* @__PURE__ */ withDesktopIcon("CircleDotIcon", web.CircleDotIcon);
+export const CircleHelpIcon = /* @__PURE__ */ withDesktopIcon("CircleHelpIcon", web.CircleHelpIcon);
+export const CircleIcon = /* @__PURE__ */ withDesktopIcon("CircleIcon", web.CircleIcon);
+export const CircleSlashIcon = /* @__PURE__ */ withDesktopIcon(
+  "CircleSlashIcon",
+  web.CircleSlashIcon,
+);
+export const CircleStopIcon = /* @__PURE__ */ withDesktopIcon("CircleStopIcon", web.CircleStopIcon);
+export const CircleXIcon = /* @__PURE__ */ withDesktopIcon("CircleXIcon", web.CircleXIcon);
+export const ClipboardCopyIcon = /* @__PURE__ */ withDesktopIcon(
+  "ClipboardCopyIcon",
+  web.ClipboardCopyIcon,
+);
+export const Clock3Icon = /* @__PURE__ */ withDesktopIcon("Clock3Icon", web.Clock3Icon);
+export const ClockAlertIcon = /* @__PURE__ */ withDesktopIcon("ClockAlertIcon", web.ClockAlertIcon);
+export const ClockIcon = /* @__PURE__ */ withDesktopIcon("ClockIcon", web.ClockIcon);
+export const CloudDownloadIcon = /* @__PURE__ */ withDesktopIcon(
+  "CloudDownloadIcon",
+  web.CloudDownloadIcon,
+);
+export const CloudIcon = /* @__PURE__ */ withDesktopIcon("CloudIcon", web.CloudIcon);
+export const CloudOffIcon = /* @__PURE__ */ withDesktopIcon("CloudOffIcon", web.CloudOffIcon);
+export const CloudUploadIcon = /* @__PURE__ */ withDesktopIcon(
+  "CloudUploadIcon",
+  web.CloudUploadIcon,
+);
+export const Code2Icon = /* @__PURE__ */ withDesktopIcon("Code2Icon", web.Code2Icon);
+export const CodeIcon = /* @__PURE__ */ withDesktopIcon("CodeIcon", web.CodeIcon);
+export const Columns2Icon = /* @__PURE__ */ withDesktopIcon("Columns2Icon", web.Columns2Icon);
+export const CopyIcon = /* @__PURE__ */ withDesktopIcon("CopyIcon", web.CopyIcon);
+export const CornerLeftUpIcon = /* @__PURE__ */ withDesktopIcon(
+  "CornerLeftUpIcon",
+  web.CornerLeftUpIcon,
+);
+export const CornerUpRightIcon = /* @__PURE__ */ withDesktopIcon(
+  "CornerUpRightIcon",
+  web.CornerUpRightIcon,
+);
+export const CpuIcon = /* @__PURE__ */ withDesktopIcon("CpuIcon", web.CpuIcon);
+export const DatabaseIcon = /* @__PURE__ */ withDesktopIcon("DatabaseIcon", web.DatabaseIcon);
+export const DownloadIcon = /* @__PURE__ */ withDesktopIcon("DownloadIcon", web.DownloadIcon);
+export const EllipsisIcon = /* @__PURE__ */ withDesktopIcon("EllipsisIcon", web.EllipsisIcon);
+export const EraserIcon = /* @__PURE__ */ withDesktopIcon("EraserIcon", web.EraserIcon);
+export const ExternalLinkIcon = /* @__PURE__ */ withDesktopIcon(
+  "ExternalLinkIcon",
+  web.ExternalLinkIcon,
+);
+export const EyeIcon = /* @__PURE__ */ withDesktopIcon("EyeIcon", web.EyeIcon);
+export const EyeOffIcon = /* @__PURE__ */ withDesktopIcon("EyeOffIcon", web.EyeOffIcon);
+export const FileCode2Icon = /* @__PURE__ */ withDesktopIcon("FileCode2Icon", web.FileCode2Icon);
+export const FileDiffIcon = /* @__PURE__ */ withDesktopIcon("FileDiffIcon", web.FileDiffIcon);
+export const FileIcon = /* @__PURE__ */ withDesktopIcon("FileIcon", web.FileIcon);
+export const FileJsonIcon = /* @__PURE__ */ withDesktopIcon("FileJsonIcon", web.FileJsonIcon);
+export const FileSearchIcon = /* @__PURE__ */ withDesktopIcon("FileSearchIcon", web.FileSearchIcon);
+export const FileSpreadsheetIcon = /* @__PURE__ */ withDesktopIcon(
+  "FileSpreadsheetIcon",
+  web.FileSpreadsheetIcon,
+);
+export const FileTextIcon = /* @__PURE__ */ withDesktopIcon("FileTextIcon", web.FileTextIcon);
+const FilesIcon = /* @__PURE__ */ withDesktopIcon("FilesIcon", web.FilesIcon);
+export const FilmIcon = /* @__PURE__ */ withDesktopIcon("FilmIcon", web.FilmIcon);
+export const FingerprintPatternIcon = /* @__PURE__ */ withDesktopIcon(
+  "FingerprintPatternIcon",
+  web.FingerprintPatternIcon,
+);
+export const FlaskConicalIcon = /* @__PURE__ */ withDesktopIcon(
+  "FlaskConicalIcon",
+  web.FlaskConicalIcon,
+);
+export const FlaskConicalOffIcon = /* @__PURE__ */ withDesktopIcon(
+  "FlaskConicalOffIcon",
+  web.FlaskConicalOffIcon,
+);
+export const FoldVerticalIcon = /* @__PURE__ */ withDesktopIcon(
+  "FoldVerticalIcon",
+  web.FoldVerticalIcon,
+);
+export const FolderClosedIcon = /* @__PURE__ */ withDesktopIcon(
+  "FolderClosedIcon",
+  web.FolderClosedIcon,
+);
+export const FolderCodeIcon = /* @__PURE__ */ withDesktopIcon("FolderCodeIcon", web.FolderCodeIcon);
+export const FolderGit2Icon = /* @__PURE__ */ withDesktopIcon("FolderGit2Icon", web.FolderGit2Icon);
+export const FolderGitIcon = /* @__PURE__ */ withDesktopIcon("FolderGitIcon", web.FolderGitIcon);
+export const FolderIcon = /* @__PURE__ */ withDesktopIcon("FolderIcon", web.FolderIcon);
+export const FolderOpenIcon = /* @__PURE__ */ withDesktopIcon("FolderOpenIcon", web.FolderOpenIcon);
+export const FolderPlusIcon = /* @__PURE__ */ withDesktopIcon("FolderPlusIcon", web.FolderPlusIcon);
+export const FolderSearchIcon = /* @__PURE__ */ withDesktopIcon(
+  "FolderSearchIcon",
+  web.FolderSearchIcon,
+);
+export const FolderTreeIcon = /* @__PURE__ */ withDesktopIcon("FolderTreeIcon", web.FolderTreeIcon);
+export const FolderXIcon = /* @__PURE__ */ withDesktopIcon("FolderXIcon", web.FolderXIcon);
+export const GaugeIcon = /* @__PURE__ */ withDesktopIcon("GaugeIcon", web.GaugeIcon);
+export const GitBranchIcon = /* @__PURE__ */ withDesktopIcon("GitBranchIcon", web.GitBranchIcon);
+export const GitBranchPlusIcon = /* @__PURE__ */ withDesktopIcon(
+  "GitBranchPlusIcon",
+  web.GitBranchPlusIcon,
+);
+export const GitCommitHorizontalIcon = /* @__PURE__ */ withDesktopIcon(
+  "GitCommitHorizontalIcon",
+  web.GitCommitHorizontalIcon,
+);
+export const GitCommitIcon = /* @__PURE__ */ withDesktopIcon("GitCommitIcon", web.GitCommitIcon);
+export const GitForkIcon = /* @__PURE__ */ withDesktopIcon("GitForkIcon", web.GitForkIcon);
+export const GlobeIcon = /* @__PURE__ */ withDesktopIcon("GlobeIcon", web.GlobeIcon);
+const Globe2Icon = /* @__PURE__ */ withDesktopIcon("Globe2Icon", web.Globe2Icon);
+export const GripVerticalIcon = /* @__PURE__ */ withDesktopIcon(
+  "GripVerticalIcon",
+  web.GripVerticalIcon,
+);
+export const HammerIcon = /* @__PURE__ */ withDesktopIcon("HammerIcon", web.HammerIcon);
+export const HardDriveIcon = /* @__PURE__ */ withDesktopIcon("HardDriveIcon", web.HardDriveIcon);
+export const HashIcon = /* @__PURE__ */ withDesktopIcon("HashIcon", web.HashIcon);
+export const HeadphonesIcon = /* @__PURE__ */ withDesktopIcon("HeadphonesIcon", web.HeadphonesIcon);
+export const HistoryIcon = /* @__PURE__ */ withDesktopIcon("HistoryIcon", web.HistoryIcon);
+const HomeIcon = /* @__PURE__ */ withDesktopIcon("HomeIcon", web.HomeIcon);
+export const HourglassIcon = /* @__PURE__ */ withDesktopIcon("HourglassIcon", web.HourglassIcon);
+export const ImageIcon = /* @__PURE__ */ withDesktopIcon("ImageIcon", web.ImageIcon);
+export const InboxIcon = /* @__PURE__ */ withDesktopIcon("InboxIcon", web.InboxIcon);
+export const InfoIcon = /* @__PURE__ */ withDesktopIcon("InfoIcon", web.InfoIcon);
+export const KeyRoundIcon = /* @__PURE__ */ withDesktopIcon("KeyRoundIcon", web.KeyRoundIcon);
+export const KeyboardIcon = /* @__PURE__ */ withDesktopIcon("KeyboardIcon", web.KeyboardIcon);
+export const LanguagesIcon = /* @__PURE__ */ withDesktopIcon("LanguagesIcon", web.LanguagesIcon);
+export const LaptopIcon = /* @__PURE__ */ withDesktopIcon("LaptopIcon", web.LaptopIcon);
+export const LayersIcon = /* @__PURE__ */ withDesktopIcon("LayersIcon", web.LayersIcon);
+export const LightbulbIcon = /* @__PURE__ */ withDesktopIcon("LightbulbIcon", web.LightbulbIcon);
+export const Link2Icon = /* @__PURE__ */ withDesktopIcon("Link2Icon", web.Link2Icon);
+export const Link2OffIcon = /* @__PURE__ */ withDesktopIcon("Link2OffIcon", web.Link2OffIcon);
+export const LinkIcon = /* @__PURE__ */ withDesktopIcon("LinkIcon", web.LinkIcon);
+export const ListChecksIcon = /* @__PURE__ */ withDesktopIcon("ListChecksIcon", web.ListChecksIcon);
+export const ListFilterIcon = /* @__PURE__ */ withDesktopIcon("ListFilterIcon", web.ListFilterIcon);
+export const ListPlusIcon = /* @__PURE__ */ withDesktopIcon("ListPlusIcon", web.ListPlusIcon);
+export const ListTodoIcon = /* @__PURE__ */ withDesktopIcon("ListTodoIcon", web.ListTodoIcon);
+export const ListTreeIcon = /* @__PURE__ */ withDesktopIcon("ListTreeIcon", web.ListTreeIcon);
+export const LoaderCircleIcon = /* @__PURE__ */ withDesktopIcon(
+  "LoaderCircleIcon",
+  web.LoaderCircleIcon,
+);
+export const LockIcon = /* @__PURE__ */ withDesktopIcon("LockIcon", web.LockIcon);
+export const LockOpenIcon = /* @__PURE__ */ withDesktopIcon("LockOpenIcon", web.LockOpenIcon);
+export const LogInIcon = /* @__PURE__ */ withDesktopIcon("LogInIcon", web.LogInIcon);
+export const MailIcon = /* @__PURE__ */ withDesktopIcon("MailIcon", web.MailIcon);
+export const MailOpenIcon = /* @__PURE__ */ withDesktopIcon("MailOpenIcon", web.MailOpenIcon);
+export const MaximizeIcon = /* @__PURE__ */ withDesktopIcon("MaximizeIcon", web.MaximizeIcon);
+export const Maximize2Icon = /* @__PURE__ */ withDesktopIcon("Maximize2Icon", web.Maximize2Icon);
+export const MemoryStickIcon = /* @__PURE__ */ withDesktopIcon(
+  "MemoryStickIcon",
+  web.MemoryStickIcon,
+);
+export const MessageCircleIcon = /* @__PURE__ */ withDesktopIcon(
+  "MessageCircleIcon",
+  web.MessageCircleIcon,
+);
+export const MessageCircleQuestionIcon = /* @__PURE__ */ withDesktopIcon(
+  "MessageCircleQuestionIcon",
+  web.MessageCircleQuestionIcon,
+);
+export const MessageSquareDashedIcon = /* @__PURE__ */ withDesktopIcon(
+  "MessageSquareDashedIcon",
+  web.MessageSquareDashedIcon,
+);
+export const MessageSquareIcon = /* @__PURE__ */ withDesktopIcon(
+  "MessageSquareIcon",
+  web.MessageSquareIcon,
+);
+export const MessageSquareOffIcon = /* @__PURE__ */ withDesktopIcon(
+  "MessageSquareOffIcon",
+  web.MessageSquareOffIcon,
+);
+export const MessageSquarePlusIcon = /* @__PURE__ */ withDesktopIcon(
+  "MessageSquarePlusIcon",
+  web.MessageSquarePlusIcon,
+);
+export const MessageSquareTextIcon = /* @__PURE__ */ withDesktopIcon(
+  "MessageSquareTextIcon",
+  web.MessageSquareTextIcon,
+);
+export const MessageSquareWarningIcon = /* @__PURE__ */ withDesktopIcon(
+  "MessageSquareWarningIcon",
+  web.MessageSquareWarningIcon,
+);
+export const MessagesSquareIcon = /* @__PURE__ */ withDesktopIcon(
+  "MessagesSquareIcon",
+  web.MessagesSquareIcon,
+);
+export const MicIcon = /* @__PURE__ */ withDesktopIcon("MicIcon", web.MicIcon);
+export const MicOffIcon = /* @__PURE__ */ withDesktopIcon("MicOffIcon", web.MicOffIcon);
+export const Minimize2Icon = /* @__PURE__ */ withDesktopIcon("Minimize2Icon", web.Minimize2Icon);
+export const MinusIcon = /* @__PURE__ */ withDesktopIcon("MinusIcon", web.MinusIcon);
+export const MonitorIcon = /* @__PURE__ */ withDesktopIcon("MonitorIcon", web.MonitorIcon);
+export const MonitorSmartphoneIcon = /* @__PURE__ */ withDesktopIcon(
+  "MonitorSmartphoneIcon",
+  web.MonitorSmartphoneIcon,
+);
+export const MonitorUpIcon = /* @__PURE__ */ withDesktopIcon("MonitorUpIcon", web.MonitorUpIcon);
+export const MoonIcon = /* @__PURE__ */ withDesktopIcon("MoonIcon", web.MoonIcon);
+export const MoreHorizontalIcon = /* @__PURE__ */ withDesktopIcon(
+  "MoreHorizontalIcon",
+  web.MoreHorizontalIcon,
+);
+const MoreVerticalIcon = /* @__PURE__ */ withDesktopIcon("MoreVerticalIcon", web.MoreVerticalIcon);
+export const MousePointer2Icon = /* @__PURE__ */ withDesktopIcon(
+  "MousePointer2Icon",
+  web.MousePointer2Icon,
+);
+export const MousePointerClickIcon = /* @__PURE__ */ withDesktopIcon(
+  "MousePointerClickIcon",
+  web.MousePointerClickIcon,
+);
+export const MoveUpRightIcon = /* @__PURE__ */ withDesktopIcon(
+  "MoveUpRightIcon",
+  web.MoveUpRightIcon,
+);
+export const OctagonAlertIcon = /* @__PURE__ */ withDesktopIcon(
+  "OctagonAlertIcon",
+  web.OctagonAlertIcon,
+);
+export const OctagonXIcon = /* @__PURE__ */ withDesktopIcon("OctagonXIcon", web.OctagonXIcon);
+export const PackageIcon = /* @__PURE__ */ withDesktopIcon("PackageIcon", web.PackageIcon);
+export const PackagePlusIcon = /* @__PURE__ */ withDesktopIcon(
+  "PackagePlusIcon",
+  web.PackagePlusIcon,
+);
+export const PaintbrushIcon = /* @__PURE__ */ withDesktopIcon("PaintbrushIcon", web.PaintbrushIcon);
+export const PaletteIcon = /* @__PURE__ */ withDesktopIcon("PaletteIcon", web.PaletteIcon);
+export const PanelBottomIcon = /* @__PURE__ */ withDesktopIcon(
+  "PanelBottomIcon",
+  web.PanelBottomIcon,
+);
+export const PanelLeftCloseIcon = /* @__PURE__ */ withDesktopIcon(
+  "PanelLeftCloseIcon",
+  web.PanelLeftCloseIcon,
+);
+export const PanelLeftIcon = /* @__PURE__ */ withDesktopIcon("PanelLeftIcon", web.PanelLeftIcon);
+export const PanelRightIcon = /* @__PURE__ */ withDesktopIcon("PanelRightIcon", web.PanelRightIcon);
+export const PanelsTopLeftIcon = /* @__PURE__ */ withDesktopIcon(
+  "PanelsTopLeftIcon",
+  web.PanelsTopLeftIcon,
+);
+export const PaperclipIcon = /* @__PURE__ */ withDesktopIcon("PaperclipIcon", web.PaperclipIcon);
+export const PauseIcon = /* @__PURE__ */ withDesktopIcon("PauseIcon", web.PauseIcon);
+export const PenLineIcon = /* @__PURE__ */ withDesktopIcon("PenLineIcon", web.PenLineIcon);
+export const PencilIcon = /* @__PURE__ */ withDesktopIcon("PencilIcon", web.PencilIcon);
+const PictureInPicture2Icon = /* @__PURE__ */ withDesktopIcon(
+  "PictureInPicture2Icon",
+  web.PictureInPicture2Icon,
+);
+export const PilcrowIcon = /* @__PURE__ */ withDesktopIcon("PilcrowIcon", web.PilcrowIcon);
+export const PinIcon = /* @__PURE__ */ withDesktopIcon("PinIcon", web.PinIcon);
+export const PinOffIcon = /* @__PURE__ */ withDesktopIcon("PinOffIcon", web.PinOffIcon);
+export const PlayIcon = /* @__PURE__ */ withDesktopIcon("PlayIcon", web.PlayIcon);
+export const Plug2Icon = /* @__PURE__ */ withDesktopIcon("Plug2Icon", web.Plug2Icon);
+export const PlugIcon = /* @__PURE__ */ withDesktopIcon("PlugIcon", web.PlugIcon);
+export const PlusIcon = /* @__PURE__ */ withDesktopIcon("PlusIcon", web.PlusIcon);
+const PowerIcon = /* @__PURE__ */ withDesktopIcon("PowerIcon", web.PowerIcon);
+export const PresentationIcon = /* @__PURE__ */ withDesktopIcon(
+  "PresentationIcon",
+  web.PresentationIcon,
+);
+export const QrCodeIcon = /* @__PURE__ */ withDesktopIcon("QrCodeIcon", web.QrCodeIcon);
+export const QuoteIcon = /* @__PURE__ */ withDesktopIcon("QuoteIcon", web.QuoteIcon);
+const RadioTowerIcon = /* @__PURE__ */ withDesktopIcon("RadioTowerIcon", web.RadioTowerIcon);
+export const Redo2Icon = /* @__PURE__ */ withDesktopIcon("Redo2Icon", web.Redo2Icon);
+export const RefreshCwIcon = /* @__PURE__ */ withDesktopIcon("RefreshCwIcon", web.RefreshCwIcon);
+export const ReplyIcon = /* @__PURE__ */ withDesktopIcon("ReplyIcon", web.ReplyIcon);
+export const RotateCcwIcon = /* @__PURE__ */ withDesktopIcon("RotateCcwIcon", web.RotateCcwIcon);
+export const RotateCwIcon = /* @__PURE__ */ withDesktopIcon("RotateCwIcon", web.RotateCwIcon);
+export const RouteIcon = /* @__PURE__ */ withDesktopIcon("RouteIcon", web.RouteIcon);
+export const Rows3Icon = /* @__PURE__ */ withDesktopIcon("Rows3Icon", web.Rows3Icon);
+export const ScaleIcon = /* @__PURE__ */ withDesktopIcon("ScaleIcon", web.ScaleIcon);
+export const ScanIcon = /* @__PURE__ */ withDesktopIcon("ScanIcon", web.ScanIcon);
+export const ScrollTextIcon = /* @__PURE__ */ withDesktopIcon("ScrollTextIcon", web.ScrollTextIcon);
+export const SearchIcon = /* @__PURE__ */ withDesktopIcon("SearchIcon", web.SearchIcon);
+export const SendIcon = /* @__PURE__ */ withDesktopIcon("SendIcon", web.SendIcon);
+export const ServerIcon = /* @__PURE__ */ withDesktopIcon("ServerIcon", web.ServerIcon);
+export const Settings2Icon = /* @__PURE__ */ withDesktopIcon("Settings2Icon", web.Settings2Icon);
+export const SettingsIcon = /* @__PURE__ */ withDesktopIcon("SettingsIcon", web.SettingsIcon);
+export const ShieldAlertIcon = /* @__PURE__ */ withDesktopIcon(
+  "ShieldAlertIcon",
+  web.ShieldAlertIcon,
+);
+export const ShieldCheckIcon = /* @__PURE__ */ withDesktopIcon(
+  "ShieldCheckIcon",
+  web.ShieldCheckIcon,
+);
+export const ShieldIcon = /* @__PURE__ */ withDesktopIcon("ShieldIcon", web.ShieldIcon);
+export const ShieldOffIcon = /* @__PURE__ */ withDesktopIcon("ShieldOffIcon", web.ShieldOffIcon);
+export const ShieldQuestionIcon = /* @__PURE__ */ withDesktopIcon(
+  "ShieldQuestionIcon",
+  web.ShieldQuestionIcon,
+);
+export const ShuffleIcon = /* @__PURE__ */ withDesktopIcon("ShuffleIcon", web.ShuffleIcon);
+export const SlidersHorizontalIcon = /* @__PURE__ */ withDesktopIcon(
+  "SlidersHorizontalIcon",
+  web.SlidersHorizontalIcon,
+);
+export const SmartphoneIcon = /* @__PURE__ */ withDesktopIcon("SmartphoneIcon", web.SmartphoneIcon);
+export const SmilePlusIcon = /* @__PURE__ */ withDesktopIcon("SmilePlusIcon", web.SmilePlusIcon);
+export const SquareIcon = /* @__PURE__ */ withDesktopIcon("SquareIcon", web.SquareIcon);
+export const SquareArrowDownLeftIcon = /* @__PURE__ */ withDesktopIcon(
+  "SquareArrowDownLeftIcon",
+  web.SquareArrowDownLeftIcon,
+);
+export const SquareArrowOutUpRightIcon = /* @__PURE__ */ withDesktopIcon(
+  "SquareArrowOutUpRightIcon",
+  web.SquareArrowOutUpRightIcon,
+);
+export const SquareDashedIcon = /* @__PURE__ */ withDesktopIcon(
+  "SquareDashedIcon",
+  web.SquareDashedIcon,
+);
+export const SquareMenuIcon = /* @__PURE__ */ withDesktopIcon("SquareMenuIcon", web.SquareMenuIcon);
+export const SquarePenIcon = /* @__PURE__ */ withDesktopIcon("SquarePenIcon", web.SquarePenIcon);
+const SquareSplitHorizontalIcon = /* @__PURE__ */ withDesktopIcon(
+  "SquareSplitHorizontalIcon",
+  web.SquareSplitHorizontalIcon,
+);
+const SquareSplitVerticalIcon = /* @__PURE__ */ withDesktopIcon(
+  "SquareSplitVerticalIcon",
+  web.SquareSplitVerticalIcon,
+);
+export const StarIcon = /* @__PURE__ */ withDesktopIcon("StarIcon", web.StarIcon);
+export const SunIcon = /* @__PURE__ */ withDesktopIcon("SunIcon", web.SunIcon);
+export const Table2Icon = /* @__PURE__ */ withDesktopIcon("Table2Icon", web.Table2Icon);
+export const TagIcon = /* @__PURE__ */ withDesktopIcon("TagIcon", web.TagIcon);
+export const TargetIcon = /* @__PURE__ */ withDesktopIcon("TargetIcon", web.TargetIcon);
+export const TerminalIcon = /* @__PURE__ */ withDesktopIcon("TerminalIcon", web.TerminalIcon);
+const TerminalSquareIcon = /* @__PURE__ */ withDesktopIcon(
+  "TerminalSquareIcon",
+  web.TerminalSquareIcon,
+);
+export const TextIcon = /* @__PURE__ */ withDesktopIcon("TextIcon", web.TextIcon);
+export const TextSearchIcon = /* @__PURE__ */ withDesktopIcon("TextSearchIcon", web.TextSearchIcon);
+export const TextWrapIcon = /* @__PURE__ */ withDesktopIcon("TextWrapIcon", web.TextWrapIcon);
+export const TicketIcon = /* @__PURE__ */ withDesktopIcon("TicketIcon", web.TicketIcon);
+export const TimerIcon = /* @__PURE__ */ withDesktopIcon("TimerIcon", web.TimerIcon);
+export const Trash2Icon = /* @__PURE__ */ withDesktopIcon("Trash2Icon", web.Trash2Icon);
+export const TrendingDownIcon = /* @__PURE__ */ withDesktopIcon(
+  "TrendingDownIcon",
+  web.TrendingDownIcon,
+);
+export const TrendingUpIcon = /* @__PURE__ */ withDesktopIcon("TrendingUpIcon", web.TrendingUpIcon);
+export const TriangleAlertIcon = /* @__PURE__ */ withDesktopIcon(
+  "TriangleAlertIcon",
+  web.TriangleAlertIcon,
+);
+export const TypeIcon = /* @__PURE__ */ withDesktopIcon("TypeIcon", web.TypeIcon);
+export const Undo2Icon = /* @__PURE__ */ withDesktopIcon("Undo2Icon", web.Undo2Icon);
+export const UnfoldVerticalIcon = /* @__PURE__ */ withDesktopIcon(
+  "UnfoldVerticalIcon",
+  web.UnfoldVerticalIcon,
+);
+export const UngroupIcon = /* @__PURE__ */ withDesktopIcon("UngroupIcon", web.UngroupIcon);
+export const Unlink2Icon = /* @__PURE__ */ withDesktopIcon("Unlink2Icon", web.Unlink2Icon);
+export const UnplugIcon = /* @__PURE__ */ withDesktopIcon("UnplugIcon", web.UnplugIcon);
+export const UploadIcon = /* @__PURE__ */ withDesktopIcon("UploadIcon", web.UploadIcon);
+export const UserCheckIcon = /* @__PURE__ */ withDesktopIcon("UserCheckIcon", web.UserCheckIcon);
+export const UserIcon = /* @__PURE__ */ withDesktopIcon("UserIcon", web.UserIcon);
+export const UserLockIcon = /* @__PURE__ */ withDesktopIcon("UserLockIcon", web.UserLockIcon);
+export const UserPlusIcon = /* @__PURE__ */ withDesktopIcon("UserPlusIcon", web.UserPlusIcon);
+export const UserRoundIcon = /* @__PURE__ */ withDesktopIcon("UserRoundIcon", web.UserRoundIcon);
+export const UserRoundXIcon = /* @__PURE__ */ withDesktopIcon("UserRoundXIcon", web.UserRoundXIcon);
+export const UsersIcon = /* @__PURE__ */ withDesktopIcon("UsersIcon", web.UsersIcon);
+export const Volume2Icon = /* @__PURE__ */ withDesktopIcon("Volume2Icon", web.Volume2Icon);
+export const VolumeOffIcon = /* @__PURE__ */ withDesktopIcon("VolumeOffIcon", web.VolumeOffIcon);
+export const VolumeXIcon = /* @__PURE__ */ withDesktopIcon("VolumeXIcon", web.VolumeXIcon);
+export const WifiOffIcon = /* @__PURE__ */ withDesktopIcon("WifiOffIcon", web.WifiOffIcon);
+export const WorkflowIcon = /* @__PURE__ */ withDesktopIcon("WorkflowIcon", web.WorkflowIcon);
+export const WrapTextIcon = /* @__PURE__ */ withDesktopIcon("WrapTextIcon", web.WrapTextIcon);
+export const WrenchIcon = /* @__PURE__ */ withDesktopIcon("WrenchIcon", web.WrenchIcon);
+export const XIcon = /* @__PURE__ */ withDesktopIcon("XIcon", web.XIcon);
+export const XCircleIcon = /* @__PURE__ */ withDesktopIcon("XCircleIcon", web.XCircleIcon);
+export const ZapIcon = /* @__PURE__ */ withDesktopIcon("ZapIcon", web.ZapIcon);
 
 export {
   ArchiveXIcon as ArchiveX,

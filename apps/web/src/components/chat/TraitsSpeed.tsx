@@ -1,13 +1,13 @@
 import type { ProviderDriverKind, ProviderOptionDescriptor } from "@t3tools/contracts";
 import { getProviderOptionCurrentValue } from "@t3tools/shared/model";
 import { mSource, msg, T } from "gt-react";
-import { desktopIcons, ZapIcon } from "~/lib/appIcons";
+import { withDesktopIcon, ZapIcon } from "~/lib/appIcons";
 import type { MessageResolver } from "~/i18n/messages";
 import { UltrafastIcon as BrowserUltrafastIcon } from "../Icons";
 import { cn } from "~/lib/utils";
 import { ComposerControlIcon, type ComposerControlSize } from "./ComposerControl";
 
-const UltrafastIcon = desktopIcons?.FastForwardIcon ?? BrowserUltrafastIcon;
+const UltrafastIcon = withDesktopIcon("FastForwardIcon", BrowserUltrafastIcon);
 
 export function getTraitsSpeedDisplay(
   descriptor: ProviderOptionDescriptor,

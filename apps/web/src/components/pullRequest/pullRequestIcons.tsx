@@ -5,21 +5,29 @@ import {
   GitPullRequestDraftIcon as WebGitPullRequestDraftIcon,
 } from "lucide-react";
 import {
-  desktopIcons,
   LayersIcon,
   Link2Icon,
   Unlink2Icon,
   TriangleAlertIcon,
+  withDesktopIcon,
 } from "~/lib/appIcons";
 import type { PullRequestState } from "@t3tools/contracts";
 import { msg } from "gt-react";
 import type { Unresolved } from "~/i18n/messages";
 
-const GitMergeIcon = desktopIcons?.GitMergeIcon ?? WebGitMergeIcon;
-const GitPullRequestArrowIcon = desktopIcons?.GitPullRequestArrowIcon ?? WebGitPullRequestArrowIcon;
-const GitPullRequestClosedIcon =
-  desktopIcons?.GitPullRequestClosedIcon ?? WebGitPullRequestClosedIcon;
-const GitPullRequestDraftIcon = desktopIcons?.GitPullRequestDraftIcon ?? WebGitPullRequestDraftIcon;
+const GitMergeIcon = withDesktopIcon("GitMergeIcon", WebGitMergeIcon);
+const GitPullRequestArrowIcon = withDesktopIcon(
+  "GitPullRequestArrowIcon",
+  WebGitPullRequestArrowIcon,
+);
+const GitPullRequestClosedIcon = withDesktopIcon(
+  "GitPullRequestClosedIcon",
+  WebGitPullRequestClosedIcon,
+);
+const GitPullRequestDraftIcon = withDesktopIcon(
+  "GitPullRequestDraftIcon",
+  WebGitPullRequestDraftIcon,
+);
 export const PullRequestGlyph = {
   pullRequest: GitPullRequestArrowIcon,
   reopen: GitPullRequestArrowIcon,

@@ -1,4 +1,4 @@
-import { desktopIcons } from "~/lib/appIcons";
+import { withDesktopIcon, type AppIconProps } from "~/lib/appIcons";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { useState } from "react";
 
@@ -133,8 +133,7 @@ export function PreviewUnreachable({ url, code, description, onReload, move }: P
   );
 }
 
-function ErrorIcon({ className }: { className?: string }) {
-  if (desktopIcons) return <desktopIcons.FileXIcon className={className} />;
+function BrowserErrorIcon({ className }: AppIconProps) {
   return (
     <svg
       viewBox="0 0 64 64"
@@ -149,6 +148,8 @@ function ErrorIcon({ className }: { className?: string }) {
     </svg>
   );
 }
+
+const ErrorIcon = withDesktopIcon("FileXIcon", BrowserErrorIcon);
 
 function safeHost(url: string): string | null {
   try {
