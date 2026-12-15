@@ -338,6 +338,7 @@ export class PullRequestService extends Context.Service<
       input: PullRequestInvalidateInput,
       options?: { readonly notifyReaders?: boolean },
     ) => Effect.Effect<void>;
+    readonly trimMemory: Effect.Effect<void>;
   }
 >()("t3/pullRequest/PullRequestService") {}
 
@@ -3326,7 +3327,13 @@ const make = Effect.gen(function* () {
       }
       return held.size;
     });
-    return { serve, dropExpired };
+    return {
+      serve,
+      dropExpired,
+      clear: Effect.sync(() => {
+        held.clear();
+      }),
+    };
   })();
 
   const makeLastGoodRead = <A>(capacity: number) => {
@@ -3373,7 +3380,15 @@ const make = Effect.gen(function* () {
       if (snapshot === undefined) return read(key, effect);
       return revalidate(read(key, effect)).pipe(Effect.as(snapshot.value));
     };
-    return { peek: (key: string) => held.get(key)?.value, read, record, serveHeld };
+    return {
+      peek: (key: string) => held.get(key)?.value,
+      read,
+      record,
+      serveHeld,
+      clear: Effect.sync(() => {
+        held.clear();
+      }),
+    };
   };
   const lastGoodSummary = makeLastGoodRead<PullRequestSummary>(DETAIL_CACHE_CAPACITY);
   const lastGoodDetail = makeLastGoodRead<PullRequestDetail>(DETAIL_CACHE_CAPACITY);
@@ -5010,6 +5025,25 @@ const make = Effect.gen(function* () {
     labelCandidates,
     setLabels: invalidatedByMutation(setLabels),
     invalidate,
+    trimMemory: Effect.all(
+      [
+        Cache.invalidateAll(listCache),
+        Cache.invalidateAll(checksCache),
+        Cache.invalidateAll(watchFingerprintCache),
+        Cache.invalidateAll(detailCache),
+        Cache.invalidateAll(activityCache),
+        Cache.invalidateAll(conversationCache),
+        Cache.invalidateAll(changeBreakdownCache),
+        Cache.invalidateAll(previewCache),
+        Cache.invalidateAll(diffCache),
+        Cache.invalidateAll(filesViewedCache),
+        Cache.invalidateAll(listStatsCache),
+        staleDiff.clear,
+        lastGoodSummary.clear,
+        lastGoodDetail.clear,
+      ],
+      { discard: true },
+    ),
   });
 });
 

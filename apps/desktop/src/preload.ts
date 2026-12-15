@@ -141,6 +141,16 @@ contextBridge.exposeInMainWorld("desktopBridge", {
     ipcRenderer.on(IpcChannels.SYSTEM_RESUME_CHANNEL, handler);
     return () => ipcRenderer.removeListener(IpcChannels.SYSTEM_RESUME_CHANNEL, handler);
   },
+  onMemoryTrim: (listener) => {
+    const handler = (_event: Electron.IpcRendererEvent, reason: unknown) => {
+      webFrame.clearCache();
+      if (reason === "window-hidden" || reason === "memory-pressure") {
+        listener(reason);
+      }
+    };
+    ipcRenderer.on(IpcChannels.MEMORY_TRIM_CHANNEL, handler);
+    return () => ipcRenderer.removeListener(IpcChannels.MEMORY_TRIM_CHANNEL, handler);
+  },
   onTrackpadScrollBegin: (listener) => {
     const handler = () => listener();
     ipcRenderer.on(IpcChannels.TRACKPAD_SCROLL_BEGIN_CHANNEL, handler);

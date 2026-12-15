@@ -224,6 +224,7 @@ interface ThreadResumeSnapshot {
 interface ThreadResumeCache {
   snapshot: ThreadResumeSnapshot | undefined;
   owner: object | undefined;
+  onRelease?: (() => void) | undefined;
 }
 
 function matchesThreadSnapshot(
@@ -471,7 +472,11 @@ export const makeEnvironmentThreadState = Effect.fn("EnvironmentThreadState.make
   yield* Effect.addFinalizer(() =>
     Effect.gen(function* () {
       if (!(yield* isEnvironmentRegistered)) {
-        if (resumeCache?.owner === owner) resumeCache.snapshot = undefined;
+        if (resumeCache?.owner === owner) {
+          resumeCache.snapshot = undefined;
+          resumeCache.owner = undefined;
+          resumeCache.onRelease?.();
+        }
         return;
       }
       const { state: current, sequence: snapshotSequence } = committed;
@@ -493,6 +498,14 @@ export const makeEnvironmentThreadState = Effect.fn("EnvironmentThreadState.make
               ? persist(queuedSnapshot)
               : Effect.void,
       });
+      if (resumeCache?.owner === owner) {
+        // Expanded projections hold multi-page history in RAM; drop them on unmount like IndexedDB does.
+        if (current.history.expanded) {
+          resumeCache.snapshot = undefined;
+        }
+        resumeCache.owner = undefined;
+        resumeCache.onRelease?.();
+      }
     }),
   );
 
@@ -1776,6 +1789,7 @@ function threadStateChanges(
           if (resumeCache !== undefined) {
             resumeCache.snapshot = undefined;
             resumeCache.owner = undefined;
+            resumeCache.onRelease?.();
           }
         }),
       ),
@@ -1793,13 +1807,45 @@ export function createEnvironmentThreadStateAtoms<R, E>(
     E
   >,
 ) {
+  const MAX_RETAINED_THREAD_RESUME_CACHES = 10;
+  const unmountedResumeLru = new Map<string, ThreadResumeCache>();
   // Cache definitions must outlive collectible live-atom definitions. The
   // registry retains these nodes without retaining environment or RPC scopes.
   const resumeFamily = Atom.family((key: string) =>
-    Atom.make((): ThreadResumeCache => ({
-      snapshot: undefined,
-      owner: undefined,
-    })).pipe(
+    Atom.make((get): ThreadResumeCache => {
+      const entry: ThreadResumeCache = {
+        snapshot: undefined,
+        owner: undefined,
+        onRelease: () => {
+          if (entry.owner !== undefined || entry.snapshot === undefined) {
+            if (unmountedResumeLru.get(key) === entry) {
+              unmountedResumeLru.delete(key);
+            }
+            return;
+          }
+          unmountedResumeLru.delete(key);
+          unmountedResumeLru.set(key, entry);
+          while (unmountedResumeLru.size > MAX_RETAINED_THREAD_RESUME_CACHES) {
+            const oldestKey = unmountedResumeLru.keys().next().value;
+            if (oldestKey === undefined) break;
+            const oldest = unmountedResumeLru.get(oldestKey);
+            unmountedResumeLru.delete(oldestKey);
+            if (oldest !== undefined && oldest.owner === undefined) {
+              oldest.snapshot = undefined;
+            }
+          }
+        },
+      };
+      get.addFinalizer(() => {
+        if (unmountedResumeLru.get(key) === entry) {
+          unmountedResumeLru.delete(key);
+        }
+        if (entry.owner === undefined) {
+          entry.snapshot = undefined;
+        }
+      });
+      return entry;
+    }).pipe(
       Atom.setIdleTTL(THREAD_SNAPSHOT_IDLE_TTL_MS),
       Atom.withLabel(`environment-thread-resume:${key}`),
     ),
@@ -1812,6 +1858,9 @@ export function createEnvironmentThreadStateAtoms<R, E>(
         (get) => {
           get.mount(resumeAtom);
           const resume = get.once(resumeAtom);
+          if (unmountedResumeLru.get(key) === resume) {
+            unmountedResumeLru.delete(key);
+          }
           const live = threadStateChanges(environmentId, threadId, resume);
           return resume.snapshot === undefined
             ? live

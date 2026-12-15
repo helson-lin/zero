@@ -49,12 +49,18 @@ let mathLoad: Promise<MathResolver | null> | null = null;
 function loadMath(): Promise<MathResolver | null> {
   mathLoad ??= import("katex").then(
     ({ default: katex }) => {
+      const MAX_TYPESET_CACHE_ENTRIES = 128;
       const typeset = new Map<string, ReturnType<MathResolver>>();
       let probe: HTMLDivElement | null = null;
       // Pele calls this on every layout, including resizes.
       return (tex, size) => {
         const key = `${size}:${tex}`;
-        if (typeset.has(key)) return typeset.get(key);
+        if (typeset.has(key)) {
+          const cached = typeset.get(key);
+          typeset.delete(key);
+          typeset.set(key, cached);
+          return cached;
+        }
         let markup: ReturnType<MathResolver> = null;
         try {
           if (!probe) {
@@ -85,6 +91,11 @@ function loadMath(): Promise<MathResolver | null> {
           // Unsupported TeX stays readable as its source.
         }
         typeset.set(key, markup);
+        while (typeset.size > MAX_TYPESET_CACHE_ENTRIES) {
+          const oldest = typeset.keys().next().value;
+          if (oldest === undefined) break;
+          typeset.delete(oldest);
+        }
         return markup;
       };
     },

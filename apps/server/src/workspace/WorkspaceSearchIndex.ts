@@ -23,6 +23,7 @@ import * as Layer from "effect/Layer";
 import * as LayerMap from "effect/LayerMap";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
+import * as RcMap from "effect/RcMap";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 
@@ -66,7 +67,13 @@ const WORKSPACE_INDEX_PAGE_SIZE = WORKSPACE_INDEX_MAX_ENTRIES + 2;
 const WORKSPACE_INDEX_SCAN_TIMEOUT = "15 seconds";
 const WORKSPACE_INDEX_SCAN_TIMEOUT_MS = 15_000;
 const PASSIVE_REFRESH_INTERVAL_MS = 60_000;
-export const WORKSPACE_INDEX_IDLE_TTL = "15 minutes";
+export const WORKSPACE_INDEX_IDLE_TTL = "10 minutes";
+export const WORKSPACE_CONTENT_INDEX_IDLE_TTL = "3 minutes";
+const WORKSPACE_CONTENT_CACHE_MAX_FILES = 10_000;
+const WORKSPACE_CONTENT_CACHE_MAX_BYTES = 64 * 1024 * 1024;
+const WORKSPACE_CONTENT_CACHE_MAX_FILE_SIZE = 2 * 1024 * 1024;
+const WORKSPACE_MAX_CACHED_CONTENT_INDEXES = 2;
+const WORKSPACE_MAX_CACHED_PATH_INDEXES = 6;
 const CONTENT_SEARCH_TIME_BUDGET_MS = 250;
 const CONTENT_SEARCH_MAX_MATCHES_PER_FILE = 100;
 const GIT_GREP_MAX_OUTPUT_BYTES = 4 * 1024 * 1024;
@@ -1070,6 +1077,13 @@ const createFinder = Effect.fn("WorkspaceSearchIndex.createFinder")(function* (
         disableMmapCache: true,
         // Content indexing costs CPU/memory; path-only consumers use the lightweight index.
         disableContentIndexing: variant !== "content",
+        ...(variant === "content"
+          ? {
+              cacheBudgetMaxFiles: WORKSPACE_CONTENT_CACHE_MAX_FILES,
+              cacheBudgetMaxBytes: WORKSPACE_CONTENT_CACHE_MAX_BYTES,
+              cacheBudgetMaxFileSize: WORKSPACE_CONTENT_CACHE_MAX_FILE_SIZE,
+            }
+          : {}),
         aiMode: false,
       }),
     catch: (cause) =>
@@ -2233,6 +2247,45 @@ export class WorkspaceSearchIndexMap extends LayerMap.Service<WorkspaceSearchInd
   "t3/workspace/WorkspaceSearchIndexMap",
   {
     lookup: layer,
-    idleTimeToLive: WORKSPACE_INDEX_IDLE_TTL,
+    idleTimeToLive: (key) =>
+      parseWorkspaceSearchIndexKey(key).variant === "content"
+        ? WORKSPACE_CONTENT_INDEX_IDLE_TTL
+        : WORKSPACE_INDEX_IDLE_TTL,
   },
 ) {}
+
+export const invalidateWorkspaceSearchIndexes = Effect.fn("WorkspaceSearchIndex.invalidateIndexes")(
+  function* (indexMap: WorkspaceSearchIndexMap["Service"], scope: "content" | "all") {
+    const keys = [...(yield* RcMap.keys(indexMap.rcMap))];
+    const targets =
+      scope === "all"
+        ? keys
+        : keys.filter((key) => parseWorkspaceSearchIndexKey(key).variant === "content");
+    yield* Effect.forEach(targets, (key) => indexMap.invalidate(key), { discard: true });
+    return targets.length;
+  },
+);
+
+export const evictExcessWorkspaceSearchIndexes = Effect.fn(
+  "WorkspaceSearchIndex.evictExcessIndexes",
+)(function* (
+  indexMap: WorkspaceSearchIndexMap["Service"],
+  keepKey: string,
+  lastUsedAt: ReadonlyMap<string, number>,
+  maxForVariant?: number,
+) {
+  const variant = parseWorkspaceSearchIndexKey(keepKey).variant;
+  const maxRetained =
+    maxForVariant ??
+    (variant === "content"
+      ? WORKSPACE_MAX_CACHED_CONTENT_INDEXES
+      : WORKSPACE_MAX_CACHED_PATH_INDEXES);
+  const maxOtherKeys = Math.max(0, maxRetained - 1);
+  const keys = [...(yield* RcMap.keys(indexMap.rcMap))].filter(
+    (key) => key !== keepKey && parseWorkspaceSearchIndexKey(key).variant === variant,
+  );
+  if (keys.length <= maxOtherKeys) return;
+  keys.sort((left, right) => (lastUsedAt.get(left) ?? 0) - (lastUsedAt.get(right) ?? 0));
+  const excess = keys.slice(0, keys.length - maxOtherKeys);
+  yield* Effect.forEach(excess, (key) => indexMap.invalidate(key), { discard: true });
+});

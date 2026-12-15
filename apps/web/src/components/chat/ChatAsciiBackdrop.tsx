@@ -52,7 +52,6 @@ export function AsciiMatrixCanvas(props: {
   const { pattern, text, opacity, mode, interactive = false, pulseNonce, className } = props;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const horizonCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const glyphCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const controllerRef = useRef<BackdropController | null>(null);
   const latestConfigRef = useRef({ pattern, text, opacity, mode });
 
@@ -60,11 +59,15 @@ export function AsciiMatrixCanvas(props: {
   useEffect(() => {
     const container = containerRef.current;
     const horizonCanvas = horizonCanvasRef.current;
-    const glyphCanvas = glyphCanvasRef.current;
-    if (!container || !horizonCanvas || !glyphCanvas) return;
+    if (!container || !horizonCanvas) return;
 
-    const doc = glyphCanvas.ownerDocument;
+    const doc = container.ownerDocument;
     const win = doc.defaultView;
+    const glyphCanvas = doc.createElement("canvas");
+    glyphCanvas.setAttribute("aria-hidden", "true");
+    glyphCanvas.className = "pointer-events-none absolute inset-0 h-full w-full";
+    container.appendChild(glyphCanvas);
+
     const initial = latestConfigRef.current;
     const session: AsciiMatrixSession = createAsciiMatrixSession({
       canvas: glyphCanvas,
@@ -207,7 +210,10 @@ export function AsciiMatrixCanvas(props: {
       colorSchemeQuery?.removeEventListener("change", handleThemeChange);
       doc.removeEventListener("visibilitychange", handleVisibilityChange);
       host?.removeEventListener("pointerdown", handlePointerDown);
+      glyphCanvas.remove();
       session.dispose();
+      horizonCanvas.width = 0;
+      horizonCanvas.height = 0;
     };
   }, [interactive]);
 
@@ -233,11 +239,6 @@ export function AsciiMatrixCanvas(props: {
     >
       <canvas
         ref={horizonCanvasRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full"
-      />
-      <canvas
-        ref={glyphCanvasRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 h-full w-full"
       />

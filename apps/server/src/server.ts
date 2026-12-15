@@ -165,6 +165,7 @@ import * as ProjectFaviconResolver from "./project/ProjectFaviconResolver.ts";
 import * as T3ProjectFileLoader from "./project/T3ProjectFileLoader.ts";
 import * as RepositoryIdentityResolver from "./project/RepositoryIdentityResolver.ts";
 import * as WorkspaceEntries from "./workspace/WorkspaceEntries.ts";
+import * as WorkspaceSearchIndex from "./workspace/WorkspaceSearchIndex.ts";
 import * as WorkspaceFolders from "./workspace/WorkspaceFolders.ts";
 import * as LayoutCommandApprovals from "./workspace/LayoutCommandApprovals.ts";
 import * as LayoutCommandApprovalWrites from "./workspace/LayoutCommandApprovalWrites.ts";
@@ -240,6 +241,7 @@ import * as ServiceLauncherClient from "./cloud/serviceLauncherClient.ts";
 import * as ProcessDiagnostics from "./diagnostics/ProcessDiagnostics.ts";
 import * as HistoryReads from "./diagnostics/HistoryReads.ts";
 import * as HostResources from "./resourceTelemetry/HostResources.ts";
+import * as MemoryPressureResponder from "./resourceTelemetry/MemoryPressureResponder.ts";
 import * as ProcessResourceMonitor from "./diagnostics/ProcessResourceMonitor.ts";
 import * as TraceDiagnostics from "./diagnostics/TraceDiagnostics.ts";
 import * as TriageService from "./triage/TriageService.ts";
@@ -499,6 +501,18 @@ const layerPullRequestService = PullRequestService.layer.pipe(
   Layer.provide(PullRequestReadCache.layer),
   Layer.provide(layerSourceControlProviderRegistry),
   Layer.provide(SourceControlRateLimit.layer),
+);
+
+const layerSpeechService = SpeechService.layer.pipe(
+  Layer.provide(layerServerSettings),
+  Layer.provide(SpeechCleanupTagger.layer),
+  Layer.provide(SpeechModelStore.layer),
+);
+
+const layerMemoryPressureResponder = MemoryPressureResponder.layer.pipe(
+  Layer.provide(layerPullRequestService),
+  Layer.provide(layerSpeechService),
+  Layer.provide(WorkspaceSearchIndex.WorkspaceSearchIndexMap.layer),
 );
 
 // Both read the one registry, so a standalone tracker connected in Settings is the same
@@ -1071,13 +1085,13 @@ const layerMakeRoutes = Layer.mergeAll(
     SpeechSynthesisStreams.layer.pipe(
       Layer.provideMerge(
         Layer.mergeAll(
-          SpeechService.layer.pipe(
-            Layer.provide(layerServerSettings),
-            Layer.provide(SpeechCleanupTagger.layer),
+          layerSpeechService,
+          SpeechAligner.layer.pipe(
+            Layer.provideMerge(LocalSpeechSynthesis.layer),
+            Layer.provide(SpeechModelStore.layer),
           ),
-          SpeechAligner.layer.pipe(Layer.provideMerge(LocalSpeechSynthesis.layer)),
-          MathSpeech.layer,
-        ).pipe(Layer.provide(SpeechModelStore.layer)),
+          MathSpeech.layer.pipe(Layer.provide(SpeechModelStore.layer)),
+        ),
       ),
     ),
   ),
@@ -1429,6 +1443,7 @@ const layerMakeServer = Layer.unwrap(
     const layerServerApplication = Layer.mergeAll(
       // Discard unused forks before runtime shutdown closes the provider connections.
       layerBackgroundCompactionWorker,
+      layerMemoryPressureResponder,
       layerRoutes,
       layerHttpListening,
       layerDesktopReadySignal,

@@ -113,6 +113,7 @@ const makeHarness = Effect.fn(function* (options: {
         ),
       // As if a prompt hook were still running: the idle check keeps the shell.
       closeIdle: () => Effect.void,
+      evictInactiveSessions: Effect.succeed(0),
       closeOnSettle: () => Effect.void,
       hasActiveSubprocess: () => Effect.succeed(false),
       listMetadata: Effect.succeed([]),

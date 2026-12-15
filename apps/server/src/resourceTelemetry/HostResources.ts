@@ -28,6 +28,7 @@ import * as Exit from "effect/Exit";
 import * as FileSystem from "effect/FileSystem";
 import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
+import * as PubSub from "effect/PubSub";
 import * as Ref from "effect/Ref";
 import * as Schedule from "effect/Schedule";
 import * as Scope from "effect/Scope";
@@ -45,6 +46,10 @@ export class HostResources extends Context.Service<
     readonly read: Effect.Effect<HostResourcesSnapshot>;
     /** Changes only; samples while someone listens. */
     readonly pressure: Stream.Stream<HostPressure>;
+    /** Passive stream of pressure changes sampled for active listeners; never starts polling on its own. */
+    readonly observedPressure: Stream.Stream<HostPressure>;
+    /** Whether at least one consumer is currently listening to `pressure`. */
+    readonly hasPressureWatchers: Effect.Effect<boolean>;
     /** The latest pressure, sampling once when nobody listens. */
     readonly readPressure: Effect.Effect<HostPressure>;
   }
@@ -1296,17 +1301,43 @@ const make = Effect.fn("makeHostResources")(function* () {
     lookup: (_key: "host") => sample(),
     timeToLive: "5 seconds",
   });
-  const pressure = yield* Stream.fromEffectSchedule(
+  let activePressureWatchers = 0;
+  const pressureHub = yield* Effect.acquireRelease(
+    PubSub.sliding<HostPressure>({ capacity: 4, replay: 1 }),
+    PubSub.shutdown,
+  );
+  const sharedPressure = yield* Stream.fromEffectSchedule(
     samplePressure(),
     Schedule.spaced(PRESSURE_INTERVAL),
   ).pipe(
     Stream.changesWith((previous, next) => JSON.stringify(previous) === JSON.stringify(next)),
+    Stream.tap((value) => PubSub.publish(pressureHub, value)),
     Stream.share({ capacity: 1, strategy: "sliding", replay: 1 }),
   );
-  const readPressure = Stream.runHead(pressure).pipe(
+  const pressure = Stream.unwrap(
+    Effect.acquireRelease(
+      Effect.sync(() => {
+        activePressureWatchers += 1;
+        return sharedPressure;
+      }),
+      () =>
+        Effect.sync(() => {
+          activePressureWatchers = Math.max(0, activePressureWatchers - 1);
+        }),
+    ),
+  );
+  const observedPressure = Stream.fromPubSub(pressureHub);
+  const hasPressureWatchers = Effect.sync(() => activePressureWatchers > 0);
+  const readPressure = Stream.runHead(sharedPressure).pipe(
     Effect.map((latest) => (latest._tag === "Some" ? latest.value : CALM_HOST_PRESSURE)),
   );
-  return HostResources.of({ read: Cache.get(cache, "host"), pressure, readPressure });
+  return HostResources.of({
+    read: Cache.get(cache, "host"),
+    pressure,
+    observedPressure,
+    hasPressureWatchers,
+    readPressure,
+  });
 });
 
 export const layer = Layer.effect(HostResources, make());

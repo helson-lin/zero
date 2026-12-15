@@ -596,6 +596,7 @@ const makeNativeOperations = Effect.fn("PreviewManager.makeOperations")(function
   const resolvedArtifactDirectory = path.resolve(artifactDirectory);
   // Captures this process saved, by id, with the identity of the file it wrote: the only files
   // readArtifact will open.
+  const MAX_SAVED_ARTIFACTS = 64;
   const savedArtifacts = new Map<
     string,
     { readonly path: string; readonly dev: bigint; readonly ino: bigint; readonly size: bigint }
@@ -621,12 +622,18 @@ const makeNativeOperations = Effect.fn("PreviewManager.makeOperations")(function
       ),
       Effect.map((info) => {
         if (info.type === "File" && Option.isSome(info.ino)) {
+          savedArtifacts.delete(id);
           savedArtifacts.set(id, {
             path: errorContext.artifactPath,
             dev: info.dev,
             ino: info.ino.value,
             size: info.size,
           });
+          while (savedArtifacts.size > MAX_SAVED_ARTIFACTS) {
+            const oldest = savedArtifacts.keys().next().value;
+            if (oldest === undefined) break;
+            savedArtifacts.delete(oldest);
+          }
         }
       }),
     );
@@ -670,6 +677,7 @@ const makeNativeOperations = Effect.fn("PreviewManager.makeOperations")(function
     { readonly semaphore: Semaphore.Semaphore; users: number }
   >();
   const tabLifecycleGenerations = new Map<string, number>();
+  let nextTabLifecycleGeneration = 0;
   // A guest can fail its first load before registerWebview installs its tab listeners.
   const guestLoadFailures = new Map<number, PreviewAutomationLoadError>();
 
@@ -1903,7 +1911,7 @@ const makeNativeOperations = Effect.fn("PreviewManager.makeOperations")(function
       },
     );
     if (result.created) {
-      tabLifecycleGenerations.set(tabId, (tabLifecycleGenerations.get(tabId) ?? 0) + 1);
+      tabLifecycleGenerations.set(tabId, ++nextTabLifecycleGeneration);
     }
     yield* emit(tabId, result.state);
     return result.state;
@@ -1920,6 +1928,7 @@ const makeNativeOperations = Effect.fn("PreviewManager.makeOperations")(function
     if (!(yield* SynchronizedRef.get(tabsRef)).has(tabId)) return;
     clearPendingRecording(tabId);
     annotationSendEnabled.delete(tabId);
+    tabLifecycleGenerations.delete(tabId);
     yield* Effect.all(
       [
         cancelPickElement(tabId),

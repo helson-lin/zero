@@ -614,6 +614,7 @@ export class GitVcsDriver extends Context.Service<
     /** Drops cached refs after something outside this driver changed them, such as a clone into `cwd`. */
     readonly invalidateRefs: (cwd: string) => Effect.Effect<void>;
     readonly listLocalBranchNames: (cwd: string) => Effect.Effect<string[], GitCommandError>;
+    readonly trimMemory: Effect.Effect<void>;
   }
 >()("t3/vcs/GitVcsDriver") {}
 

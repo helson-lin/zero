@@ -161,6 +161,8 @@ const layerEnvironment = (
           HostResources.HostResources.of({
             read: Effect.die("unused"),
             pressure: Stream.empty,
+            observedPressure: Stream.empty,
+            hasPressureWatchers: Effect.succeed(false),
             readPressure: Effect.die("unused"),
           }),
         ),

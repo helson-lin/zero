@@ -14,6 +14,7 @@ import { msg } from "gt-i18n";
 
 import {
   type DatabaseMigrationProgress,
+  type DesktopMemoryTrimReason,
   type DesktopSnapShotEvent,
   DEFAULT_CLIENT_SETTINGS,
 } from "@t3tools/contracts";
@@ -31,6 +32,7 @@ import * as ElectronShell from "../electron/ElectronShell.ts";
 import * as ElectronTheme from "../electron/ElectronTheme.ts";
 import * as ElectronWindow from "../electron/ElectronWindow.ts";
 import {
+  MEMORY_TRIM_CHANNEL,
   MENU_ACTION_CHANNEL,
   QUIT_SHORTCUT_CHANNEL,
   SNAP_SHOT_EVENT_CHANNEL,
@@ -101,6 +103,7 @@ const TITLEBAR_COLOR = "#01000000"; // #00000000 does not work correctly on Linu
 const TITLEBAR_LIGHT_SYMBOL_COLOR = "#1f2937";
 const TITLEBAR_DARK_SYMBOL_COLOR = "#f8fafc";
 const MAIN_WINDOW_BOUNDS_PERSIST_DEBOUNCE_MS = 500;
+const HIDDEN_MEMORY_TRIM_DELAY_MS = 60_000;
 // Wide enough for the right panel to sit beside the chat instead of opening as a sheet.
 const THREAD_POPOUT_SIZE = { width: 1080, height: 800 } as const;
 const DEVELOPMENT_LOAD_RETRY_DELAYS_MS = [100, 250, 500, 1_000, 2_000] as const;
@@ -1040,6 +1043,48 @@ export const make = Effect.gen(function* () {
     let developmentLoadRetryIndex = 0;
     let developmentLoadRetryFiber: Fiber.Fiber<void, never> | undefined;
     let rendererRecoveryTimestamps: number[] = [];
+    let hiddenOrMinimized = false;
+    let hiddenMemoryTrimFiber: Fiber.Fiber<void, never> | undefined;
+    const clearHiddenMemoryTrim = () => {
+      if (hiddenMemoryTrimFiber === undefined) {
+        return;
+      }
+      const fiber = hiddenMemoryTrimFiber;
+      hiddenMemoryTrimFiber = undefined;
+      runFork(Fiber.interrupt(fiber));
+    };
+    const trimMainWindowMemory = (
+      targetWindow: Electron.BrowserWindow,
+      reason: DesktopMemoryTrimReason,
+    ) => {
+      if (targetWindow.isDestroyed()) return;
+      targetWindow.webContents.send(MEMORY_TRIM_CHANNEL, reason);
+      void targetWindow.webContents.session.clearCodeCaches?.({}).catch(() => undefined);
+    };
+    const scheduleHiddenMemoryTrim = () => {
+      hiddenOrMinimized = true;
+      clearHiddenMemoryTrim();
+      if (window.isDestroyed()) return;
+      hiddenMemoryTrimFiber = runFork(
+        Effect.sleep(HIDDEN_MEMORY_TRIM_DELAY_MS).pipe(
+          Effect.andThen(
+            Effect.sync(() => {
+              hiddenMemoryTrimFiber = undefined;
+              if (hiddenOrMinimized) trimMainWindowMemory(window, "window-hidden");
+            }),
+          ),
+        ),
+      );
+    };
+    const resetHiddenMemoryTrim = () => {
+      hiddenOrMinimized = false;
+      clearHiddenMemoryTrim();
+    };
+    window.on("hide", scheduleHiddenMemoryTrim);
+    window.on("minimize", scheduleHiddenMemoryTrim);
+    window.on("show", resetHiddenMemoryTrim);
+    window.on("restore", resetHiddenMemoryTrim);
+    window.on("focus", resetHiddenMemoryTrim);
     const clearDevelopmentLoadRetry = () => {
       if (developmentLoadRetryFiber === undefined) {
         return;
@@ -1219,6 +1264,7 @@ export const make = Effect.gen(function* () {
       closeThreadPopouts();
       if (!backendHasStarted) mainClosedDuringStartup = true;
       clearDevelopmentLoadRetry();
+      clearHiddenMemoryTrim();
       clearBoundsPersist();
       if (remoteRequestHeaderOwner === window) {
         remoteRequestHeaderOwner = null;
@@ -1367,9 +1413,22 @@ export const make = Effect.gen(function* () {
     yield* dispatch;
   });
 
+  const trimCurrentMainWindow = Effect.gen(function* () {
+    const existing = yield* electronWindow.main;
+    if (Option.isNone(existing) || existing.value.isDestroyed()) return;
+    yield* dispatchRendererEvent(MEMORY_TRIM_CHANNEL, "window-hidden", { reveal: false });
+    void existing.value.webContents.session.clearCodeCaches?.({}).catch(() => undefined);
+  });
+
   const powerMonitor = yield* ElectronPowerMonitor.ElectronPowerMonitor;
   yield* powerMonitor.onSimpleEvent("resume", () => {
     runFork(dispatchRendererEvent(SYSTEM_RESUME_CHANNEL, undefined, { reveal: false }));
+  });
+  yield* powerMonitor.onSimpleEvent("suspend", () => {
+    runFork(trimCurrentMainWindow);
+  });
+  yield* powerMonitor.onSimpleEvent("lock-screen", () => {
+    runFork(trimCurrentMainWindow);
   });
 
   return DesktopWindow.of({

@@ -8,13 +8,16 @@ import {
 } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
-import { type ComponentProps, useState } from "react";
+import { type ComponentProps, useEffect, useState } from "react";
+import { create } from "zustand";
+import { useShallow } from "zustand/react/shallow";
 
 import { primaryEnvironmentIdAtom } from "~/state/primaryEnvironment";
 
 import { isElectron } from "~/env";
 import { useClientSettingsHydrated } from "~/hooks/useSettings";
 import { useDesktopHostedPreviewSessions } from "~/components/preview/usePreviewSession";
+import { subscribeRendererMemoryTrim } from "~/lib/rendererMemoryTrim";
 import {
   readActivePreviewSessions,
   type ThreadPreviewState,
@@ -27,7 +30,17 @@ import { useEnvironmentScope } from "~/state/session";
 
 import { readPreviewAnnotationTheme } from "./annotationTheme";
 import { useBrowserDefaults } from "./browserDefaults";
+import { useActiveBrowserRecordingTabIds } from "./browserRecording";
+import { useBrowserSurfaceStore } from "./browserSurfaceStore";
 import { useBrowserPointerStore } from "./browserPointerStore";
+import {
+  type BrowserHibernationCandidate,
+  type BrowserHibernationState,
+  hibernateBackgroundBrowserState,
+  selectMountedBrowserTabIds,
+  syncBrowserHibernationState,
+  tickBrowserHibernationState,
+} from "./hostedBrowserHibernation";
 import { HostedBrowserWebview } from "./HostedBrowserWebview";
 import { openUrlInPreview } from "./openFileInPreview";
 import { rendersServerTabNatively } from "./previewRuntime";
@@ -47,14 +60,21 @@ function hostedBrowserSessions(
               snapshot.runtime !== "server" ||
               rendersServerTabNatively(threadRef.environmentId, primaryEnvironmentId, snapshot),
           )
-          .map((snapshot) => ({
-            threadRef,
-            snapshot,
-            runtimeTabId: previewRuntimeTabId(threadRef, previewState.serverEpoch, snapshot.tabId),
-            pictureInPicture:
-              previewState.desktopByTabId[snapshot.tabId]?.pictureInPicture ?? false,
-            zoomFactor: previewState.desktopByTabId[snapshot.tabId]?.zoomFactor ?? 1,
-          }))
+          .map((snapshot) => {
+            const desktop = previewState.desktopByTabId[snapshot.tabId];
+            return {
+              threadRef,
+              snapshot,
+              runtimeTabId: previewRuntimeTabId(
+                threadRef,
+                previewState.serverEpoch,
+                snapshot.tabId,
+              ),
+              pictureInPicture: desktop?.pictureInPicture ?? false,
+              audible: Boolean(desktop?.audible && !desktop.audioMuted),
+              zoomFactor: desktop?.zoomFactor ?? 1,
+            };
+          })
       : [];
   });
   // Electron destroys a moved webview's guest, so the render order must not follow the server's
@@ -131,11 +151,91 @@ export function startElectronBrowserHost(): () => void {
   };
 }
 
+interface BrowserHibernationStoreState extends BrowserHibernationState {
+  readonly syncSessions: (sessions: ReadonlyArray<BrowserHibernationCandidate>) => void;
+  readonly tickNow: () => void;
+  readonly hibernateBackground: (pinnedTabIds: ReadonlySet<string>) => void;
+}
+
+const useBrowserHibernationStore = create<BrowserHibernationStoreState>((set) => ({
+  nowMs: Date.now(),
+  lastActiveAtByTabId: new Map(),
+  pinnedTabIds: new Set(),
+  syncSessions: (sessions) => {
+    const now = Date.now();
+    set((current) => syncBrowserHibernationState(current, sessions, now));
+  },
+  tickNow: () => {
+    const now = Date.now();
+    set((current) => tickBrowserHibernationState(current, now));
+  },
+  hibernateBackground: (pinnedTabIds) => {
+    const now = Date.now();
+    set((current) => hibernateBackgroundBrowserState(current, pinnedTabIds, now));
+  },
+}));
+
 export function ElectronBrowserHost() {
   const previewByThreadKey = useActivePreviewSessions();
   const primaryEnvironmentId = useAtomValue(primaryEnvironmentIdAtom);
   useDesktopHostedPreviewSessions(primaryEnvironmentId);
-  const sessions = hostedBrowserSessions(previewByThreadKey, primaryEnvironmentId);
+  const surfaceByTabId = useBrowserSurfaceStore(useShallow((state) => state.byTabId));
+  const activityByTabId = useBrowserSurfaceStore(useShallow((state) => state.activityByTabId));
+  const recordingTabIds = useActiveBrowserRecordingTabIds();
+  const hibernationNowMs = useBrowserHibernationStore((state) => state.nowMs);
+  const hibernationLastActiveAtByTabId = useBrowserHibernationStore(
+    (state) => state.lastActiveAtByTabId,
+  );
+  const hibernationPinnedTabIds = useBrowserHibernationStore((state) => state.pinnedTabIds);
+
+  const allSessions = hostedBrowserSessions(previewByThreadKey, primaryEnvironmentId);
+  const sessionsWithPin = allSessions.map((session) => {
+    const surface = surfaceByTabId[session.runtimeTabId];
+    const active = Boolean(surface?.visible && surface.rect !== null);
+    const backgroundActivity = (activityByTabId[session.runtimeTabId] ?? 0) > 0;
+    const pinned =
+      active ||
+      backgroundActivity ||
+      session.pictureInPicture ||
+      session.audible ||
+      recordingTabIds.has(session.runtimeTabId) ||
+      session.snapshot.runtime === "server";
+    return { ...session, pinned };
+  });
+
+  const mountedTabIds = selectMountedBrowserTabIds({
+    sessions: sessionsWithPin,
+    lastActiveAtByTabId: hibernationLastActiveAtByTabId,
+    previouslyPinnedTabIds: hibernationPinnedTabIds,
+    nowMs: hibernationNowMs,
+  });
+  const sessions = sessionsWithPin.filter((session) => mountedTabIds.has(session.runtimeTabId));
+  const hasMountedUnpinnedBackground = sessions.some((session) => !session.pinned);
+  const pinnedTabIds = new Set(
+    sessionsWithPin.filter((session) => session.pinned).map((session) => session.runtimeTabId),
+  );
+  const pinnedSignature = [...pinnedTabIds].toSorted().join("\u0000");
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- keeps module-level hibernation timestamps in step with mounted tab pin state without cascading React state sets
+  useEffect(() => {
+    useBrowserHibernationStore.getState().syncSessions(sessionsWithPin);
+  }, [sessionsWithPin]);
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to Electron/host memory-trim events and the 60s expiry sweep timer while unpinned background webviews are mounted
+  useEffect(() => {
+    const pinnedSet = new Set(pinnedSignature === "" ? [] : pinnedSignature.split("\u0000"));
+    const unsubscribeTrim = subscribeRendererMemoryTrim(() => {
+      useBrowserHibernationStore.getState().hibernateBackground(pinnedSet);
+    });
+    if (!hasMountedUnpinnedBackground) return unsubscribeTrim;
+    const timer = window.setInterval(() => {
+      useBrowserHibernationStore.getState().tickNow();
+    }, 60_000);
+    return () => {
+      unsubscribeTrim();
+      window.clearInterval(timer);
+    };
+  }, [hasMountedUnpinnedBackground, pinnedSignature]);
 
   if (!isElectron) return null;
   return (

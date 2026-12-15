@@ -114,8 +114,8 @@ const PI_SESSION_TIMEOUT_MS = 60_000;
 // A compaction of a large session takes minutes; one still running after this is stuck.
 const PI_BACKGROUND_COMPACTION_TIMEOUT_MS = 20 * 60_000;
 const PI_PROMPT_SUGGESTION_TIMEOUT = "2 minutes";
-/** pi refreshes an idle prompt cache only while it runs: first after 270 s, then for up to 30 minutes. */
-const PI_IDLE_CACHE_WARMING_MS = 30 * 60_000;
+/** pi refreshes an idle prompt cache at ~270 s; stop warming after 5 min idle to reclaim RAM. */
+const PI_IDLE_CACHE_WARMING_MS = 5 * 60_000;
 const MAX_EXTENSION_STATUSES = 32;
 const MAX_EXTENSION_STATUS_KEY_LENGTH = 256;
 const MAX_EXTENSION_STATUS_TEXT_LENGTH = 4096;

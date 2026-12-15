@@ -681,6 +681,8 @@ export function createAsciiMatrixSession(opts: {
   let cellClouds = new Float32Array(0);
   let cellTexData = new Uint8Array(0);
   let nebula = computeNebulaLobes(1, 1, pattern, mode);
+  const nebulaLobeUniformData = new Float32Array(12);
+  const specUniformData = new Float32Array(12);
 
   const webgl = createWebGlPipeline(canvas);
   const ctx2d = webgl ? null : canvas.getContext("2d");
@@ -850,23 +852,19 @@ export function createAsciiMatrixSession(opts: {
     gl.uniform3f(uniforms.uInk, inkTheme.fg[0] / 255, inkTheme.fg[1] / 255, inkTheme.fg[2] / 255);
 
     const lobes = nebula.lobes;
-    gl.uniform4fv(
-      uniforms.uNebLobes,
-      new Float32Array([
-        lobes[0][0],
-        lobes[0][1],
-        lobes[0][2],
-        lobes[0][3],
-        lobes[1][0],
-        lobes[1][1],
-        lobes[1][2],
-        lobes[1][3],
-        lobes[2][0],
-        lobes[2][1],
-        lobes[2][2],
-        lobes[2][3],
-      ]),
-    );
+    nebulaLobeUniformData[0] = lobes[0][0];
+    nebulaLobeUniformData[1] = lobes[0][1];
+    nebulaLobeUniformData[2] = lobes[0][2];
+    nebulaLobeUniformData[3] = lobes[0][3];
+    nebulaLobeUniformData[4] = lobes[1][0];
+    nebulaLobeUniformData[5] = lobes[1][1];
+    nebulaLobeUniformData[6] = lobes[1][2];
+    nebulaLobeUniformData[7] = lobes[1][3];
+    nebulaLobeUniformData[8] = lobes[2][0];
+    nebulaLobeUniformData[9] = lobes[2][1];
+    nebulaLobeUniformData[10] = lobes[2][2];
+    nebulaLobeUniformData[11] = lobes[2][3];
+    gl.uniform4fv(uniforms.uNebLobes, nebulaLobeUniformData);
     gl.uniform4f(
       uniforms.uNebHues,
       nebula.hueBases[0],
@@ -875,23 +873,19 @@ export function createAsciiMatrixSession(opts: {
       nebula.hueBases[3],
     );
 
-    gl.uniform3fv(
-      uniforms.uSpec,
-      new Float32Array([
-        stops[0]![0] / 255,
-        stops[0]![1] / 255,
-        stops[0]![2] / 255,
-        stops[1]![0] / 255,
-        stops[1]![1] / 255,
-        stops[1]![2] / 255,
-        stops[2]![0] / 255,
-        stops[2]![1] / 255,
-        stops[2]![2] / 255,
-        stops[3]![0] / 255,
-        stops[3]![1] / 255,
-        stops[3]![2] / 255,
-      ]),
-    );
+    specUniformData[0] = stops[0]![0] / 255;
+    specUniformData[1] = stops[0]![1] / 255;
+    specUniformData[2] = stops[0]![2] / 255;
+    specUniformData[3] = stops[1]![0] / 255;
+    specUniformData[4] = stops[1]![1] / 255;
+    specUniformData[5] = stops[1]![2] / 255;
+    specUniformData[6] = stops[2]![0] / 255;
+    specUniformData[7] = stops[2]![1] / 255;
+    specUniformData[8] = stops[2]![2] / 255;
+    specUniformData[9] = stops[3]![0] / 255;
+    specUniformData[10] = stops[3]![1] / 255;
+    specUniformData[11] = stops[3]![2] / 255;
+    gl.uniform3fv(uniforms.uSpec, specUniformData);
 
     gl.bindVertexArray(vao);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -1017,7 +1011,16 @@ export function createAsciiMatrixSession(opts: {
       gl.deleteTexture(webgl.atlasTex);
       gl.deleteTexture(webgl.cellTex);
       gl.deleteProgram(webgl.program);
+      if (!canvas.isConnected) {
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      }
     }
+    if (atlas) {
+      atlas.canvas.width = 0;
+      atlas.canvas.height = 0;
+    }
+    canvas.width = 0;
+    canvas.height = 0;
     waveField = null;
     atlas = null;
   };

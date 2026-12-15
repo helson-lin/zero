@@ -103,6 +103,8 @@ function makeTestSessionManager(
     releaseUnlessBusy: unused,
     otherWorkingThreads: () => Effect.succeed([]),
     forgetLoadedProviderThread: () => Effect.void,
+    hasLiveSessions: Effect.succeed(false),
+    reapIdleSessions: () => Effect.succeed(0),
     subscribePromptSuggestion: () => Stream.empty,
   });
 }

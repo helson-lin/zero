@@ -68,6 +68,7 @@ import { formatInlineContextReference } from "../../lib/composerContextReference
 export const draftFanoutSelectionsAtom = Atom.family((_routeKey: string) =>
   Atom.make<ReadonlyArray<ModelSelection> | null>(null).pipe(Atom.keepAlive),
 );
+const MAX_IDLE_DRAFT_SEND_STATES = 64;
 const draftSendStateByRouteKey = new Map<
   string,
   {
@@ -77,9 +78,24 @@ const draftSendStateByRouteKey = new Map<
 >();
 export function draftSendState(routeKey: string) {
   let state = draftSendStateByRouteKey.get(routeKey);
-  if (!state) {
-    state = { sendInFlight: { current: false }, uncertainSubmissions: { current: new Map() } };
+  if (state) {
+    draftSendStateByRouteKey.delete(routeKey);
     draftSendStateByRouteKey.set(routeKey, state);
+    return state;
+  }
+  state = { sendInFlight: { current: false }, uncertainSubmissions: { current: new Map() } };
+  draftSendStateByRouteKey.set(routeKey, state);
+  if (draftSendStateByRouteKey.size > MAX_IDLE_DRAFT_SEND_STATES) {
+    for (const [key, candidate] of draftSendStateByRouteKey) {
+      if (draftSendStateByRouteKey.size <= MAX_IDLE_DRAFT_SEND_STATES) break;
+      if (
+        key !== routeKey &&
+        !candidate.sendInFlight.current &&
+        candidate.uncertainSubmissions.current.size === 0
+      ) {
+        draftSendStateByRouteKey.delete(key);
+      }
+    }
   }
   return state;
 }

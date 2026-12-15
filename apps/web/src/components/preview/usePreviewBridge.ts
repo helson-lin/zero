@@ -103,14 +103,9 @@ export function usePreviewBridge(input: {
       unsubscribe();
       activity.release();
       if (captureActivity.current === activity) captureActivity.current = null;
+      applyPreviewDesktopState({ environmentId, threadId }, tabId, null);
     };
-  }, [
-    runtimeTabId,
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- A different tab or thread starts its status reports and pointer tracking from scratch.
-    environmentId,
-    threadId,
-    tabId,
-  ]);
+  }, [runtimeTabId, environmentId, threadId, tabId]);
 }
 
 function shouldClearBrowserPointer(

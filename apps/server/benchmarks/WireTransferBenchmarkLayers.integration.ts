@@ -340,6 +340,8 @@ export function makeWireBenchmarkServicesLayer(input: WireBenchmarkServicesInput
           diskTotalBytes: null,
         }),
         pressure: Stream.never,
+        observedPressure: Stream.never,
+        hasPressureWatchers: Effect.succeed(false),
         readPressure: Effect.succeed(CALM_HOST_PRESSURE),
       }),
     ),

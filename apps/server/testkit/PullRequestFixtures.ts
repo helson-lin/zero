@@ -105,6 +105,7 @@ export function gitManagerTestLayer(
     runStackedAction: unused("GitManager.runStackedAction"),
     createPullRequest: unused("GitManager.createPullRequest"),
     subscribePullRequestStateChanges: Effect.succeed(Stream.empty),
+    trimMemory: Effect.void,
     ...overrides,
   });
 }
@@ -160,6 +161,7 @@ export function pullRequestServiceTestLayer(
     labelCandidates: unused("PullRequestService.labelCandidates"),
     setLabels: unused("PullRequestService.setLabels"),
     invalidate: () => Effect.void,
+    trimMemory: Effect.void,
     ...overrides,
   });
 }

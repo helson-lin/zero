@@ -320,6 +320,10 @@ class SpawnWorker {
     this.pool = pool;
     this.worker = new NodeWorkerThreads.Worker(workerSource, {
       eval: true,
+      resourceLimits: {
+        maxOldGenerationSizeMb: 128,
+        maxYoungGenerationSizeMb: 16,
+      },
       workerData: { lock: pool.platform === "win32" ? windowsSpawnLock : undefined },
     });
     this.threadId = this.worker.threadId;

@@ -441,6 +441,9 @@ export function applyPreviewDesktopState(
   tabId: string,
   overlay: DesktopPreviewOverlay | null,
 ): void {
+  if (overlay === null && !appAtomRegistry.get(previewThreadRefsAtom).has(scopedThreadKey(ref))) {
+    return;
+  }
   updateThreadPreviewState(ref, (current) => {
     if (isPreviewStateEqual(current.desktopByTabId[tabId] ?? null, overlay)) {
       return current;
