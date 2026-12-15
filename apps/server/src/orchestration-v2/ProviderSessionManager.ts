@@ -350,6 +350,8 @@ export interface ProviderSessionManagerV2Shape {
     readonly modelSelection: ModelSelection;
     readonly runtimePolicy: ProviderAdapter.ProviderAdapterRuntimePolicy;
   }) => Effect.Effect<void>;
+  /** Whether any provider sessions are currently live in memory. */
+  readonly hasLiveSessions: Effect.Effect<boolean>;
   /** Reap idle resumable sessions when memory is constrained; returns released session count. */
   readonly reapIdleSessions: (options?: { readonly aggressive?: boolean }) => Effect.Effect<number>;
   /** The thread's latest predicted next prompt, then each replacement. */
@@ -2129,19 +2131,17 @@ export const layerWithOptions = (
             return (a.entry.idleSinceMs ?? 0) - (b.entry.idleSinceMs ?? 0);
           });
 
-          let selected: ReadonlyArray<(typeof candidates)[number]>;
-          if (reapOptions.keepExclusiveCount !== undefined) {
-            const excess = candidates.length - Math.max(0, reapOptions.keepExclusiveCount);
-            if (excess <= 0) return 0;
-            selected = candidates
-              .filter((candidate) => candidate.key !== excludeKey)
-              .slice(0, excess);
-          } else {
-            selected = candidates.filter((candidate) => candidate.key !== excludeKey);
-          }
+          const targetReleaseCount =
+            reapOptions.keepExclusiveCount !== undefined
+              ? candidates.length - Math.max(0, reapOptions.keepExclusiveCount)
+              : undefined;
+          if (targetReleaseCount !== undefined && targetReleaseCount <= 0) return 0;
+
+          const selected = candidates.filter((candidate) => candidate.key !== excludeKey);
 
           let released = 0;
           for (const { key, entry } of selected) {
+            if (targetReleaseCount !== undefined && released >= targetReleaseCount) break;
             const latest = (yield* Ref.get(sessions)).get(key);
             if (
               latest === undefined ||
@@ -4289,6 +4289,7 @@ export const layerWithOptions = (
             loadedProviderThreadKeyByThread.delete(input.threadId);
             return new Map(current).set(key, { ...entry, loadedProviderThreadKeyByThread });
           }),
+        hasLiveSessions: Ref.get(sessions).pipe(Effect.map((current) => current.size > 0)),
         reapIdleSessions: (reapOptions) => reapIdleSessionsInternal(reapOptions ?? {}),
         // Stored suggestions can outlive a deleted thread, so check the thread before serving one.
         subscribePromptSuggestion: (threadId) =>

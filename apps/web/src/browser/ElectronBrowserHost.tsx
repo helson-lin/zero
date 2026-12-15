@@ -35,7 +35,11 @@ import { useBrowserSurfaceStore } from "./browserSurfaceStore";
 import { useBrowserPointerStore } from "./browserPointerStore";
 import {
   type BrowserHibernationCandidate,
+  type BrowserHibernationState,
+  hibernateBackgroundBrowserState,
   selectMountedBrowserTabIds,
+  syncBrowserHibernationState,
+  tickBrowserHibernationState,
 } from "./hostedBrowserHibernation";
 import { HostedBrowserWebview } from "./HostedBrowserWebview";
 import { openUrlInPreview } from "./openFileInPreview";
@@ -56,14 +60,21 @@ function hostedBrowserSessions(
               snapshot.runtime !== "server" ||
               rendersServerTabNatively(threadRef.environmentId, primaryEnvironmentId, snapshot),
           )
-          .map((snapshot) => ({
-            threadRef,
-            snapshot,
-            runtimeTabId: previewRuntimeTabId(threadRef, previewState.serverEpoch, snapshot.tabId),
-            pictureInPicture:
-              previewState.desktopByTabId[snapshot.tabId]?.pictureInPicture ?? false,
-            zoomFactor: previewState.desktopByTabId[snapshot.tabId]?.zoomFactor ?? 1,
-          }))
+          .map((snapshot) => {
+            const desktop = previewState.desktopByTabId[snapshot.tabId];
+            return {
+              threadRef,
+              snapshot,
+              runtimeTabId: previewRuntimeTabId(
+                threadRef,
+                previewState.serverEpoch,
+                snapshot.tabId,
+              ),
+              pictureInPicture: desktop?.pictureInPicture ?? false,
+              audible: Boolean(desktop?.audible && !desktop.audioMuted),
+              zoomFactor: desktop?.zoomFactor ?? 1,
+            };
+          })
       : [];
   });
   // Electron destroys a moved webview's guest, so the render order must not follow the server's
@@ -140,9 +151,7 @@ export function startElectronBrowserHost(): () => void {
   };
 }
 
-interface BrowserHibernationStoreState {
-  readonly nowMs: number;
-  readonly lastActiveAtByTabId: ReadonlyMap<string, number>;
+interface BrowserHibernationStoreState extends BrowserHibernationState {
   readonly syncSessions: (sessions: ReadonlyArray<BrowserHibernationCandidate>) => void;
   readonly tickNow: () => void;
   readonly hibernateBackground: (pinnedTabIds: ReadonlySet<string>) => void;
@@ -151,39 +160,18 @@ interface BrowserHibernationStoreState {
 const useBrowserHibernationStore = create<BrowserHibernationStoreState>((set) => ({
   nowMs: Date.now(),
   lastActiveAtByTabId: new Map(),
+  pinnedTabIds: new Set(),
   syncSessions: (sessions) => {
     const now = Date.now();
-    set((current) => {
-      const nextMap = new Map<string, number>();
-      let changed = current.lastActiveAtByTabId.size !== sessions.length;
-      for (const session of sessions) {
-        const existing = current.lastActiveAtByTabId.get(session.runtimeTabId);
-        if (session.pinned) {
-          const nextTime = existing !== undefined && now - existing < 1_000 ? existing : now;
-          if (existing === undefined || nextTime !== existing) changed = true;
-          nextMap.set(session.runtimeTabId, nextTime);
-        } else if (existing === undefined) {
-          changed = true;
-          nextMap.set(session.runtimeTabId, now);
-        } else {
-          nextMap.set(session.runtimeTabId, existing);
-        }
-      }
-      return changed ? { nowMs: now, lastActiveAtByTabId: nextMap } : current;
-    });
+    set((current) => syncBrowserHibernationState(current, sessions, now));
   },
   tickNow: () => {
-    set({ nowMs: Date.now() });
+    const now = Date.now();
+    set((current) => tickBrowserHibernationState(current, now));
   },
   hibernateBackground: (pinnedTabIds) => {
     const now = Date.now();
-    set((current) => {
-      const nextMap = new Map<string, number>();
-      for (const [tabId, lastActiveAt] of current.lastActiveAtByTabId) {
-        nextMap.set(tabId, pinnedTabIds.has(tabId) ? now : Math.min(lastActiveAt, 0));
-      }
-      return { nowMs: now, lastActiveAtByTabId: nextMap };
-    });
+    set((current) => hibernateBackgroundBrowserState(current, pinnedTabIds, now));
   },
 }));
 
@@ -198,6 +186,7 @@ export function ElectronBrowserHost() {
   const hibernationLastActiveAtByTabId = useBrowserHibernationStore(
     (state) => state.lastActiveAtByTabId,
   );
+  const hibernationPinnedTabIds = useBrowserHibernationStore((state) => state.pinnedTabIds);
 
   const allSessions = hostedBrowserSessions(previewByThreadKey, primaryEnvironmentId);
   const sessionsWithPin = allSessions.map((session) => {
@@ -208,6 +197,7 @@ export function ElectronBrowserHost() {
       active ||
       backgroundActivity ||
       session.pictureInPicture ||
+      session.audible ||
       recordingTabIds.has(session.runtimeTabId) ||
       session.snapshot.runtime === "server";
     return { ...session, pinned };
@@ -216,6 +206,7 @@ export function ElectronBrowserHost() {
   const mountedTabIds = selectMountedBrowserTabIds({
     sessions: sessionsWithPin,
     lastActiveAtByTabId: hibernationLastActiveAtByTabId,
+    previouslyPinnedTabIds: hibernationPinnedTabIds,
     nowMs: hibernationNowMs,
   });
   const sessions = sessionsWithPin.filter((session) => mountedTabIds.has(session.runtimeTabId));

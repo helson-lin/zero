@@ -1669,17 +1669,20 @@ export const make = Effect.gen(function* () {
       ),
     );
   const prLookupEpochByCwd = new Map<string, number>();
-  const prLookupEpoch = (cwd: string) => prLookupEpochByCwd.get(cwd) ?? 0;
+  let nextPrLookupEpoch = 0;
+  let evictedPrLookupEpoch = 0;
+  const prLookupEpoch = (cwd: string) => prLookupEpochByCwd.get(cwd) ?? evictedPrLookupEpoch;
   const bumpPrLookupEpoch = (cwd: string) =>
     normalizeStatusCacheKey(cwd).pipe(
       Effect.map((cacheKey) => {
-        const nextEpoch = prLookupEpoch(cacheKey) + 1;
+        const nextEpoch = ++nextPrLookupEpoch;
         prLookupEpochByCwd.delete(cacheKey);
         prLookupEpochByCwd.set(cacheKey, nextEpoch);
         while (prLookupEpochByCwd.size > PR_LOOKUP_CACHE_CAPACITY) {
           const oldest = prLookupEpochByCwd.keys().next().value;
           if (oldest === undefined) break;
           prLookupEpochByCwd.delete(oldest);
+          evictedPrLookupEpoch = ++nextPrLookupEpoch;
         }
       }),
     );

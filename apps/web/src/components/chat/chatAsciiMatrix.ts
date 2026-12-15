@@ -1011,7 +1011,9 @@ export function createAsciiMatrixSession(opts: {
       gl.deleteTexture(webgl.atlasTex);
       gl.deleteTexture(webgl.cellTex);
       gl.deleteProgram(webgl.program);
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      if (!canvas.isConnected) {
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      }
     }
     if (atlas) {
       atlas.canvas.width = 0;

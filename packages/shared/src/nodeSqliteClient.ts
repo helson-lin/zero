@@ -462,7 +462,6 @@ const makeWorkerConnection = Effect.fnUntraced(function* (options: {
         readonly connection: Connection;
         readonly started: Promise<WorkerStartup>;
         readonly hasPending: () => boolean;
-        readonly markRetired: () => void;
       }
     | undefined;
   let nextRequestId = 0;
@@ -488,7 +487,6 @@ const makeWorkerConnection = Effect.fnUntraced(function* (options: {
       announce = resolve;
     });
     let stoppedMessage: string | undefined;
-    let retired = false;
     const pending = new Map<
       number,
       {
@@ -499,7 +497,6 @@ const makeWorkerConnection = Effect.fnUntraced(function* (options: {
       }
     >();
     const stop = (message: string) => {
-      if (retired) return;
       stoppedMessage = message;
       if (options.role === "writer") writerStopped = message;
       announce({ type: "unavailable", message });
@@ -685,9 +682,6 @@ const makeWorkerConnection = Effect.fnUntraced(function* (options: {
       connection,
       started,
       hasPending: () => pending.size > 0,
-      markRetired: () => {
-        retired = true;
-      },
     };
     return current;
   };
@@ -704,20 +698,18 @@ const makeWorkerConnection = Effect.fnUntraced(function* (options: {
           open.worker.postMessage({ type: "close" });
         });
       }
-      open.markRetired();
       await open.worker.terminate();
     }),
   );
 
-  const retire = (entry: NonNullable<typeof current>) => {
-    entry.markRetired();
-    if (current === entry) current = undefined;
-    void entry.worker.terminate();
+  const retire = (worker: NodeWorkerThreads.Worker) => {
+    if (current?.worker === worker) current = undefined;
+    void worker.terminate();
   };
   if (options.idleHandle !== undefined) {
     options.idleHandle.retireIfIdle = () => {
       if (current !== undefined && !current.hasPending()) {
-        retire(current);
+        retire(current.worker);
       }
     };
   }
@@ -751,7 +743,7 @@ const makeWorkerConnection = Effect.fnUntraced(function* (options: {
             ? Effect.succeed(entry.connection)
             : Effect.fail(failedWith({ message: `${label} stopped while starting` }, "open"));
         }
-        retire(entry);
+        retire(entry.worker);
         return Effect.fail(
           failedWith(
             outcome ?? {

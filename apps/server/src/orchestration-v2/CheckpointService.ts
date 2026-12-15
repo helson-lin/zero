@@ -409,9 +409,10 @@ export const layer: Layer.Layer<
     // baseline running out of its short budget is not a post-turn capture timing out.
     const MAX_LAST_CAPTURES = 256;
     const lastCaptures = new Map<string, { readonly count: number; readonly timedOut: boolean }>();
+    let nextCaptureCount = 0;
     const noteCapture = (cwd: string, timedOut: boolean) =>
       Effect.sync(() => {
-        const nextCount = (lastCaptures.get(cwd)?.count ?? 0) + 1;
+        const nextCount = ++nextCaptureCount;
         lastCaptures.delete(cwd);
         lastCaptures.set(cwd, { count: nextCount, timedOut });
         while (lastCaptures.size > MAX_LAST_CAPTURES) {

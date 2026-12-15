@@ -324,6 +324,7 @@ it.effect("controls and replies read only their exact durable targets", () =>
         releaseUnlessBusy: () => Effect.succeed(true),
         forgetLoadedProviderThread: () => Effect.void,
         holdForTurnStart: (_input, effect) => effect,
+        hasLiveSessions: Effect.succeed(false),
         reapIdleSessions: () => Effect.succeed(0),
         subscribePromptSuggestion: () => Stream.empty,
       }),

@@ -455,6 +455,7 @@ export const make = Effect.gen(function* () {
   // A refresh that started after a request saw every change that request could mean, so queued
   // callers share it instead of each running git status again.
   const localRefreshRequests = new Map<string, number>();
+  let nextLocalRefreshRequest = 0;
   // Upstream details the turn-end refreshLocalStatus just read, handed once to the PR lookup that
   // follows it so the same no-fetch read is not repeated. Any remote write in between drops them.
   const upstreamReads = new Map<string, GitVcsDriver.GitRemoteStatusDetails>();
@@ -679,7 +680,7 @@ export const make = Effect.gen(function* () {
 
   const refreshLocalStatusCore = Effect.fn("VcsStatusBroadcaster.refreshLocalStatusCore")(
     function* (cwd: string) {
-      const requestedAt = (localRefreshRequests.get(cwd) ?? 0) + 1;
+      const requestedAt = ++nextLocalRefreshRequest;
       localRefreshRequests.delete(cwd);
       localRefreshRequests.set(cwd, requestedAt);
       if (localRefreshRequests.size > VCS_STATUS_CACHE_CAPACITY) {

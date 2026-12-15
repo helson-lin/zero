@@ -1,7 +1,11 @@
+import type { HostPressure } from "@t3tools/contracts";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as RcMap from "effect/RcMap";
+import * as Schedule from "effect/Schedule";
+import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 
 import * as GitManager from "../git/GitManager.ts";
@@ -15,6 +19,7 @@ import * as HostResources from "./HostResources.ts";
 
 const ELEVATED_COOLDOWN_MS = 60_000;
 const SEVERE_COOLDOWN_MS = 20_000;
+const HEADLESS_CHECK_INTERVAL = "1 minute";
 
 const start = Effect.fn("MemoryPressureResponder.start")(function* () {
   const hostResources = yield* HostResources.HostResources;
@@ -28,6 +33,7 @@ const start = Effect.fn("MemoryPressureResponder.start")(function* () {
 
   let lastLevel: "none" | "elevated" | "severe" = "none";
   let lastTrimAtMs = 0;
+  const handleLock = yield* Semaphore.make(1);
 
   const trimForLevel = Effect.fn("MemoryPressureResponder.trim")(function* (
     level: "elevated" | "severe",
@@ -66,8 +72,8 @@ const start = Effect.fn("MemoryPressureResponder.start")(function* () {
     });
   });
 
-  yield* hostResources.pressure.pipe(
-    Stream.runForEach((pressure) =>
+  const handlePressure = (pressure: HostPressure) =>
+    handleLock.withPermits(1)(
       Effect.gen(function* () {
         const level = pressure.memory;
         if (level === "none") {
@@ -84,7 +90,28 @@ const start = Effect.fn("MemoryPressureResponder.start")(function* () {
         lastTrimAtMs = now;
         yield* trimForLevel(level);
       }),
-    ),
+    );
+
+  const hasReclaimableWork = Effect.gen(function* () {
+    if (yield* providerSessionManager.hasLiveSessions) return true;
+    for (const _ of yield* RcMap.keys(searchIndexMap.rcMap)) {
+      return true;
+    }
+    return (yield* terminalManager.listMetadata).length > 0;
+  });
+
+  const headlessCheck = Effect.gen(function* () {
+    if (yield* hostResources.hasPressureWatchers) return;
+    if (!(yield* hasReclaimableWork)) return;
+    const pressure = yield* hostResources.readPressure;
+    yield* handlePressure(pressure);
+  });
+
+  yield* hostResources.observedPressure.pipe(Stream.runForEach(handlePressure), Effect.forkScoped);
+
+  yield* headlessCheck.pipe(
+    Effect.repeat(Schedule.spaced(HEADLESS_CHECK_INTERVAL)),
+    Effect.delay(HEADLESS_CHECK_INTERVAL),
     Effect.forkScoped,
   );
 });
