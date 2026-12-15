@@ -134,7 +134,9 @@ const QUIET_SUBPROCESS_SNAPSHOT_EVERY_TICKS = 30;
 // Bounds how late a steady command's silent exit or new child is seen.
 const STEADY_SUBPROCESS_SNAPSHOT_EVERY_TICKS = 5;
 const DEFAULT_PROCESS_KILL_GRACE_MS = 1_000;
-const DEFAULT_MAX_RETAINED_INACTIVE_SESSIONS = 128;
+const DEFAULT_MAX_RETAINED_INACTIVE_SESSIONS = 24;
+const MAX_CLOSED_SESSION_KEYS = 2_048;
+const MAX_LARGE_TERMINAL_HISTORY_CACHE_BYTES = 64 * 1024;
 const MAX_PENDING_TERMINAL_METADATA_CHANGES = 256;
 const DEFAULT_OPEN_COLS = 120;
 const DEFAULT_OPEN_ROWS = 30;
@@ -271,6 +273,8 @@ export class TerminalManager extends Context.Service<
       readonly threadId: string;
       readonly terminalId?: string;
     }) => Effect.Effect<void>;
+
+    readonly evictInactiveSessions: Effect.Effect<number>;
 
     readonly hasActiveSubprocess: (input: { readonly threadId: string }) => Effect.Effect<boolean>;
 
@@ -1418,11 +1422,14 @@ export class BoundedTerminalHistory {
 
   value(): string {
     if (this.cachedValue !== null) return this.cachedValue;
-    this.cachedValue = this.chunks
+    const joined = this.chunks
       .slice(this.start)
       .map((chunk) => chunk!.data)
       .join("");
-    return this.cachedValue;
+    if (this.byteLength <= MAX_LARGE_TERMINAL_HISTORY_CACHE_BYTES) {
+      this.cachedValue = joined;
+    }
+    return joined;
   }
 }
 
@@ -2414,6 +2421,15 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
   });
   // Keep close markers in memory so unknown IDs recover after a server restart.
   const closedSessionKeys = new Set<string>();
+  const markSessionKeyClosed = (key: string) => {
+    closedSessionKeys.delete(key);
+    closedSessionKeys.add(key);
+    while (closedSessionKeys.size > MAX_CLOSED_SESSION_KEYS) {
+      const oldest = closedSessionKeys.values().next().value;
+      if (oldest === undefined) break;
+      closedSessionKeys.delete(oldest);
+    }
+  };
   const reservedSessions = new Set<TerminalSessionState>();
   const threadLocks = yield* KeyedLock.make<string>();
   const terminalEventListeners = new Set<(event: TerminalEvent) => Effect.Effect<void>>();
@@ -3057,6 +3073,7 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
     threadId: string,
     terminalId: string,
   ) {
+    closedSessionKeys.delete(toSessionKey(threadId, terminalId));
     yield* Effect.forEach(
       historyPaths(threadId, terminalId),
       (filePath) =>
@@ -3080,6 +3097,10 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
   const deleteAllHistoryForThread = Effect.fn("terminal.deleteAllHistoryForThread")(function* (
     threadId: string,
   ) {
+    const keyPrefix = `${threadId}\u0000`;
+    for (const key of closedSessionKeys) {
+      if (key.startsWith(keyPrefix)) closedSessionKeys.delete(key);
+    }
     const threadParts = [encodedHistoryThreadPart(threadId), hashedHistoryThreadPart(threadId)];
     const entries = yield* fileSystem
       .readDirectory(logsDir, { recursive: false })
@@ -3175,7 +3196,7 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
         for (const { threadId, terminalId } of inactiveSessions.slice(0, toEvict)) {
           const key = toSessionKey(threadId, terminalId);
           sessions.delete(key);
-          closedSessionKeys.add(key);
+          markSessionKeyClosed(key);
           enqueueMetadataChange({ type: "removed", threadId, terminalId });
         }
 
@@ -3183,6 +3204,41 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
       });
     },
   );
+
+  const evictInactiveSessions = Effect.fn("terminal.evictInactiveSessions")(function* () {
+    const candidates = yield* readManagerState.pipe(
+      Effect.map((state) =>
+        [...state.sessions.entries()]
+          .filter(([, session]) => canEvictSession(session))
+          .map(([key, session]) => ({
+            key,
+            threadId: session.threadId,
+            terminalId: session.terminalId,
+          })),
+      ),
+    );
+    if (candidates.length === 0) return 0;
+
+    yield* Effect.forEach(
+      candidates,
+      ({ threadId, terminalId }) => flushPersist(threadId, terminalId).pipe(Effect.ignore),
+      { discard: true },
+    );
+
+    return yield* modifyManagerState((state) => {
+      const sessions = new Map(state.sessions);
+      let evicted = 0;
+      for (const { key, threadId, terminalId } of candidates) {
+        const current = sessions.get(key);
+        if (current === undefined || !canEvictSession(current)) continue;
+        sessions.delete(key);
+        markSessionKeyClosed(key);
+        enqueueMetadataChange({ type: "removed", threadId, terminalId });
+        evicted += 1;
+      }
+      return [evicted, evicted > 0 ? { ...state, sessions } : state] as const;
+    });
+  });
 
   // Runs for every output burst; a span each would flood the trace file.
   const drainProcessEvents = Effect.fnUntraced(function* (
@@ -3268,6 +3324,10 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
           ? nextEvent.event.signal
           : null;
         const eventStamp = advanceEventSequence(session);
+        session.outputDeltas = [];
+        session.outputDeltaHead = 0;
+        session.outputDeltaBytes = 0;
+        session.outputDeltaEvictedThroughSequence = eventStamp.sequence;
 
         return {
           type: "exit",
@@ -3337,6 +3397,10 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
       session.pendingProcessEventIndex = 0;
       session.processEventDrainRunning = false;
       session.updatedAt = updatedAt;
+      session.outputDeltas = [];
+      session.outputDeltaHead = 0;
+      session.outputDeltaBytes = 0;
+      session.outputDeltaEvictedThroughSequence = session.eventSequence;
       return [undefined, state] as const;
     });
 
@@ -3668,7 +3732,7 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
 
     // Stamped at removal: output drained while the process stopped has taken earlier sequences.
     const closedEventSequence = yield* modifyManagerState((state) => {
-      closedSessionKeys.add(key);
+      markSessionKeyClosed(key);
       const current = state.sessions.get(key);
       if (current !== undefined) {
         closedHistories.add(current.history);
@@ -5005,6 +5069,7 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
     clear,
     close,
     closeIdle,
+    evictInactiveSessions: evictInactiveSessions(),
     closeOnSettle,
     hasActiveSubprocess,
     subscribe,

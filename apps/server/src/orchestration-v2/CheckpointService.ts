@@ -407,10 +407,18 @@ export const layer: Layer.Layer<
     });
     // Unlike the streak, a success never rewinds the count, so a waiter can order outcomes. A
     // baseline running out of its short budget is not a post-turn capture timing out.
+    const MAX_LAST_CAPTURES = 256;
     const lastCaptures = new Map<string, { readonly count: number; readonly timedOut: boolean }>();
     const noteCapture = (cwd: string, timedOut: boolean) =>
       Effect.sync(() => {
-        lastCaptures.set(cwd, { count: (lastCaptures.get(cwd)?.count ?? 0) + 1, timedOut });
+        const nextCount = (lastCaptures.get(cwd)?.count ?? 0) + 1;
+        lastCaptures.delete(cwd);
+        lastCaptures.set(cwd, { count: nextCount, timedOut });
+        while (lastCaptures.size > MAX_LAST_CAPTURES) {
+          const oldest = lastCaptures.keys().next().value;
+          if (oldest === undefined) break;
+          lastCaptures.delete(oldest);
+        }
       });
     const capturesSoFar = (cwd: string) => lastCaptures.get(cwd)?.count ?? 0;
     const withCaptureLock = Effect.fn("CheckpointService.withCaptureLock")(function* <A, E, R>(

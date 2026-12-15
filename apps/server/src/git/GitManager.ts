@@ -321,6 +321,7 @@ export class GitManager extends Context.Service<
       never,
       Scope.Scope
     >;
+    readonly trimMemory: Effect.Effect<void>;
   }
 >()("t3/git/GitManager") {}
 
@@ -329,12 +330,12 @@ const MAX_PROGRESS_TEXT_LENGTH = 500;
 const SHORT_SHA_LENGTH = 7;
 const TOAST_DESCRIPTION_MAX = 72;
 const STATUS_RESULT_CACHE_TTL = Duration.seconds(1);
-const STATUS_RESULT_CACHE_CAPACITY = 2_048;
+const STATUS_RESULT_CACHE_CAPACITY = 256;
 const PR_LOOKUP_CACHE_TTL = Duration.seconds(60);
 const PR_LOOKUP_NO_OPEN_PR_CACHE_TTL = Duration.minutes(5);
 const PR_LOOKUP_FAILURE_BASE_TTL = Duration.seconds(20);
 const PR_LOOKUP_FAILURE_MAX_TTL = Duration.minutes(15);
-const PR_LOOKUP_CACHE_CAPACITY = 2_048;
+const PR_LOOKUP_CACHE_CAPACITY = 256;
 const PR_LOOKUP_GIT_STATE_TTL = Duration.minutes(5);
 // Turn end looks up the PR ~0.5 s after local status; older reads are read again.
 const LOCAL_STATUS_GIT_READS_HANDOFF_TTL = Duration.seconds(5);
@@ -1672,7 +1673,14 @@ export const make = Effect.gen(function* () {
   const bumpPrLookupEpoch = (cwd: string) =>
     normalizeStatusCacheKey(cwd).pipe(
       Effect.map((cacheKey) => {
-        prLookupEpochByCwd.set(cacheKey, prLookupEpoch(cacheKey) + 1);
+        const nextEpoch = prLookupEpoch(cacheKey) + 1;
+        prLookupEpochByCwd.delete(cacheKey);
+        prLookupEpochByCwd.set(cacheKey, nextEpoch);
+        while (prLookupEpochByCwd.size > PR_LOOKUP_CACHE_CAPACITY) {
+          const oldest = prLookupEpochByCwd.keys().next().value;
+          if (oldest === undefined) break;
+          prLookupEpochByCwd.delete(oldest);
+        }
       }),
     );
   const isActivePrLookupGitReads = (
@@ -5167,6 +5175,19 @@ export const make = Effect.gen(function* () {
     createPullRequest,
     subscribePullRequestStateChanges: PubSub.subscribe(pullRequestStateChanges).pipe(
       Effect.map((subscription) => Stream.fromSubscription(subscription)),
+    ),
+    trimMemory: Effect.all(
+      [
+        Cache.invalidateAll(localStatusResultCache),
+        Cache.invalidateAll(localStatusWithoutBranchChangesCache),
+        Cache.invalidateAll(remoteStatusResultCache),
+        Cache.invalidateAll(prLookupCache),
+        Effect.sync(() => {
+          localStatusGitReads.clear();
+          prLookupGitStateByKey.clear();
+        }),
+      ],
+      { discard: true },
     ),
   });
 });

@@ -218,6 +218,9 @@ try {
     allowExtension: workerData.allowExtension,
   });
   next.exec("PRAGMA busy_timeout = 5000;");
+  if (workerData.readOnly) {
+    next.exec("PRAGMA cache_size = -1000;");
+  }
   // Reads the header, so a file that is not a database fails here rather than on first use.
   const mode = String(next.prepare("PRAGMA journal_mode").get().journal_mode).toLowerCase();
   // Without WAL a reader's shared lock blocks the writer's commits, so refuse.
@@ -434,6 +437,11 @@ const endsReadTransaction = (sql: string) => /^\s*ROLLBACK\b|^\s*COMMIT\b/i.test
 
 // WAL readers run concurrently; one worker serialized every read behind the slowest transaction.
 const READER_POOL_SIZE = 4;
+const READER_IDLE_RETIRE_MS = 60_000;
+const WORKER_RESOURCE_LIMITS = {
+  maxOldGenerationSizeMb: 128,
+  maxYoungGenerationSizeMb: 16,
+} as const;
 const READER_STARTUP_TIMEOUT = Duration.seconds(10);
 const READER_RETRY_DELAY = Duration.seconds(1);
 const READER_RETRY_MAX_DELAY = Duration.minutes(1);
@@ -444,6 +452,7 @@ const makeWorkerConnection = Effect.fnUntraced(function* (options: {
   readonly role: "reader" | "writer";
   readonly readOnly: boolean;
   readonly onReply?: () => void;
+  readonly idleHandle?: { retireIfIdle?: () => void };
 }) {
   const label = options.role === "reader" ? "Database reader" : "Database writer";
   const readOnly = options.readOnly;
@@ -452,6 +461,8 @@ const makeWorkerConnection = Effect.fnUntraced(function* (options: {
         readonly worker: NodeWorkerThreads.Worker;
         readonly connection: Connection;
         readonly started: Promise<WorkerStartup>;
+        readonly hasPending: () => boolean;
+        readonly markRetired: () => void;
       }
     | undefined;
   let nextRequestId = 0;
@@ -463,6 +474,7 @@ const makeWorkerConnection = Effect.fnUntraced(function* (options: {
   const start = () => {
     const worker = new NodeWorkerThreads.Worker(workerSource, {
       eval: true,
+      resourceLimits: WORKER_RESOURCE_LIMITS,
       workerData: {
         filename: options.filename,
         readOnly,
@@ -476,6 +488,7 @@ const makeWorkerConnection = Effect.fnUntraced(function* (options: {
       announce = resolve;
     });
     let stoppedMessage: string | undefined;
+    let retired = false;
     const pending = new Map<
       number,
       {
@@ -486,6 +499,7 @@ const makeWorkerConnection = Effect.fnUntraced(function* (options: {
       }
     >();
     const stop = (message: string) => {
+      if (retired) return;
       stoppedMessage = message;
       if (options.role === "writer") writerStopped = message;
       announce({ type: "unavailable", message });
@@ -666,7 +680,15 @@ const makeWorkerConnection = Effect.fnUntraced(function* (options: {
         return Stream.die(new UnsupportedNodeSqliteOperationError());
       },
     });
-    current = { worker, connection, started };
+    current = {
+      worker,
+      connection,
+      started,
+      hasPending: () => pending.size > 0,
+      markRetired: () => {
+        retired = true;
+      },
+    };
     return current;
   };
 
@@ -682,14 +704,23 @@ const makeWorkerConnection = Effect.fnUntraced(function* (options: {
           open.worker.postMessage({ type: "close" });
         });
       }
+      open.markRetired();
       await open.worker.terminate();
     }),
   );
 
-  const retire = (worker: NodeWorkerThreads.Worker) => {
-    if (current?.worker === worker) current = undefined;
-    void worker.terminate();
+  const retire = (entry: NonNullable<typeof current>) => {
+    entry.markRetired();
+    if (current === entry) current = undefined;
+    void entry.worker.terminate();
   };
+  if (options.idleHandle !== undefined) {
+    options.idleHandle.retireIfIdle = () => {
+      if (current !== undefined && !current.hasPending()) {
+        retire(current);
+      }
+    };
+  }
 
   return Effect.suspend((): Effect.Effect<Connection, SqlError> => {
     if (current === undefined && writerStopped !== undefined) {
@@ -720,7 +751,7 @@ const makeWorkerConnection = Effect.fnUntraced(function* (options: {
             ? Effect.succeed(entry.connection)
             : Effect.fail(failedWith({ message: `${label} stopped while starting` }, "open"));
         }
-        retire(entry.worker);
+        retire(entry);
         return Effect.fail(
           failedWith(
             outcome ?? {
@@ -744,8 +775,17 @@ const startFailure = (error: SqlError) => {
 
 // A reader that cannot start turns off the whole pool, so routing never picks a dead slot, until
 // one background retry starts it again.
-const makeReader = Effect.fnUntraced(function* (filename: string, pool: { unavailable: boolean }) {
-  const acquire = yield* makeWorkerConnection({ filename, role: "reader", readOnly: true });
+const makeReader = Effect.fnUntraced(function* (
+  filename: string,
+  pool: { unavailable: boolean },
+  idleHandle?: { retireIfIdle?: () => void },
+) {
+  const acquire = yield* makeWorkerConnection({
+    filename,
+    role: "reader",
+    readOnly: true,
+    ...(idleHandle !== undefined ? { idleHandle } : {}),
+  });
   const scope = yield* Effect.scope;
   const context = yield* Effect.context<never>();
 
@@ -817,6 +857,7 @@ const check = (force) => {
     db.exec("PRAGMA busy_timeout = 5000;");
     // macOS requires F_FULLFSYNC to flush the drive cache.
     db.exec("PRAGMA checkpoint_fullfsync = ON;");
+    db.exec("PRAGMA cache_size = -1000;");
     frames = db.prepare("PRAGMA wal_checkpoint(NOOP)");
     passive = db.prepare("PRAGMA wal_checkpoint(PASSIVE)");
   }
@@ -871,6 +912,7 @@ const startCheckpointWorker = Effect.fnUntraced(function* (filename: string) {
     () =>
       new NodeWorkerThreads.Worker(checkpointWorkerSource, {
         eval: true,
+        resourceLimits: WORKER_RESOURCE_LIMITS,
         workerData: { filename, frames: CHECKPOINT_FRAMES, idleMs: CHECKPOINT_IDLE_MS },
       }),
   );
@@ -1086,17 +1128,42 @@ const make = Effect.fn("makeWithDatabase")(function* (
   const readerPool = { unavailable: false };
   const readers =
     options.readerWorker && isFileDatabase
-      ? yield* Effect.forEach(Array.from({ length: READER_POOL_SIZE }), () =>
-          Effect.map(
-            Effect.all([makeReader(options.filename, readerPool), Semaphore.make(1)]),
+      ? yield* Effect.forEach(Array.from({ length: READER_POOL_SIZE }), (_, index) => {
+          // Keep slot 0 warm for fast reads; retire surplus burst readers once idle.
+          const idleHandle: { retireIfIdle?: () => void } = {};
+          const retireAfterMs = index > 0 ? READER_IDLE_RETIRE_MS : undefined;
+          return Effect.map(
+            Effect.all([
+              makeReader(
+                options.filename,
+                readerPool,
+                retireAfterMs !== undefined ? idleHandle : undefined,
+              ),
+              Semaphore.make(1),
+            ]),
             ([acquire, lock]) => ({
               acquire,
               lock,
               claimed: false,
+              idleHandle,
+              retireAfterMs,
+              idleTimer: undefined as ReturnType<typeof setTimeout> | undefined,
             }),
-          ),
-        )
+          );
+        })
       : [];
+  if (readers.length > 0) {
+    yield* Effect.addFinalizer(() =>
+      Effect.sync(() => {
+        for (const reader of readers) {
+          if (reader.idleTimer !== undefined) {
+            clearTimeout(reader.idleTimer);
+            reader.idleTimer = undefined;
+          }
+        }
+      }),
+    );
+  }
   // One permit per slot, so a queued read waits for any reader, not one it picked while all were busy.
   const readerAdmission = yield* Semaphore.make(readers.length);
 
@@ -1127,9 +1194,22 @@ const make = Effect.fn("makeWithDatabase")(function* (
           // Holding a permit leaves a slot idle; the lowest wins, so idle slots never start a worker.
           const reader = readers.find((slot) => !slot.claimed)!;
           reader.claimed = true;
+          if (reader.idleTimer !== undefined) {
+            clearTimeout(reader.idleTimer);
+            reader.idleTimer = undefined;
+          }
           const release = Effect.andThen(
             Effect.sync(() => {
               reader.claimed = false;
+              if (reader.retireAfterMs !== undefined) {
+                clearTimeout(reader.idleTimer);
+                // oxlint-disable-next-line effecttsgo/global-timers-in-effect -- Unref'd idle timer frees surplus reader isolates outside fibers.
+                reader.idleTimer = setTimeout(() => {
+                  reader.idleTimer = undefined;
+                  if (!reader.claimed) reader.idleHandle.retireIfIdle?.();
+                }, reader.retireAfterMs);
+                reader.idleTimer.unref();
+              }
             }),
             readerAdmission.release(1),
           );

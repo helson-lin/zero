@@ -669,13 +669,26 @@ ${{ url: truncateForPrompt(url) }}`),
     }
   });
 
-  /** Camera and microphone answers by Session; clearing a profile's cookies forgets them too. */
+  /** Camera, microphone, clipboard, and geolocation answers by Session; clearing cookies forgets them too. */
   const mediaConsentBySession = new WeakMap<Session, MediaConsent>();
+  const permissionDecisionsBySession = new WeakMap<
+    Session,
+    {
+      readonly "clipboard-read": Map<string, boolean>;
+      readonly geolocation: Map<string, boolean>;
+    }
+  >();
   const forgetMediaDecisions = (browserSession: Session): void => {
     const consent = mediaConsentBySession.get(browserSession);
-    if (consent === undefined) return;
-    consent.resets += 1;
-    consent.decisions.clear();
+    if (consent !== undefined) {
+      consent.resets += 1;
+      consent.decisions.clear();
+    }
+    const permissions = permissionDecisionsBySession.get(browserSession);
+    if (permissions !== undefined) {
+      permissions["clipboard-read"].clear();
+      permissions.geolocation.clear();
+    }
   };
 
   const sessionsRef = yield* SynchronizedRef.make<ReadonlyMap<string, Session>>(new Map());
@@ -735,6 +748,7 @@ ${{ url: truncateForPrompt(url) }}`),
             "clipboard-read": new Map<string, boolean>(),
             geolocation: new Map<string, boolean>(),
           };
+          permissionDecisionsBySession.set(browserSession, permissionDecisions);
           const confirmOriginPermission = (
             requester: WebContents,
             permission: keyof typeof permissionDecisions,

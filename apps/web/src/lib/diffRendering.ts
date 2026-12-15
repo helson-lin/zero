@@ -243,8 +243,8 @@ function compactPartialHunkOffsets(file: FileDiffMetadata): FileDiffMetadata {
 }
 
 // The byte budget counts patch text only; the parsed metadata each entry retains adds a multiple of it.
-const RENDERABLE_PATCH_CACHE_MAX_ENTRIES = 32;
-const RENDERABLE_PATCH_CACHE_MAX_BYTES = 8 * 1024 * 1024;
+const RENDERABLE_PATCH_CACHE_MAX_ENTRIES = 16;
+const RENDERABLE_PATCH_CACHE_MAX_BYTES = 3 * 1024 * 1024;
 const RENDERABLE_PATCH_CACHE_MAX_ENTRY_BYTES = RENDERABLE_PATCH_CACHE_MAX_BYTES / 4;
 
 interface CachedRenderablePatch {
@@ -258,6 +258,11 @@ interface CachedRenderablePatch {
 
 const renderablePatchCache: CachedRenderablePatch[] = [];
 let renderablePatchCacheBytes = 0;
+
+export function clearRenderablePatchCache(): void {
+  renderablePatchCache.length = 0;
+  renderablePatchCacheBytes = 0;
+}
 
 // Pierre mutates hydrated FileDiffMetadata in place, so hand callers shallow file copies.
 function cloneCachedRenderablePatch(

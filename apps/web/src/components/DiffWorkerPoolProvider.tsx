@@ -19,11 +19,11 @@ export class DiffWorkerError extends Schema.TaggedError<DiffWorkerError>()("Diff
   }
 }
 
-const DIFF_WORKER_IDLE_TTL_MS = 120_000;
+const DIFF_WORKER_IDLE_TTL_MS = 60_000;
 function resolveDiffWorkerPoolSize() {
   const cores =
     typeof navigator === "undefined" ? 4 : Math.max(1, navigator.hardwareConcurrency || 4);
-  return Math.max(2, Math.min(6, Math.floor(cores / 2)));
+  return Math.max(1, Math.min(3, Math.floor(cores / 2)));
 }
 let sharedWorkerPool:
   | {
@@ -63,7 +63,7 @@ function createDiffWorkerPool(poolSize: number) {
         }
       },
       poolSize,
-      totalASTLRUCacheSize: 240,
+      totalASTLRUCacheSize: 120,
     },
     {
       theme: themeName,
@@ -133,6 +133,20 @@ export function useDiffWorkerPoolReady(workerPool: WorkerPoolManager | undefined
 
 // Module-level so the subscribe identity is stable: a new one would release and reacquire
 // the shared pool on every render.
+function disposeSharedWorkerPool(entry: NonNullable<typeof sharedWorkerPool>): void {
+  clearTimeout(entry.idleTimer);
+  entry.idleTimer = undefined;
+  entry.unsubscribeTheme();
+  entry.pool.terminate();
+  if (sharedWorkerPool === entry) sharedWorkerPool = undefined;
+}
+
+export function terminateIdleDiffWorkerPool(): void {
+  if (sharedWorkerPool !== undefined && sharedWorkerPool.consumers === 0) {
+    disposeSharedWorkerPool(sharedWorkerPool);
+  }
+}
+
 function subscribeSharedWorkerPool(onStoreChange: () => void) {
   if (typeof window === "undefined") return () => {};
   const entry = acquireDiffWorkerPool(resolveDiffWorkerPoolSize());
@@ -141,10 +155,7 @@ function subscribeSharedWorkerPool(onStoreChange: () => void) {
     entry.consumers -= 1;
     if (entry.consumers !== 0) return;
     entry.idleTimer = setTimeout(() => {
-      entry.idleTimer = undefined;
-      entry.unsubscribeTheme();
-      entry.pool.terminate();
-      if (sharedWorkerPool === entry) sharedWorkerPool = undefined;
+      disposeSharedWorkerPool(entry);
     }, DIFF_WORKER_IDLE_TTL_MS);
   };
 }

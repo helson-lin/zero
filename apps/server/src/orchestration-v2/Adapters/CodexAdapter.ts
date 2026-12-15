@@ -2085,8 +2085,18 @@ const CODEX_THREAD_ENV_CONFIG_KEY = `shell_environment_policy.set.${PortScanner.
  * T3 thread it belongs to. Frames tied to no thread, such as `initialize`, go to the global log.
  */
 function makeCodexProtocolThreadRouter() {
+  const MAX_TRACKED_ENTRIES = 512;
   const threadIdsByNativeId = new Map<string, ThreadId>();
   const threadIdsByRequest = new Map<string, ThreadId>();
+  const setBounded = (map: Map<string, ThreadId>, key: string, value: ThreadId) => {
+    map.delete(key);
+    map.set(key, value);
+    while (map.size > MAX_TRACKED_ENTRIES) {
+      const oldest = map.keys().next().value;
+      if (oldest === undefined) break;
+      map.delete(oldest);
+    }
+  };
   return (direction: "incoming" | "outgoing", frame: unknown): ThreadId | null => {
     const id = readCodexProtocolPath(frame, "id");
     const method = readCodexProtocolPath(frame, "method");
@@ -2101,7 +2111,7 @@ function makeCodexProtocolThreadRouter() {
       threadIdsByRequest.delete(requestKey);
       const nativeThreadId = readCodexProtocolPath(frame, "result", "thread", "id");
       if (threadId !== undefined && typeof nativeThreadId === "string") {
-        threadIdsByNativeId.set(nativeThreadId, threadId);
+        setBounded(threadIdsByNativeId, nativeThreadId, threadId);
       }
       return threadId ?? null;
     }
@@ -2129,10 +2139,10 @@ function makeCodexProtocolThreadRouter() {
         typeof parentNativeThreadId === "string"
           ? threadIdsByNativeId.get(parentNativeThreadId)
           : undefined;
-      if (threadId !== undefined) threadIdsByNativeId.set(nativeThreadId, threadId);
+      if (threadId !== undefined) setBounded(threadIdsByNativeId, nativeThreadId, threadId);
     }
     if (threadId !== undefined && requestKey !== undefined) {
-      threadIdsByRequest.set(requestKey, threadId);
+      setBounded(threadIdsByRequest, requestKey, threadId);
     }
     return threadId ?? null;
   };
@@ -8093,8 +8103,15 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                   const updated = new Set(current);
                   for (const turn of continuedRuns.get(input.context.providerTurnId) ?? [
                     input.context,
-                  ])
+                  ]) {
+                    updated.delete(turn.nativeTurnId);
                     updated.add(turn.nativeTurnId);
+                  }
+                  while (updated.size > 1_024) {
+                    const oldest = updated.values().next().value;
+                    if (oldest === undefined) break;
+                    updated.delete(oldest);
+                  }
                   return updated;
                 });
               }
@@ -10019,6 +10036,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             function* (unloadInput) {
               const nativeThreadId = yield* getNativeThreadId(unloadInput.providerThread);
               sessionApprovals.delete(nativeThreadId);
+              appliedThreadNames.delete(nativeThreadId);
               // Another writer can take an unloaded thread, so its goal is no longer T3's to pause.
               restartLoads.delete(nativeThreadId);
               // Archive also unloads, inline and without thread/closed; resumeNativeThread

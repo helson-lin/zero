@@ -187,12 +187,12 @@ const FETCHED_OBJECTS_LOOSE_LIMIT = 6_700;
 
 const STATUS_UPSTREAM_REFRESH_FAILURE_BASE_COOLDOWN = Duration.seconds(30);
 const STATUS_UPSTREAM_REFRESH_FAILURE_MAX_COOLDOWN = Duration.minutes(15);
-const STATUS_UPSTREAM_REFRESH_CACHE_CAPACITY = 2_048;
-const REPOSITORY_PATHS_CACHE_CAPACITY = 2_048;
+const STATUS_UPSTREAM_REFRESH_CACHE_CAPACITY = 256;
+const REPOSITORY_PATHS_CACHE_CAPACITY = 256;
 const REPOSITORY_PATHS_CACHE_TTL = Duration.minutes(10);
 const REPOSITORY_PATHS_REFRESH_COALESCE_TTL = Duration.seconds(5);
 const NON_REPOSITORY_PATHS_CACHE_TTL = Duration.seconds(1);
-const LIST_REFS_SNAPSHOT_CACHE_CAPACITY = 64;
+const LIST_REFS_SNAPSHOT_CACHE_CAPACITY = 16;
 const LIST_REFS_SNAPSHOT_CACHE_TTL = Duration.minutes(2);
 const LIST_REFS_REFRESH_COALESCE_TTL = Duration.seconds(5);
 const LIST_REFS_REFRESH_FAILURE_COOLDOWN = Duration.seconds(30);
@@ -2801,7 +2801,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
         return yield* resolvePrimaryDefaultBranchName(fetchCwd, ["--git-dir", gitCommonDir]);
       }),
     {
-      capacity: 2_048,
+      capacity: REPOSITORY_PATHS_CACHE_CAPACITY,
       timeToLive: Exit.match({
         onSuccess: () => STATUS_DEFAULT_BRANCH_CACHE_TTL,
         onFailure: () => Duration.zero,
@@ -2822,7 +2822,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
         ).pipe(Effect.map((result) => result.exitCode === 0 && result.stdout.length > 0));
       }),
     {
-      capacity: 2_048,
+      capacity: REPOSITORY_PATHS_CACHE_CAPACITY,
       // A remote added outside T3 Code must show on the next status read, so only a hit is kept.
       timeToLive: Exit.match({
         onSuccess: (exists) => (exists ? STATUS_ORIGIN_EXISTS_CACHE_TTL : Duration.zero),
@@ -3627,7 +3627,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
       return { base, inputsStamp, ...trace };
     }),
     {
-      capacity: 2_048,
+      capacity: REPOSITORY_PATHS_CACHE_CAPACITY,
       timeToLive: Exit.match({
         onSuccess: () => BASE_BRANCH_CACHE_TTL,
         onFailure: () => Duration.zero,
@@ -10580,5 +10580,20 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     }),
     listLocalBranchNames,
     listWorktreePaths,
+    trimMemory: Effect.all(
+      [
+        Cache.invalidateAll(worktreeBranchPathsCache),
+        Cache.invalidateAll(repositoryPathsCache),
+        Cache.invalidateAll(repositoryPathsRefreshCache),
+        Cache.invalidateAll(defaultBranchCache),
+        Cache.invalidateAll(primaryRemoteExistsCache),
+        Cache.invalidateAll(statusRemoteRefreshCache),
+        Cache.invalidateAll(baseBranchCache),
+        Cache.invalidateAll(listRefsSnapshotCache),
+        Cache.invalidateAll(listRefsRefreshSnapshotCache),
+        Cache.invalidateAll(listRefsCurrentBranchCache),
+      ],
+      { discard: true },
+    ),
   });
 });

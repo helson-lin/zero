@@ -680,7 +680,22 @@ export const make = Effect.gen(function* () {
   const refreshLocalStatusCore = Effect.fn("VcsStatusBroadcaster.refreshLocalStatusCore")(
     function* (cwd: string) {
       const requestedAt = (localRefreshRequests.get(cwd) ?? 0) + 1;
+      localRefreshRequests.delete(cwd);
       localRefreshRequests.set(cwd, requestedAt);
+      if (localRefreshRequests.size > VCS_STATUS_CACHE_CAPACITY) {
+        for (const candidate of localRefreshRequests.keys()) {
+          if (localRefreshRequests.size <= VCS_STATUS_CACHE_CAPACITY) break;
+          if (
+            candidate === cwd ||
+            detailedSubscribers.has(candidate) ||
+            activeRemoteReads.has(candidate) ||
+            localRefreshResults.has(candidate)
+          ) {
+            continue;
+          }
+          localRefreshRequests.delete(candidate);
+        }
+      }
       return yield* localRefreshLocks.withLock(
         cwd,
         Effect.gen(function* () {

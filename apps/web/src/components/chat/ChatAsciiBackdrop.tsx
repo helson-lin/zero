@@ -208,6 +208,8 @@ export function AsciiMatrixCanvas(props: {
       doc.removeEventListener("visibilitychange", handleVisibilityChange);
       host?.removeEventListener("pointerdown", handlePointerDown);
       session.dispose();
+      horizonCanvas.width = 0;
+      horizonCanvas.height = 0;
     };
   }, [interactive]);
 

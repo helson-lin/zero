@@ -195,11 +195,19 @@ export const make = Effect.gen(function* () {
   // Refreshing goes through `get`, which restarts the map's idle timer, so idleness is measured
   // from the last search, not the last refresh.
   const lastSearchedAt = new Map<string, number>();
-  const indexIdleMillis = Duration.toMillis(WorkspaceSearchIndex.WORKSPACE_INDEX_IDLE_TTL);
+  const pathIndexIdleMillis = Duration.toMillis(WorkspaceSearchIndex.WORKSPACE_INDEX_IDLE_TTL);
+  const contentIndexIdleMillis = Duration.toMillis(
+    WorkspaceSearchIndex.WORKSPACE_CONTENT_INDEX_IDLE_TTL,
+  );
+  const idleMillisForVariant = (variant: WorkspaceSearchIndex.WorkspaceSearchIndexVariant) =>
+    variant === "content" ? contentIndexIdleMillis : pathIndexIdleMillis;
   const markSearched = (indexKey: string, now: number) => {
     // A record older than the timeout counts the same as none, so it can go.
     for (const [key, searchedAt] of lastSearchedAt) {
-      if (now - searchedAt >= indexIdleMillis) lastSearchedAt.delete(key);
+      const entryIdleMillis = key.startsWith("content\n")
+        ? contentIndexIdleMillis
+        : pathIndexIdleMillis;
+      if (now - searchedAt >= entryIdleMillis) lastSearchedAt.delete(key);
     }
     lastSearchedAt.set(indexKey, now);
   };
@@ -215,7 +223,7 @@ export const make = Effect.gen(function* () {
           continue;
         }
         const searchedAt = lastSearchedAt.get(indexKey) ?? 0;
-        if ((yield* Clock.currentTimeMillis) - searchedAt >= indexIdleMillis) {
+        if ((yield* Clock.currentTimeMillis) - searchedAt >= idleMillisForVariant(variant)) {
           lastSearchedAt.delete(indexKey);
           yield* workspaceSearchIndexes.invalidate(indexKey);
           continue;
@@ -323,6 +331,11 @@ export const make = Effect.gen(function* () {
       const normalizedQuery = input.query.trim().replace(PATH_QUERY_PREFIX_PATTERN, "");
       const indexKey = WorkspaceSearchIndex.workspaceSearchIndexKey(normalizedCwd, "paths");
       markSearched(indexKey, yield* Clock.currentTimeMillis);
+      yield* WorkspaceSearchIndex.evictExcessWorkspaceSearchIndexes(
+        workspaceSearchIndexes,
+        indexKey,
+        lastSearchedAt,
+      );
       const result = yield* Effect.gen(function* () {
         const searchIndex = yield* WorkspaceSearchIndex.WorkspaceSearchIndex;
         return yield* searchIndex.search(normalizedQuery, input.limit, input.kind, input.imageOnly);
@@ -426,6 +439,11 @@ export const make = Effect.gen(function* () {
     const normalizedCwd = yield* normalizeWorkspaceRoot(input.cwd);
     const indexKey = WorkspaceSearchIndex.workspaceSearchIndexKey(normalizedCwd, "content");
     markSearched(indexKey, yield* Clock.currentTimeMillis);
+    yield* WorkspaceSearchIndex.evictExcessWorkspaceSearchIndexes(
+      workspaceSearchIndexes,
+      indexKey,
+      lastSearchedAt,
+    );
     return yield* Effect.gen(function* () {
       const searchIndex = yield* WorkspaceSearchIndex.WorkspaceSearchIndex;
       return yield* searchIndex.searchContents(input);
@@ -713,6 +731,11 @@ export const make = Effect.gen(function* () {
       }
       const indexKey = WorkspaceSearchIndex.workspaceSearchIndexKey(normalizedCwd, "paths");
       markSearched(indexKey, yield* Clock.currentTimeMillis);
+      yield* WorkspaceSearchIndex.evictExcessWorkspaceSearchIndexes(
+        workspaceSearchIndexes,
+        indexKey,
+        lastSearchedAt,
+      );
       return yield* Effect.gen(function* () {
         const searchIndex = yield* WorkspaceSearchIndex.WorkspaceSearchIndex;
         return yield* searchIndex.list();
