@@ -2387,9 +2387,14 @@ code {
   display: inline;
 }
 
-html[data-theme-id="claude-code"]:not(.dark) [data-slot="composer-shell"],
-html[data-theme-id="claude-code"]:not(.dark) [data-composer-banner-surface="detached"] {
-  --chat-composer-glass-surface: var(--app-theme-muted);
+html[data-theme-id="claude-code"] {
+  @variant light {
+    & [data-slot="composer-shell"],
+    & [data-composer-drawer-layer],
+    & [data-composer-banner-surface="detached"] {
+      --chat-composer-glass-surface: var(--app-theme-muted);
+    }
+  }
 }
 
 html[data-theme-id="claude-code"]:not(.dark)
