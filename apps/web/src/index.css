@@ -2387,7 +2387,8 @@ code {
   display: inline;
 }
 
-html[data-theme-id="claude-code"]:not(.dark) [data-slot="composer-shell"] {
+html[data-theme-id="claude-code"]:not(.dark) [data-slot="composer-shell"],
+html[data-theme-id="claude-code"]:not(.dark) [data-composer-banner-surface="detached"] {
   --chat-composer-glass-surface: var(--app-theme-muted);
 }
 
