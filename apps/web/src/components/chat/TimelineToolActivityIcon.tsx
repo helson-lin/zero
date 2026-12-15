@@ -6,7 +6,8 @@ import { use, useState } from "react";
 import { T3Wordmark } from "../T3Wordmark";
 import {
   BotIcon,
-  desktopIcons,
+  withDesktopIcon,
+  type AppIconProps,
   BrainIcon,
   CheckIcon,
   CircleAlertIcon,
@@ -57,8 +58,7 @@ export type WorkEntryIconName =
   | "x"
   | "zap";
 
-function BrowserAppIcon({ className }: { className: string }) {
-  if (desktopIcons) return <desktopIcons.BrowserIcon className={className} />;
+function BrowserFallbackAppIcon({ className }: AppIconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -77,6 +77,8 @@ function BrowserAppIcon({ className }: { className: string }) {
     </svg>
   );
 }
+
+const BrowserAppIcon = withDesktopIcon("BrowserIcon", BrowserFallbackAppIcon);
 
 export function ToolActivityIconView(props: {
   icon: ToolActivityIcon | undefined;

@@ -1,6 +1,6 @@
-import { desktopIcons } from "~/lib/appIcons";
-export function ScreenRotationIcon() {
-  if (desktopIcons) return <desktopIcons.RotateScreenIcon aria-hidden />;
+import { withDesktopIcon } from "~/lib/appIcons";
+
+function BrowserScreenRotationIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -18,4 +18,10 @@ export function ScreenRotationIcon() {
       <path d="M3.2 20.5v-4h4" />
     </svg>
   );
+}
+
+const RotateScreenIcon = withDesktopIcon("RotateScreenIcon", BrowserScreenRotationIcon);
+
+export function ScreenRotationIcon() {
+  return <RotateScreenIcon aria-hidden />;
 }

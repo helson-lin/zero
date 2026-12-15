@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off globalFetchInEffect:off - verifies generated remote scripts using real shell and Node processes.
+// oxlint-disable effecttsgo/node-builtin-import -- verifies generated remote scripts using real shell and Node processes.
 import * as Effect from "effect/Effect";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { expect, it } from "@effect/vitest";
@@ -35,7 +35,7 @@ const probeAndroid = (setup: (home: string) => Promise<Record<string, string>>, 
     const home = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "t3-ssh-sdk-"));
     try {
       const env = await setup(home);
-      await executable(NodePath.join(home, "bin/npm"), "echo 10.0.0");
+      await executable(NodePath.join(home, ".local/bin/npm"), "echo 10.0.0");
       const probe = NodePath.join(home, "probe.cjs");
       await NodeFSP.writeFile(probe, remoteDeviceScript("fixture", "probe"));
       const result = await exec(
@@ -152,6 +152,14 @@ http.createServer((_request, response) => response.end("ok")).listen(Number(args
   console.log("  Local:   http://localhost/" + (token ? "?token=" + token : ""));
   console.log("state-dir=" + process.env.EXPO_DEVICE_HUB_STATE_DIR);
 });`,
+        );
+
+        // Earlier hub runs log multibyte text, such as Apple's curly-quoted CoreDevice errors.
+        await NodeFSP.mkdir(state, { recursive: true });
+        await NodeFSP.writeFile(
+          NodePath.join(state, "hub.log"),
+          "“Get Display Info” is not supported\n".repeat(20),
+          { mode: 0o600 },
         );
 
         const started = run("start");

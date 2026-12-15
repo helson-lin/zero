@@ -2,10 +2,10 @@ import type { EnvironmentMachineKind } from "@t3tools/contracts";
 import { msg, type Msg } from "gt-react";
 import {
   CloudIcon,
-  desktopIcons,
   LaptopIcon,
   MonitorIcon,
   ServerIcon,
+  withDesktopIcon,
   type AppIconProps,
 } from "~/lib/appIcons";
 import type { FunctionComponent, SVGProps } from "react";
@@ -52,8 +52,8 @@ const ICON_BY_KIND: Record<EnvironmentMachineKind, FunctionComponent<AppIconProp
   linux: LinuxIcon,
   desktop: MonitorIcon,
   laptop: LaptopIcon,
-  "mac-mini": desktopIcons?.MacMiniIcon ?? MacMiniIcon,
-  "mac-studio": desktopIcons?.MacStudioIcon ?? MacStudioIcon,
+  "mac-mini": withDesktopIcon("MacMiniIcon", MacMiniIcon),
+  "mac-studio": withDesktopIcon("MacStudioIcon", MacStudioIcon),
 };
 
 export const ENVIRONMENT_MACHINE_KIND_LABELS: Record<EnvironmentMachineKind, string | Msg> = {
