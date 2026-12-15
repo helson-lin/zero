@@ -2398,12 +2398,10 @@ html[data-theme-id="claude-code"] {
 }
 
 html[data-theme-id="claude-code"]:not(.dark)
-  [data-slot="composer-shell"][data-context-row]:not(
-    :has([data-composer-banner-surface="attached"])
-  )
+  [data-slot="composer-shell"][data-framed]:not(:has([data-composer-banner-surface="attached"]))
   [data-slot="composer-host"],
 html[data-theme-id="claude-code"]:not(.dark)
-  [data-slot="composer-shell"][data-context-row]:has([data-composer-banner-surface="attached"])
+  [data-slot="composer-shell"][data-framed]:has([data-composer-banner-surface="attached"])
   [data-chat-composer-main-surface] {
   background-color: var(--app-theme-muted);
 }

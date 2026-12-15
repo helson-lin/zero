@@ -4317,14 +4317,13 @@ export default function ChatView(props: ChatViewProps) {
                     }
                   >
                     <ChildThreadApprovals threadRef={activeThreadRef} />
-                    {(isDraftHeroState || showComposerContextStrip) &&
-                    composerBannerItems.length > 0 ? (
+                    {composerBannerItems.length > 0 ? (
                       <div className="mb-2 flex flex-col gap-1">
                         <ComposerBannerStack items={composerBannerItems} detached />
                       </div>
                     ) : null}
                     <div className="relative">
-                      <ComposerSurface.Shell contextRow={showComposerContextStrip}>
+                      <ComposerSurface.Shell framed>
                         {showComposerContextStrip ? (
                           <div className="min-h-0">
                             <div
@@ -4490,13 +4489,7 @@ export default function ChatView(props: ChatViewProps) {
                                 }
                                 isPreparingWorktree={isPreparingWorktree && !sendQueuesBehindSetup}
                                 scrollToEndShown={showScrollToBottom && !isThreadFindActive}
-                                bannerItems={
-                                  isDraftHeroState ||
-                                  showComposerContextStrip ||
-                                  composerBannerItems.length === 0
-                                    ? EMPTY_COMPOSER_BANNER_ITEMS
-                                    : composerBannerItems
-                                }
+                                bannerItems={EMPTY_COMPOSER_BANNER_ITEMS}
                                 resumeCompactionTokens={resumeCompactionTokens}
                                 keepFullHistory={keepFullHistory}
                                 onToggleKeepFullHistory={toggleKeepFullHistoryStable}
