@@ -199,11 +199,11 @@ export const SidebarDockRail = memo(function SidebarDockRail({
       <div
         aria-hidden
         className={cn(
-          "my-1 flex min-h-2 w-full flex-1 justify-center",
+          "my-2 flex min-h-2 w-full flex-1 justify-center",
           isElectron && "drag-region",
         )}
       >
-        <div className="h-full border-l border-dashed border-muted-foreground/30 dark:border-white/20" />
+        <div className="h-full w-px scale-x-50 bg-sidebar-dock-divider text-muted-foreground/20 dark:text-white/15" />
       </div>
 
       <div data-slot="sidebar-dock-pill" className={pillClassName}>

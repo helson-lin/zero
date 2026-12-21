@@ -251,14 +251,17 @@ it("renders the vertical desktop dock rail, view menu, and compact rows across s
 
   // Verify hover hides the timestamp completely and reveals Thread actions without overlap.
   const actions = row.getByRole("button", { name: "Thread actions" });
-  const timestamp = row.element().querySelector<HTMLElement>(".tabular-nums");
-  expect(timestamp).not.toBeNull();
-  expect(getComputedStyle(timestamp!).opacity).toBe("1");
+  const readTimestamp = (target: typeof row) =>
+    target.element().querySelector<HTMLElement>(".tabular-nums");
+  expect(readTimestamp(row)).not.toBeNull();
+  expect(getComputedStyle(readTimestamp(row)!).opacity).toBe("1");
   await row.hover();
   await expect.element(actions).toBeVisible();
-  expect(getComputedStyle(timestamp!).opacity).toBe("0");
+  await vi.waitFor(() => {
+    expect(getComputedStyle(readTimestamp(row)!).opacity).toBe("0");
+  });
   const actionRect = actions.element().getBoundingClientRect();
-  const timestampRect = timestamp!.getBoundingClientRect();
+  const timestampRect = readTimestamp(row)!.getBoundingClientRect();
   expect(timestampRect.width).toBeGreaterThanOrEqual(0);
   expect(actionRect.width).toBeGreaterThan(0);
 
@@ -270,11 +273,12 @@ it("renders the vertical desktop dock rail, view menu, and compact rows across s
   // Verify keyboard focus on a compact row also swaps timestamp for contextual actions.
   await settings.hover();
   const secondRow = compactRows.nth(1);
-  const secondTimestamp = secondRow.element().querySelector<HTMLElement>(".tabular-nums");
-  expect(secondTimestamp).not.toBeNull();
+  expect(readTimestamp(secondRow)).not.toBeNull();
   (secondRow.element() as HTMLElement).focus();
   await expect.element(secondRow.getByRole("button", { name: "Thread actions" })).toBeVisible();
-  expect(getComputedStyle(secondTimestamp!).opacity).toBe("0");
+  await vi.waitFor(() => {
+    expect(getComputedStyle(readTimestamp(secondRow)!).opacity).toBe("0");
+  });
 
   // Switching to Pull requests merges into a seamless full-bleed canvas with split floating pills,
   // without animating or shifting the dock rail, and Threads restores the thread column cleanly.

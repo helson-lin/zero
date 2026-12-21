@@ -13,10 +13,15 @@ import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import { T, useGT, Var } from "gt-react";
 import { FolderPlusIcon, ListTreeIcon } from "~/lib/appIcons";
 import { useAtomValue } from "@effect/atom-react";
-import { useRef, useState } from "react";
+import { useRef, useState, type PointerEvent } from "react";
 
 import { openCommandPalette } from "~/commandPaletteBus";
-import { useDraftPostcard } from "~/draftPostcard";
+import {
+  DRAFT_POSTCARD_YEARS,
+  shuffleDraftPostcard,
+  useDraftPostcard,
+  type DraftPostcardId,
+} from "~/draftPostcard";
 import { shortcutLabelForCommand } from "~/keybindings";
 import { primaryServerKeybindingsAtom } from "~/state/server";
 import { useNewThreadHandler } from "~/hooks/useHandleNewThread";
@@ -71,17 +76,88 @@ function identityKey(value: string) {
   return value;
 }
 
+function draftPostcardTitle(name: DraftPostcardId, gt: ReturnType<typeof useGT>) {
+  switch (name) {
+    case "balloon":
+      return gt`Ride the Wind`;
+    case "train":
+      return gt`Next Stop, Spring`;
+    case "gramophone":
+      return gt`Keep the Song`;
+    case "plane":
+      return gt`First Flight`;
+    case "moon":
+      return gt`Moonwalk`;
+    case "computer":
+      return gt`Pixel Nap`;
+  }
+}
+
 function DraftPostcard() {
+  const gt = useGT();
   const name = useDraftPostcard();
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const year = DRAFT_POSTCARD_YEARS[name];
+  const title = draftPostcardTitle(name, gt);
+  const tooltipLabel = gt`${{ year }} · ${{ title }} · Click for another`;
+
+  const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const handlePointerMove = (event: PointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType !== "mouse" || prefersReducedMotion()) return;
+    const button = event.currentTarget;
+    const rect = button.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+    button.style.transition = "transform 80ms ease-out";
+    button.style.transform = `perspective(600px) rotateX(${(-ny * 7).toFixed(2)}deg) rotateY(${(nx * 9).toFixed(2)}deg) translateY(-2px)`;
+  };
+
+  const resetTilt = (button: HTMLButtonElement) => {
+    button.style.transition = "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)";
+    button.style.transform = "";
+  };
+
+  const handleClick = () => {
+    shuffleDraftPostcard();
+    if (prefersReducedMotion()) return;
+    imgRef.current?.animate(
+      [
+        { transform: "scale(0.94) rotate(-2deg)" },
+        { transform: "scale(1.02) rotate(0.8deg)", offset: 0.6 },
+        { transform: "scale(1) rotate(0deg)" },
+      ],
+      { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    );
+  };
+
   return (
-    <img
-      alt=""
-      draggable={false}
-      width={174}
-      height={100}
-      className="mb-3 shrink-0 select-none dark:drop-shadow-xs dark:drop-shadow-foreground/50 [@container(height<16rem)]:hidden"
-      src={new URL(`../../assets/invention-post/${name}.webp`, import.meta.url).href}
-    />
+    <SharedTooltipTrigger
+      side="top"
+      label={tooltipLabel}
+      render={
+        <button
+          type="button"
+          aria-label={tooltipLabel}
+          className="mb-3 shrink-0 cursor-pointer rounded-md select-none transform-gpu focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [@container(height<16rem)]:hidden"
+          onPointerMove={handlePointerMove}
+          onPointerLeave={(event) => resetTilt(event.currentTarget)}
+          onBlur={(event) => resetTilt(event.currentTarget)}
+          onClick={handleClick}
+        />
+      }
+    >
+      <img
+        ref={imgRef}
+        alt=""
+        draggable={false}
+        width={174}
+        height={100}
+        className="block select-none transition-[filter] duration-200 hover:drop-shadow-md dark:drop-shadow-xs dark:drop-shadow-foreground/50"
+        src={new URL(`../../assets/invention-post/${name}.webp`, import.meta.url).href}
+      />
+    </SharedTooltipTrigger>
   );
 }
 

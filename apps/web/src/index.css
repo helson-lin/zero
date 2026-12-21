@@ -286,6 +286,11 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     currentColor 0 2px,
     color-mix(in srgb, currentColor 24%, transparent) 2px 4.5px
   );
+  --background-image-sidebar-dock-divider: repeating-linear-gradient(
+    to bottom,
+    currentColor 0 4px,
+    transparent 4px 12px
+  );
   /* One-off arrivals in a workflow run's timeline; nothing here loops. */
   --animate-step-in: step-in 180ms ease-out;
   --animate-step-ping: step-ping 520ms ease-out;

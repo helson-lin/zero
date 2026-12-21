@@ -107,3 +107,55 @@ it("lays a right-to-left project name out right to left in the project tooltip",
   });
   expect(tooltip.element().closest("[dir]")?.getAttribute("dir")).toBe("rtl");
 });
+
+it("shows the postcard caption on hover, tilts with pointer movement, and shuffles on click", async () => {
+  using _environment = installFakeEnvironment([]);
+  __setClientSettingsForTests({
+    ...DEFAULT_CLIENT_SETTINGS,
+    onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
+  });
+
+  const draftId = DraftId.make("draft-postcard-interactive");
+  useComposerDraftStore
+    .getState()
+    .setProjectDraftThreadId(scopeProjectRef(ENVIRONMENT_ID, PROJECT_ID), draftId);
+
+  const router = getRouter(createMemoryHistory({ initialEntries: [`/draft/${draftId}`] }));
+  await router.load();
+  await using _app = await render(<AppRoot router={router} />, { router: false });
+
+  const postcard = page.getByRole("button", { name: /Click for another/ });
+  await expect.element(postcard).toBeVisible();
+  const initialLabel = postcard.element().getAttribute("aria-label");
+  const initialSrc = postcard.element().querySelector("img")?.getAttribute("src");
+  expect(initialLabel).toMatch(/^\d{4} · .+ · Click for another$/);
+  expect(initialSrc).toBeTruthy();
+
+  await postcard.hover();
+  await vi.waitFor(() => {
+    const popup = document.querySelector("[data-slot='tooltip-popup']");
+    expect(popup?.textContent).toBe(initialLabel);
+  });
+
+  const rect = postcard.element().getBoundingClientRect();
+  postcard.element().dispatchEvent(
+    new PointerEvent("pointermove", {
+      bubbles: true,
+      pointerType: "mouse",
+      clientX: rect.left + rect.width * 0.85,
+      clientY: rect.top + rect.height * 0.2,
+    }),
+  );
+  expect((postcard.element() as HTMLElement).style.transform).toContain("rotateY(");
+
+  await postcard.click();
+  await vi.waitFor(() => {
+    expect(postcard.element().getAttribute("aria-label")).not.toBe(initialLabel);
+    expect(postcard.element().querySelector("img")?.getAttribute("src")).not.toBe(initialSrc);
+  });
+
+  await userEvent.unhover(postcard);
+  await vi.waitFor(() => {
+    expect((postcard.element() as HTMLElement).style.transform).toBe("");
+  });
+});
