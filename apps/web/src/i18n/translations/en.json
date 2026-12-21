@@ -6234,7 +6234,9 @@
   "77494a56d6315a2e": "Clone over",
   "1c7a3992dd8e38af": "Copy ignored files",
   "7d4bb884e519b298": "Files are copied after the clone finishes. Folders git ignores whole, like node_modules, are left out.",
+  "2db7449e397e6c65": "Back to app",
   "10da7d087cc8511f": "Close",
+  "36dc108a30229295": "Back to app",
   "68c3fc91482c027e": "Close (Esc)",
   "cfbdf75fdb0c8102": "Custom frontend",
   "3fe91fa543770231": "Configure…",
@@ -7709,8 +7711,14 @@
   "663f4b255cfd45d7": "Settled",
   "3fa8f2db539948b2": "Loading",
   "b655b62eded46c1a": "Could not load older threads. Retry",
+  "3a2d8c113072aa6c": "Needs you",
+  "4f113bb0bc732b3d": "Clear",
   "08ff4b5e32bc46b8": "No matching projects.",
+  "16ae91991abf50e3": ["What shall we create together in ", ["project"], " today?"],
+  "840d13fbda28d27d": "What shall we create together today?",
   "6392f9e0f61ae70c": "No projects yet",
+  "b9dcbcb3e6ce46b0": "No threads need you right now",
+  "acf61e222a12bbef": "Show all threads",
   "19df05d390e2c3ae": "Show all projects",
   "84fa7d3765db7e84": "No threads yet",
   "5a1318ba39deca58": [
@@ -8912,7 +8920,6 @@
   "8911e168161fd65e": "Desktop WSL state is unavailable.",
   "540fd44cfe628730": "Failed to load WSL state.",
   "857a246a038cdef7": "The project did not appear in the desktop app.",
-  "408c27891222a45e": [["organization"], " turned off product usage data."],
   "004b2b37fbbf025e": ["Managed by ", ["organization"], "."],
   "32fc030f2962f0cf": "Connect to this server to check releases.",
   "14cba9a2080ebbc9": "This server does not support registry lookups. Update it before switching tracks.",
@@ -9512,8 +9519,6 @@
     " to start"
   ],
   "99c183d2407cd36d": "Add a project to start",
-  "90f531e74be9f1ea": ["What should we build in ", ["project"], "?"],
-  "e89f7d6b263386e0": "What should we build?",
   "2c283e575bd29741": "Media",
   "b03fcaabf3fbb5a4": "Show screenshot",
   "f25f86888fdd2484": "Show accessibility JSON",
@@ -10594,8 +10599,13 @@
   "2eb5dc55455e0d27": "(empty response)",
   "afe99176d9110617": "Fork from this response",
   "11fc20f20336b19a": "Reply to this response",
+  "f17572354faea95d": "More response actions",
+  "6a4be246f84d81e2": "Copied as Markdown",
+  "9e65df3867dbe72f": "Copied as plain text",
   "f6958f38dc87c712": "Fork from this response",
   "72f8e14b1246d224": "Reply to this response",
+  "af75b636c7563b54": "More actions",
+  "adbc79728e399f1e": "Copy as plain text",
   "b4d65967585aebbc": ["Jump to message: ", ["text"]],
   "2e428efbedf8ca48": "Previous turn",
   "97997b64983b4f64": "Next turn",
@@ -11037,6 +11047,7 @@
   "aa3c0b142e86e0b7": "Changes",
   "89b47ad6c14843e3": "Servers",
   "bc3eb65b3b8e1dd9": "Lineage",
+  "6f3e0591c17c5ab0": "Recap & resources",
   "ae019410a77801db": "Agent tasks",
   "8adb8d5bf0dd8021": "Machine load",
   "65ffeb57c792abf4": "Lineage and side chats",
@@ -12846,16 +12857,6 @@
   "e91952ce5869d80c": "now",
   "216ab7514aea1d61": "Start without an agent",
   "3ea437f214bc0c1d": "Back",
-  "b33f35083757b42c": [
-    "See the",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
   "f77d000c0710f066": "Turn on",
   "867aad9fa51d58df": "Set up all",
   "d45aa3e45e1f98e3": [
@@ -18359,6 +18360,12 @@
       }
     ]
   ],
+  "4af3be0eee2f75d2": "Recap",
+  "032a92d1611e9d61": ["Compacted · ", ["time"]],
+  "2f2ea701220e5166": ["Updated ", ["time"]],
+  "a6f46b3ff310dda8": "Outputs",
+  "feaabc7e4ba8fb18": "Tools & MCP",
+  "c97a09e63bd4e078": "Recap",
   "d75009ff8e9d41d5": "Custom",
   "636bd8a40cf879c5": "Inherits",
   "3c99f6570374198e": "Default",
@@ -19608,57 +19615,7 @@
   "a899361f5deb3476": "Any local files",
   "8c92f29a2b29adb5": "Uncommitted changes",
   "deb572d6e83f3818": "Edited tracked files",
-  "d359c0e820b71a1f": "Traces endpoint",
-  "e3c9ceb7fbf1f7e7": "Metrics endpoint",
-  "92331a279d905231": "Logs endpoint",
-  "a6fb4a7a5e002875": "Set by environment",
-  "f0381bc9a7b934d9": "Set by desktop",
-  "af08214326726066": "Off",
-  "c27287920a7628e6": ["Connected · ", ["ms"], " ms"],
-  "a93110dedc086b1c": ["Rejected · HTTP ", ["status"]],
-  "1471c1a627424816": "Timed out",
-  "ae8232a856c7a755": "OpenTelemetry export",
-  "56658a30ce5e5c0a": "Choose one environment to configure its telemetry exports.",
-  "94c6908fba9b107a": "Saved. Restart the server to apply.",
-  "9025be40db4cc87f": [
-    "This connection lacks permission to change settings on ",
-    ["environment"],
-    "."
-  ],
-  "cf24fc99165c6b36": "Enter an HTTP or HTTPS endpoint, or leave empty to disable export.",
-  "87fb0a5eaba4f3c3": ["Running: ", ["url"]],
-  "e5de18ea241cee1e": "Running: Disabled",
-  "6d0831556a517821": "Send traces, metrics, and logs to an OTLP HTTP receiver. Restart the server to apply. Environment variables override these settings.",
   "f7c3ae7a79ede728": "Test",
-  "32714b603fb8d007": [
-    "Running: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " from",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "v": "v"
-      }
-    }
-  ],
-  "8fb3727695864f33": [
-    "Running: Disabled from",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    }
-  ],
   "97585565390197f6": "Discard",
   "9d751177d2dfe094": "Connect",
   "1be0173cb31a7f78": "Use it",
@@ -20579,8 +20536,6 @@
   "85f5f7c3376675f8": "Welcome page",
   "52cc0414cbdbfbcf": "onboarding setup first run getting started agents import projects",
   "c3bdc69d53bbc007": "Privacy policy",
-  "0c46d104588a93ed": "telemetry analytics usage data tracking legal opt out",
-  "4a235d1b7925d25e": "OTel OTLP telemetry export endpoints logs traces metrics Grafana",
   "ed563ada609c0b4a": "logs traces processes resource history failures spans cpu memory",
   "6d39b0ef101b8992": "report bug problem t3 team send feedback agents tools automatic when i ask",
   "5201b8c26ff58c79": "keyboard shortcuts hotkeys commands bindings json",
@@ -20848,6 +20803,7 @@
     ]
   ],
   "2e39e8c8279662d7": "Wake thread now",
+  "48d13bc9ce37be5e": "Thread actions",
   "a8f30f631e2b010e": "Waiting to sync with its environment",
   "374dac09151d4578": "Pending",
   "aca5896600bf173e": "You're currently checked out on another branch.",
@@ -20967,6 +20923,14 @@
       "v": "v"
     }
   ],
+  "c8da952a1d13590c": "Sidebar view",
+  "09e409a914e00842": "Filter",
+  "98ed39f8f5692cb1": "Row density",
+  "4c44b3387b645081": "Compact",
+  "57d48b8f6c015d72": "Detailed",
+  "7baeeba02d937f53": "Layout",
+  "8a595b148fe04689": "Group by project",
+  "4a76153df5d9c70f": "Group working threads",
   "bd552766bcbbe3b3": "Desktop app",
   "d34613bf880c6c24": "Nothing to update",
   "9f1635a2f4fa4dad": [
@@ -21347,6 +21311,30 @@
   "693a46777fff9c2c": "Reads its usage database, and its Go key to ask OpenCode for your Go limits.",
   "642b2fc0473884a4": "Reads its conversation history, and its sign-in to ask Google for your limits.",
   "dd05e52097323d6a": "Reads its session history.",
+  "a1768e3352ddf3e2": [["day"], " · No usage"],
+  "0187de6a191a2684": [["day"], " · ", ["value"]],
+  "bcc764f1aa7b2c64": [["day"], " · ", ["value"], " tokens"],
+  "cb27f6e854e710fe": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " active day"],
+        "other": [["count"], " active days"]
+      }
+    ]
+  ],
+  "447d29bc8aac9a9d": "Daily activity heatmap for the past year",
+  "051acc34eaf9d1df": "Activity",
+  "a07126b83f65b857": [
+    "Past year · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "1e0d899464ed8550": "Less",
+  "191733cdbbea0571": "More",
   "7c9ec5cf59c9dbda": "Ahead of pace: spending faster than the window elapses",
   "5c8b7faca2aff2b3": "On pace with the window",
   "3ea87db0d6b77043": "Under pace: headroom left for the rest of the window",
@@ -23118,16 +23106,6 @@
   "fcfc92e97881d7e3": "Could not import T3 Code data",
   "27b14ab9fd37362c": "Import again",
   "fbecd088fa73cff9": "Import",
-  "95302a35bf649e51": [
-    "Zero collects pseudonymous product usage data to improve the app. To opt out, see the",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
   "64acbb476eca3897": [
     "Zero can read your ",
     {

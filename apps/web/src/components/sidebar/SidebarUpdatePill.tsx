@@ -215,9 +215,11 @@ export async function installLocalUpdate(
 function ManualUpdateNotice({
   version,
   channel,
+  layout,
 }: {
   version: string;
   channel: DesktopUpdateState["channel"];
+  layout: "row" | "rail";
 }) {
   const gt = useGT();
   const messages = useMessages();
@@ -225,7 +227,10 @@ function ManualUpdateNotice({
   if (dismissed === version) return null;
   const title = gt`Update ${{ version }} available`;
   return (
-    <SidebarMenuItem data-sidebar-update="" className="ms-auto shrink-0">
+    <SidebarMenuItem
+      data-sidebar-update=""
+      className={layout === "rail" ? "shrink-0" : "ms-auto shrink-0"}
+    >
       <Popover>
         <PopoverTrigger
           render={
@@ -238,7 +243,7 @@ function ManualUpdateNotice({
         >
           <ArrowUpCircleIcon />
         </PopoverTrigger>
-        <PopoverPopup side="top" align="end" width="md">
+        <PopoverPopup side={layout === "rail" ? "right" : "top"} align="end" width="md">
           <PopoverTitle>{title}</PopoverTitle>
           <p className="mt-2 text-sm text-muted-foreground">{messages(manualUpdateGuidance)}</p>
           <div className="mt-3 flex justify-end gap-2">
@@ -258,11 +263,11 @@ function ManualUpdateNotice({
   );
 }
 
-export function SidebarUpdatePill() {
-  return <SidebarUpdateControl />;
+export function SidebarUpdatePill({ layout = "row" }: { readonly layout?: "row" | "rail" } = {}) {
+  return <SidebarUpdateControl layout={layout} />;
 }
 
-function SidebarUpdateControl() {
+function SidebarUpdateControl({ layout }: { readonly layout: "row" | "rail" }) {
   const state = useDesktopUpdateState();
   const gt = useGT();
   const messages = useMessages();
@@ -535,13 +540,18 @@ function SidebarUpdateControl() {
       control = (
         <SidebarMenuItem
           data-sidebar-update=""
-          className="@container/sidebar-update ms-auto flex min-w-8 flex-1"
+          className={
+            layout === "rail"
+              ? "@container/sidebar-update shrink-0"
+              : "@container/sidebar-update ms-auto flex min-w-8 flex-1"
+          }
         >
           <SidebarUpdateCapsule
             run={run}
             current={everything.machines}
             local={local}
             icon={statusIcon}
+            popoverSide={layout === "rail" ? "right" : "top"}
             {...(run.localVersion === null && action === "install" && window.desktopBridge
               ? {
                   onRestart: async () => {
@@ -615,7 +625,9 @@ function SidebarUpdateControl() {
       control = (
         <SidebarMenuItem
           data-sidebar-update=""
-          className="ms-auto shrink-0 [[data-sidebar-update]+&]:ms-0"
+          className={
+            layout === "rail" ? "shrink-0" : "ms-auto shrink-0 [[data-sidebar-update]+&]:ms-0"
+          }
         >
           <Popover
             handle={releaseNotesPopoverHandle}
@@ -653,7 +665,7 @@ function SidebarUpdateControl() {
               {!showReleaseNotesPopover ? (
                 <TooltipPopup
                   align="center"
-                  side="top"
+                  side={layout === "rail" ? "right" : "top"}
                   variant={showUpdateDetails ? "glass" : "default"}
                 >
                   {idleTooltip?.detail ? (
@@ -669,7 +681,7 @@ function SidebarUpdateControl() {
             </Tooltip>
             {showReleaseNotesPopover && state ? (
               <PopoverPopup
-                align="center"
+                align={layout === "rail" ? "end" : "center"}
                 aria-label={gt`Update release notes`}
                 initialFocus={false}
                 onKeyDownCapture={(event) => {
@@ -681,7 +693,7 @@ function SidebarUpdateControl() {
                   }
                 }}
                 ref={releaseNotesPopupRef}
-                side="top"
+                side={layout === "rail" ? "right" : "top"}
                 tooltipStyle
               >
                 <SidebarUpdateReleaseNotes shell={window.desktopBridge} state={state} />
@@ -696,7 +708,7 @@ function SidebarUpdateControl() {
   return (
     <>
       {manualVersion && state && !run ? (
-        <ManualUpdateNotice version={manualVersion} channel={state.channel} />
+        <ManualUpdateNotice version={manualVersion} channel={state.channel} layout={layout} />
       ) : null}
       {control}
       {confirmDialog}

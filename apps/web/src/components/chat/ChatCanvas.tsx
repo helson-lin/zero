@@ -8,6 +8,7 @@ import {
   type ChatCanvasStore,
 } from "./canvasStore";
 import { selectThreadPanelOpen, useRightPanelStore } from "../../rightPanelStore";
+import { useStableCallback } from "../../hooks/useStableCallback";
 import { observeResize } from "../../lib/observeResize";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 
@@ -73,6 +74,14 @@ export function ChatCanvas({
   const [timelineElement, registerTimeline] = useState<HTMLElement | null>(null);
   const measurements = useStore(store, (state) => selectCanvasMeasurements(state, rightPanelOpen));
   const detailsCardMeasurement = useStore(store, (state) => state.detailsCardMeasurement);
+  const detailsCardInlineOpen = useRightPanelStore((state) =>
+    threadRef === null
+      ? false
+      : selectThreadPanelOpen(state.threadPanelVisibilityByThreadKey, threadRef, "inline"),
+  );
+  const needsLiveTransitionMeasurements = useStableCallback(
+    () => preview !== null || detailsCardInlineOpen,
+  );
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- observes canvas, find bar and timeline resizes and writes the measurements to the canvas store
   useLayoutEffect(() => {
     const element = elementRef.current;
@@ -86,12 +95,16 @@ export function ChatCanvas({
     // Seeking forces layout, so it runs once when a transition starts, not every frame.
     let transitionWidths: ReturnType<typeof measureTransitionWidths> = null;
     const measure = () => {
-      const width = element.clientWidth;
       const transitions = panelWidthTransitions(element);
-      if (
-        transitions.length !== (transitionWidths?.transitions.length ?? 0) ||
-        transitions.some((animation, index) => animation !== transitionWidths?.transitions[index])
-      ) {
+      const sameRunningTransitions =
+        transitions.length > 0 &&
+        transitions.length === (transitionWidths?.transitions.length ?? 0) &&
+        transitions.every((animation, index) => animation === transitionWidths?.transitions[index]);
+      // While the sidebar or inline preview animates width without overlays that track per-frame
+      // pixel width, wait for the transition to settle instead of re-rendering ChatCanvas every frame.
+      if (sameRunningTransitions && !needsLiveTransitionMeasurements()) return;
+      const width = element.clientWidth;
+      if (!sameRunningTransitions) {
         const settling = measureTransitionWidths(element, transitions);
         if (settling && transitionWidths) {
           settling.narrowestWidth = Math.min(
@@ -149,12 +162,14 @@ export function ChatCanvas({
       disposed = true;
       stopObserving();
     };
-  }, [store, composerOverlayElement, timelineElement, detailsCardTopInset, rightPanelOpen]);
-  const detailsCardInlineOpen = useRightPanelStore((state) =>
-    threadRef === null
-      ? false
-      : selectThreadPanelOpen(state.threadPanelVisibilityByThreadKey, threadRef, "inline"),
-  );
+  }, [
+    store,
+    composerOverlayElement,
+    timelineElement,
+    detailsCardTopInset,
+    rightPanelOpen,
+    needsLiveTransitionMeasurements,
+  ]);
   const model = resolveChatCanvasModel({
     measurements,
     detailsCardMeasurement,

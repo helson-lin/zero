@@ -44,7 +44,7 @@ import { HistorySwipeNavigation } from "./HistorySwipeNavigation";
 import { RecentThreadSwitcher } from "./recentThreads/RecentThreadSwitcher";
 import ThreadSidebar from "./Sidebar";
 import { SidebarBrandWidthProbe } from "./sidebar/SidebarChrome";
-import { isAppModalPage } from "./sidebar/mainAppLocation";
+import { isAppModalPage, isDockRailOnlyPage } from "./sidebar/mainAppLocation";
 import type { SidebarRouteReveal } from "./sidebar/routeReveal";
 import { useSidebarStageBackdropVariant } from "./SidebarStageBackdrop";
 import {
@@ -318,7 +318,13 @@ function registerAppShellCommands(router: AnyRouter, shellElement: Element): () 
   };
 }
 
-function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
+function SidebarControl({
+  showSidebar,
+  controlOverSidebar = true,
+}: {
+  readonly showSidebar: boolean;
+  readonly controlOverSidebar?: boolean;
+}) {
   const gt = useGT();
   const router = useRouter();
   const usagePageOpen = useLocation({ select: (location) => location.pathname === "/usage" });
@@ -387,6 +393,8 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
       node === null ? undefined : registerAppShellCommands(router, node),
   );
 
+  const useMediaNavigation = isSidebarVisible && controlOverSidebar && stageBackdropVariant;
+
   return (
     <div
       ref={appShellCommandsRef}
@@ -400,10 +408,10 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
         <SharedTooltipTrigger
           render={
             <SidebarTrigger
-              variant={isSidebarVisible && stageBackdropVariant ? "media-navigation" : "ghost"}
+              variant={useMediaNavigation ? "media-navigation" : "ghost"}
               className={cn(
                 "pointer-events-auto",
-                isSidebarVisible && stageBackdropVariant && "relative top-auto translate-y-0",
+                useMediaNavigation && "relative top-auto translate-y-0",
               )}
               aria-label={gt`Toggle main sidebar`}
             />
@@ -463,13 +471,20 @@ export function AppSidebarLayout({
     subscribeToWindowFullscreen,
     readWindowFullscreen,
   );
+  const isMacosWindowed = isMacosDesktop && !isWindowFullscreen;
+  const railOnly = isDockRailOnlyPage(renderedPathname);
+  const dockInset = isMacosWindowed ? 12 : 6;
+  const railOnlyWidth = dockInset * 2 + 40;
+  const effectiveSidebarWidth = railOnly
+    ? railOnlyWidth
+    : clampThreadSidebarWidth(sidebarWidth, sidebarMinimumWidth, sidebarMaximumWidth);
   const windowControlsInsetStyle = (
-    isMacosDesktop && !isWindowFullscreen
-      ? { "--workspace-controls-left": MACOS_TRAFFIC_LIGHTS_LEFT_INSET }
-      : {}
+    isMacosWindowed ? { "--workspace-controls-left": MACOS_TRAFFIC_LIGHTS_LEFT_INSET } : {}
   ) as CSSProperties;
   const sidebarProviderStyle = {
-    "--sidebar-width": `${clampThreadSidebarWidth(sidebarWidth, sidebarMinimumWidth, sidebarMaximumWidth)}px`,
+    "--sidebar-width": `${effectiveSidebarWidth}px`,
+    "--sidebar-rail-width": `${railOnlyWidth}px`,
+    "--sidebar-dock-inset": `${dockInset}px`,
     "--panel-animation-duration": `${panelAnimationDurationMs}ms`,
     ...windowControlsInsetStyle,
   } as CSSProperties;
@@ -479,6 +494,7 @@ export function AppSidebarLayout({
       <SidebarProvider
         className="h-dvh! min-h-0!"
         data-panel-animations={routePanelAnimationsActive ? "true" : "false"}
+        data-sidebar-rail-only={railOnly ? "true" : undefined}
         storageKey="chat_thread_sidebar_open"
         style={sidebarProviderStyle}
       >
@@ -493,27 +509,31 @@ export function AppSidebarLayout({
               {...sidebarArea}
               role="navigation"
               aria-label={gt`Threads`}
-              resizable={{
-                collapseOnResize: true,
-                maxWidth: sidebarMaximumWidth,
-                minWidth: sidebarMinimumWidth,
-                shouldAcceptWidth: ({ currentWidth, nextWidth, wrapper }) =>
-                  nextWidth <= currentWidth ||
-                  wrapper.clientWidth - nextWidth >= THREAD_MAIN_CONTENT_MIN_WIDTH,
-                storageKey: THREAD_SIDEBAR_WIDTH_STORAGE_KEY,
-                onResize: setSidebarWidth,
-              }}
+              resizable={
+                railOnly
+                  ? false
+                  : {
+                      collapseOnResize: true,
+                      maxWidth: sidebarMaximumWidth,
+                      minWidth: sidebarMinimumWidth,
+                      shouldAcceptWidth: ({ currentWidth, nextWidth, wrapper }) =>
+                        nextWidth <= currentWidth ||
+                        wrapper.clientWidth - nextWidth >= THREAD_MAIN_CONTENT_MIN_WIDTH,
+                      storageKey: THREAD_SIDEBAR_WIDTH_STORAGE_KEY,
+                      onResize: setSidebarWidth,
+                    }
+              }
               style={windowControlsInsetStyle}
             >
-              <ThreadSidebar routeReveal={sidebarRouteReveal} />
-              <SidebarRail onDoubleClick={resetSidebarWidth} />
+              <ThreadSidebar routeReveal={sidebarRouteReveal} railOnly={railOnly} />
+              {railOnly ? null : <SidebarRail onDoubleClick={resetSidebarWidth} />}
             </Sidebar>
           </>
         ) : null}
         {children}
         <BackgroundThreadAnnouncer />
         <RecentThreadSwitcher />
-        <SidebarControl showSidebar={showSidebar} />
+        <SidebarControl showSidebar={showSidebar} controlOverSidebar={!railOnly} />
         {isElectron ? <HistorySwipeNavigation /> : null}
       </SidebarProvider>
     </PanelAnimationSuppressionProvider>

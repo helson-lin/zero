@@ -786,9 +786,10 @@ export function NewTaskDraftScreen(props: {
       <T>The shared content is no longer in the inbox. You can continue editing this task draft.</T>
     </Text>
   ) : null;
-  const headingParts = gt`What should we build in ${{ project: HEADING_PROJECT_SLOT }}?`.split(
-    HEADING_PROJECT_SLOT,
-  );
+  const headingParts =
+    gt`What shall we create together in ${{ project: HEADING_PROJECT_SLOT }} today?`.split(
+      HEADING_PROJECT_SLOT,
+    );
   const headingBefore = headingParts[0] ?? "";
   const headingAfter = headingParts[1] ?? "";
   const headingBreak = headingBefore.trimEnd().lastIndexOf(" ");
@@ -819,7 +820,7 @@ export function NewTaskDraftScreen(props: {
         <Text className="text-center text-2xl font-t3-medium tracking-tight text-foreground">
           {headingFirstLine}
         </Text>
-        <View className="max-w-full flex-row items-center justify-center">
+        <View className="max-w-full flex-row flex-wrap items-center justify-center">
           <Text className="text-2xl font-t3-medium tracking-tight text-foreground">
             {headingLead}
           </Text>

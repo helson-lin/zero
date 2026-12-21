@@ -11,6 +11,7 @@ import {
   ChevronDownIcon,
   FolderIcon,
   FolderPlusIcon,
+  RotateCcwIcon,
   SettingsIcon,
 } from "~/lib/appIcons";
 import {
@@ -142,6 +143,8 @@ export function SidebarProjectScopeMenu({
 
   const initialSelectedIndex =
     hasPopupContent && projectScopeKeys.length > 0 ? orderedKeys.indexOf(projectScopeKeys[0]!) : -1;
+  const isFiltered = scopedProjectGroups.length > 0;
+  const hasScopeOverride = projectScopeKeys.length > 0;
 
   const normalizedQuery = hasPopupContent ? menuState.query.trim().normalize("NFC") : "";
   const filteredKeys: readonly string[] =
@@ -294,6 +297,13 @@ export function SidebarProjectScopeMenu({
         <span className="min-w-0 flex-1 truncate text-sidebar-foreground">
           {resolveProjectScopeTriggerLabel(scopedProjectGroups, messages)}
         </span>
+        {isFiltered ? (
+          <span
+            aria-hidden
+            data-sidebar-scope-active-dot=""
+            className="size-1.5 shrink-0 rounded-full bg-primary"
+          />
+        ) : null}
         <ChevronDownIcon aria-hidden className="size-3.5 shrink-0 text-sidebar-muted-foreground" />
       </ComboboxTrigger>
       {/* Refocusing the trigger after a pointer close shows its focus ring and opens its tooltip. */}
@@ -453,6 +463,23 @@ export function SidebarProjectScopeMenu({
             );
           }}
         />
+        {hasScopeOverride ? (
+          <div className="border-t border-border/60 p-1">
+            <button
+              type="button"
+              className="flex h-7 w-full cursor-pointer items-center gap-2 rounded-(--popup-item-radius) px-2 text-xs font-medium text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+              onClick={() => {
+                onSetProjectScopeKeys([]);
+                dispatchMenu({ type: "open-changed", open: false });
+              }}
+            >
+              <RotateCcwIcon className="size-3.5 shrink-0" aria-hidden />
+              <span>
+                <T>Reset to default</T>
+              </span>
+            </button>
+          </div>
+        ) : null}
       </ComboboxPopup>
     </Combobox>
   );

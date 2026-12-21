@@ -7,6 +7,7 @@ import {
   useState,
   type ComponentType,
   type KeyboardEvent,
+  type ReactNode,
 } from "react";
 import { flushSync } from "react-dom";
 import {
@@ -143,7 +144,28 @@ function SettingsSectionIcon({ to }: { to: SettingsPath }) {
   return <Icon className="size-4 shrink-0 text-(--sidebar-icon-color)" />;
 }
 
-export function SettingsSidebarNav({ pathname }: { pathname: string }) {
+function HighlightedMatch({ text, query }: { text: string; query: string }) {
+  const needle = query.trim();
+  const index = needle.length === 0 ? -1 : text.toLowerCase().indexOf(needle.toLowerCase());
+  if (index < 0) return text;
+  return (
+    <>
+      {text.slice(0, index)}
+      <mark className="rounded-sm bg-primary/10 font-semibold text-foreground">
+        {text.slice(index, index + needle.length)}
+      </mark>
+      {text.slice(index + needle.length)}
+    </>
+  );
+}
+
+export function SettingsSidebarNav({
+  pathname,
+  returnAction,
+}: {
+  pathname: string;
+  returnAction?: ReactNode;
+}) {
   const gt = useGT();
   const m = useMessages();
   const navArea = workspaceAreaProps("settings-nav", 0, gt`Settings sections`);
@@ -329,17 +351,23 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
         }
       }}
       className={cn(
-        "flex w-60 shrink-0 flex-col border-e border-sidebar-border/60 bg-sidebar text-sidebar-foreground max-md:w-14",
+        "flex w-52 shrink-0 flex-col bg-sidebar text-sidebar-foreground max-md:w-14 max-md:border-e max-md:border-sidebar-border/60 lg:w-56",
         compactSearchOpen &&
           "max-md:absolute max-md:inset-y-0 max-md:start-0 max-md:z-10 max-md:w-full",
       )}
     >
-      <SidebarContent className="overflow-x-hidden">
-        <SidebarGroup>
-          <div className="flex flex-col gap-3 p-1">
+      {returnAction ? (
+        <div className="drag-region @container/return flex h-12 shrink-0 items-center px-3 max-md:justify-center md:min-h-(--app-modal-titlebar-height) md:pl-(--app-modal-controls-left) [&>button]:max-w-full">
+          {returnAction}
+        </div>
+      ) : null}
+      <SidebarContent
+        className="overflow-x-hidden"
+        fixedHeader={
+          <div className="px-3 pb-2">
             <div
               className={cn(
-                "flex h-8.5 items-center gap-2 rounded-full bg-sidebar-control-surface px-3 text-sm text-sidebar-muted-foreground ring-1 ring-sidebar-border/70 transition-colors hover:text-sidebar-foreground focus-within:bg-background focus-within:text-sidebar-foreground focus-within:ring-ring/70 dark:focus-within:bg-input/40",
+                "flex h-8 items-center gap-2 rounded-lg bg-background/70 px-2.5 text-sm text-sidebar-muted-foreground ring-1 ring-sidebar-border/70 transition-colors hover:text-sidebar-foreground focus-within:bg-background focus-within:text-sidebar-foreground focus-within:ring-ring/70 dark:focus-within:bg-input/40",
                 !compactSearchOpen && "max-md:hidden",
               )}
             >
@@ -391,6 +419,25 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
                 <Kbd>/</Kbd>
               )}
             </div>
+
+            {compactSearchOpen ? null : (
+              <SidebarMenu className="md:hidden">
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    ref={compactSearchButtonRef}
+                    aria-label={gt`Search settings`}
+                    onClick={() => setCompactSearchOpen(true)}
+                  >
+                    <SearchIcon />
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            )}
+          </div>
+        }
+      >
+        <SidebarGroup>
+          <div className="flex flex-col gap-3 p-1">
             {isSearching && results.length === 0 ? (
               <p
                 role="status"
@@ -434,7 +481,7 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
                         icon={<SettingsSectionIcon to={item.to} />}
                         title={
                           <span className="truncate text-sm font-medium text-sidebar-foreground">
-                            {m(item.title)}
+                            <HighlightedMatch text={m(item.title)} query={query} />
                           </span>
                         }
                         description={
@@ -449,20 +496,7 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
               </SidebarMenu>
             ) : (
               <div className="flex flex-col gap-4">
-                {compactSearchOpen ? null : (
-                  <SidebarMenu className="md:hidden">
-                    <SidebarMenuItem>
-                      <SidebarMenuButton
-                        ref={compactSearchButtonRef}
-                        aria-label={gt`Search settings`}
-                        onClick={() => setCompactSearchOpen(true)}
-                      >
-                        <SearchIcon />
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  </SidebarMenu>
-                )}
-                <div onKeyDown={handleSettingsSectionKeyDown} className="flex flex-col gap-4">
+                <div onKeyDown={handleSettingsSectionKeyDown} className="flex flex-col gap-3">
                   {mcpIssues.map(({ environmentId, label, failures }) => {
                     const count = new Set(
                       failures.map(({ definedBy, projectId, name }) =>
@@ -522,7 +556,7 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
                       <h3
                         id={`settings-nav-group-${index}`}
                         className={cn(
-                          "px-2 text-xs font-medium text-sidebar-muted-foreground/80",
+                          "px-2 text-xs font-medium text-sidebar-muted-foreground",
                           group.headingHidden ? "sr-only" : !compactSearchOpen && "max-md:sr-only",
                         )}
                       >
@@ -538,6 +572,12 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
                               <SidebarMenuItem key={to}>
                                 <SidebarMenuButton
                                   variant="soft"
+                                  size={isNarrow ? "default" : "sm"}
+                                  title={
+                                    isNarrow && !compactSearchOpen
+                                      ? m(SETTINGS_NAV_LABELS[to])
+                                      : undefined
+                                  }
                                   data-settings-section={to}
                                   aria-current={isActive ? "page" : undefined}
                                   isActive={isActive}

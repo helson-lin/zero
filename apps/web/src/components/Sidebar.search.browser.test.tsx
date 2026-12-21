@@ -7,6 +7,7 @@ import { cdp, page, userEvent } from "vite-plus/test/browser";
 import "~/index.css";
 
 import { AppRoot } from "~/AppRoot";
+import { startMainAppLocationTracking } from "~/components/sidebar/mainAppLocation";
 import { __setClientSettingsForTests } from "~/hooks/useSettings";
 import * as primaryAuth from "~/environments/primary/auth";
 import { getRouter } from "~/router";
@@ -56,6 +57,7 @@ async function openSearchApp(history: ReadonlyArray<string> = []) {
   const router = getRouter(
     createMemoryHistory({ initialEntries: [`/${ENVIRONMENT_ID}/${second.id}`] }),
   );
+  stack.defer(startMainAppLocationTracking(router));
   await router.load();
   // AppRoot owns the application router.
   const screen = stack.use(await render(<AppRoot router={router} />, { router: false }));
@@ -153,7 +155,7 @@ it("shares recent searches across tabs and keeps them for the session when stora
   await expect.element(recent).not.toBeInTheDocument();
 });
 
-it("keeps the stacked header project scope and new thread buttons non-overlapping and clickable", async () => {
+it("keeps project scope and new thread clickable side by side in the desktop header", async () => {
   const touch = async (enabled: boolean) => {
     await cdp().send("Emulation.setTouchEmulationEnabled", { enabled, maxTouchPoints: 1 });
   };
@@ -168,7 +170,177 @@ it("keeps the stacked header project scope and new thread buttons non-overlappin
   const hit = (x: number, y: number) => document.elementFromPoint(x, y)?.closest("button");
   const box = newThread.getBoundingClientRect();
   const edge = projects.getBoundingClientRect();
-  expect(box.top).toBeGreaterThanOrEqual(edge.bottom);
+  expect(box.top).toBeLessThan(edge.bottom);
+  expect(box.left).toBeGreaterThanOrEqual(edge.right);
   expect(hit(box.left + box.width / 2, box.top + box.height / 2)).toBe(newThread);
   expect(hit(edge.right - 2, edge.top + edge.height / 2)).toBe(projects);
+});
+
+it("renders the vertical desktop dock rail, view menu, and compact rows across scopes", async () => {
+  using _storage = {
+    [Symbol.dispose]: () => localStorage.removeItem("t3code:sidebar-row-density"),
+  };
+  const { app, search, router } = await openSearchApp();
+  await using _app = app;
+  const scope = page.getByRole("combobox", { name: "Projects", exact: true });
+  const newThread = page.getByRole("button", { name: "New thread", exact: true });
+  const viewMenu = page.getByRole("button", { name: "Sidebar view", exact: true });
+  const threads = page.getByRole("button", { name: "Threads", exact: true });
+  const pullRequests = page.getByRole("button", { name: "Pull requests", exact: true });
+  const automations = page.getByRole("button", { name: "Automations", exact: true });
+  const usage = page.getByRole("button", { name: "Usage", exact: true });
+  const settings = page.getByRole("button", { name: "Settings", exact: true });
+  await expect.element(scope).toBeVisible();
+  await expect.element(newThread).toBeVisible();
+  await expect.element(viewMenu).toBeVisible();
+  await expect.element(search).toBeVisible();
+  await expect.element(threads).toBeVisible();
+  await expect.element(pullRequests).toBeVisible();
+  await expect.element(automations).toBeVisible();
+  await expect.element(usage).toBeVisible();
+  await expect.element(settings).toBeVisible();
+  const dock = document.querySelector<HTMLElement>('[data-slot="sidebar-dock-rail"]');
+  expect(dock).not.toBeNull();
+  expect(dock!.getBoundingClientRect().width).toBeCloseTo(40);
+  expect(dock!.getBoundingClientRect().right).toBeLessThanOrEqual(
+    scope.element().getBoundingClientRect().left,
+  );
+  // New thread (+) and Sidebar view buttons line up vertically on the right edge of the header.
+  await vi.waitFor(() => {
+    expect(viewMenu.element().getBoundingClientRect().left).toBeCloseTo(
+      newThread.element().getBoundingClientRect().left,
+      1,
+    );
+  });
+  expect(pullRequests.element().textContent).toBe("");
+  expect(settings.element().textContent).toBe("");
+  expect(usage.element().textContent).toBe("");
+  expect(automations.element().textContent).toBe("");
+  expect(settings.element().getBoundingClientRect().top).toBeGreaterThan(
+    pullRequests.element().getBoundingClientRect().bottom,
+  );
+  await expect.element(page.getByTestId("sidebar-row-card").first()).toBeVisible();
+
+  // Open the view menu and switch All projects to Compact single-line rows.
+  await viewMenu.click();
+  await expect.element(page.getByRole("menuitemradio", { name: "Compact" })).toBeVisible();
+  await page.getByRole("menuitemradio", { name: "Compact" }).click();
+  await expect.element(page.getByTestId("sidebar-row-compact").first()).toBeVisible();
+  expect(document.querySelector("[data-sidebar-view-active-dot]")).not.toBeNull();
+
+  // Reset view back to Auto, then verify Needs you filter and its reversible empty state.
+  await viewMenu.click();
+  await page.getByRole("menuitem", { name: "Reset to default" }).click();
+  await expect.element(page.getByTestId("sidebar-row-card").first()).toBeVisible();
+  await viewMenu.click();
+  await page.getByRole("menuitemcheckbox", { name: "Needs you" }).click();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(page.getByText("No threads need you right now")).toBeVisible();
+  await page.getByRole("button", { name: "Show all threads" }).click();
+  await expect.element(page.getByTestId("sidebar-row-card").first()).toBeVisible();
+
+  await scope.click();
+  await page.getByRole("option", { name: /render/ }).click();
+  const compactRows = page.getByTestId("sidebar-row-compact");
+  const row = compactRows.first();
+  await expect.element(row).toBeVisible();
+  expect(row.element().getBoundingClientRect().height).toBeCloseTo(32);
+  expect(row.element().textContent).not.toContain("render");
+
+  await settings.hover();
+
+  // Verify hover hides the timestamp completely and reveals Thread actions without overlap.
+  const actions = row.getByRole("button", { name: "Thread actions" });
+  const timestamp = row.element().querySelector<HTMLElement>(".tabular-nums");
+  expect(timestamp).not.toBeNull();
+  expect(getComputedStyle(timestamp!).opacity).toBe("1");
+  await row.hover();
+  await expect.element(actions).toBeVisible();
+  expect(getComputedStyle(timestamp!).opacity).toBe("0");
+  const actionRect = actions.element().getBoundingClientRect();
+  const timestampRect = timestamp!.getBoundingClientRect();
+  expect(timestampRect.width).toBeGreaterThanOrEqual(0);
+  expect(actionRect.width).toBeGreaterThan(0);
+
+  await actions.click();
+  await expect.element(page.getByRole("menuitem", { name: /Rename/ })).toBeVisible();
+  expect(router.state.location.pathname).toBe(`/${ENVIRONMENT_ID}/${second.id}`);
+  await userEvent.keyboard("{Escape}");
+
+  // Verify keyboard focus on a compact row also swaps timestamp for contextual actions.
+  await settings.hover();
+  const secondRow = compactRows.nth(1);
+  const secondTimestamp = secondRow.element().querySelector<HTMLElement>(".tabular-nums");
+  expect(secondTimestamp).not.toBeNull();
+  (secondRow.element() as HTMLElement).focus();
+  await expect.element(secondRow.getByRole("button", { name: "Thread actions" })).toBeVisible();
+  expect(getComputedStyle(secondTimestamp!).opacity).toBe("0");
+
+  // Switching to Pull requests merges into a seamless full-bleed canvas with split floating pills,
+  // without animating or shifting the dock rail, and Threads restores the thread column cleanly.
+  const dockPills = dock!.querySelectorAll<HTMLElement>('[data-slot="sidebar-dock-pill"]');
+  expect(dockPills).toHaveLength(2);
+  const dockRectBefore = dock!.getBoundingClientRect();
+  expect(dockPills[0]!.getBoundingClientRect().height).toBeLessThan(240);
+  expect(dockPills[1]!.getBoundingClientRect().top).toBeGreaterThan(
+    dockPills[0]!.getBoundingClientRect().bottom + 100,
+  );
+  await pullRequests.click();
+  await vi.waitFor(
+    () =>
+      expect(
+        document
+          .querySelector('[data-slot="sidebar-wrapper"]')
+          ?.getAttribute("data-sidebar-rail-only"),
+      ).toBe("true"),
+    { timeout: 10_000 },
+  );
+  const sidebarContainer = document.querySelector<HTMLElement>('[data-slot="sidebar-container"]');
+  const sidebarGap = document.querySelector<HTMLElement>('[data-slot="sidebar-gap"]');
+  const sidebarInset = document.querySelector<HTMLElement>('[data-slot="sidebar-inset"]');
+  expect(sidebarContainer?.getAnimations()).toHaveLength(0);
+  expect(sidebarGap?.getAnimations()).toHaveLength(0);
+  expect(dock!.getBoundingClientRect().left).toBeCloseTo(dockRectBefore.left);
+  expect(dock!.getBoundingClientRect().top).toBeCloseTo(dockRectBefore.top);
+  expect(dock!.getBoundingClientRect().height).toBeCloseTo(dockRectBefore.height);
+  expect(getComputedStyle(sidebarInset!).borderLeftWidth).toBe("0px");
+  expect(getComputedStyle(threads.element()).overflow).toBe("visible");
+  await expect.element(page.getByRole("combobox", { name: /Projects/ })).not.toBeInTheDocument();
+  expect(dock!.getBoundingClientRect().width).toBeCloseTo(40);
+  expect(sidebarContainer?.getBoundingClientRect().width).toBeCloseTo(52);
+  await expect
+    .element(page.getByRole("navigation", { name: "Pull requests breadcrumb" }))
+    .toBeVisible();
+  const prHeader = sidebarInset!.querySelector<HTMLElement>("header");
+  const toggleTrigger = document.querySelector<HTMLElement>(
+    '[data-sidebar-control] [data-sidebar="trigger"]',
+  );
+  expect(prHeader).not.toBeNull();
+  expect(toggleTrigger).not.toBeNull();
+  expect(prHeader!.getBoundingClientRect().height).toBeCloseTo(52);
+  const prHeaderCenterY =
+    prHeader!.getBoundingClientRect().top + prHeader!.getBoundingClientRect().height / 2;
+  const triggerCenterY =
+    toggleTrigger!.getBoundingClientRect().top + toggleTrigger!.getBoundingClientRect().height / 2;
+  expect(prHeaderCenterY).toBeCloseTo(triggerCenterY, 1);
+  await threads.click();
+  await vi.waitFor(() =>
+    expect(router.state.location.pathname).toBe(`/${ENVIRONMENT_ID}/${second.id}`),
+  );
+  await vi.waitFor(() =>
+    expect(
+      document
+        .querySelector('[data-slot="sidebar-wrapper"]')
+        ?.getAttribute("data-sidebar-rail-only"),
+    ).toBeNull(),
+  );
+  expect(sidebarContainer?.getAnimations()).toHaveLength(0);
+  expect(sidebarGap?.getAnimations()).toHaveLength(0);
+  expect(dock!.getBoundingClientRect().left).toBeCloseTo(dockRectBefore.left);
+  expect(dock!.getBoundingClientRect().top).toBeCloseTo(dockRectBefore.top);
+  await expect.element(page.getByRole("combobox", { name: /Projects/ })).toBeVisible();
+
+  // Verify New thread creates a draft directly while scoped to a single project.
+  await newThread.click();
+  await vi.waitFor(() => expect(router.state.location.pathname).toMatch(/^\/draft\//));
 });

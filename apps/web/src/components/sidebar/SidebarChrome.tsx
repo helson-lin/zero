@@ -40,8 +40,10 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 export const SidebarChromeHeader = memo(function SidebarChromeHeader({
   isElectron,
+  railOnly = false,
 }: {
   isElectron: boolean;
+  railOnly?: boolean;
 }) {
   const stageLabel = useEnvironmentStageLabel();
   const environmentIdentificationMode = useEnvironmentIdentificationMode();
@@ -62,7 +64,7 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
         isElectron && "drag-region",
       )}
     >
-      {backdropVariant ? <SidebarStageBackdrop variant={backdropVariant} /> : null}
+      {!railOnly && backdropVariant ? <SidebarStageBackdrop variant={backdropVariant} /> : null}
       <div className="relative top-[calc(var(--workspace-controls-top)-env(safe-area-inset-top))] z-10 ml-[calc(var(--workspace-controls-left)-env(safe-area-inset-left))] flex shrink-0 items-center md:hidden">
         <SidebarTrigger
           variant={backdropVariant ? "media-navigation" : "ghost"}
@@ -70,24 +72,29 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
           aria-label={gt`Toggle main sidebar`}
         />
       </div>
-      <div className="relative z-10 flex h-8 min-w-0 flex-1 flex-wrap content-start items-center gap-x-2 overflow-hidden py-0.5">
-        <div className="flex shrink-0 items-center gap-1">
-          <SidebarBrand onBackdrop={backdropVariant !== null} />
-          {isElectron ? (
-            <div className="hidden items-center md:flex">
-              <HistoryNavigationButton direction="back" onBackdrop={backdropVariant !== null} />
-              <HistoryNavigationButton direction="forward" onBackdrop={backdropVariant !== null} />
+      {!railOnly ? (
+        <div className="relative z-10 flex h-8 min-w-0 flex-1 flex-wrap content-start items-center gap-x-2 overflow-hidden py-0.5">
+          <div className="flex shrink-0 items-center gap-1">
+            <SidebarBrand onBackdrop={backdropVariant !== null} />
+            {isElectron ? (
+              <div className="hidden items-center md:flex">
+                <HistoryNavigationButton direction="back" onBackdrop={backdropVariant !== null} />
+                <HistoryNavigationButton
+                  direction="forward"
+                  onBackdrop={backdropVariant !== null}
+                />
+              </div>
+            ) : null}
+          </div>
+          {pillLabel ? (
+            <div className="ml-1 flex h-7 items-center">
+              <Badge data-environment-identification="pill" size="sm" variant="secondary">
+                {pillLabel}
+              </Badge>
             </div>
           ) : null}
         </div>
-        {pillLabel ? (
-          <div className="ml-1 flex h-7 items-center">
-            <Badge data-environment-identification="pill" size="sm" variant="secondary">
-              {pillLabel}
-            </Badge>
-          </div>
-        ) : null}
-      </div>
+      ) : null}
     </div>
   );
 });
@@ -200,8 +207,11 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   const pathname = useLocation({ select: (location) => location.pathname });
   const hasMcpFailures = useAtomValue(hasMcpFailuresAtom);
   const [hiddenEntries] = useHiddenNavigationEntries();
-  const isSettingsActive = pathname === "/settings" || pathname.startsWith("/settings/");
+  const isAutomationsActive = pathname === "/settings/scheduled-tasks";
+  const isSettingsActive =
+    (pathname === "/settings" || pathname.startsWith("/settings/")) && !isAutomationsActive;
   const isUsageActive = pathname === "/usage";
+  const showUsage = !hiddenEntries.includes("usage");
 
   const closeMobileSidebar = () => {
     if (isMobile) {
@@ -240,7 +250,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
           </span>
         </SidebarMenuButton>
       </SidebarMenuItem>
-      {!hiddenEntries.includes("usage") ? (
+      {showUsage ? (
         <SidebarMenuItem className="min-w-0 shrink">
           <SidebarMenuButton
             isActive={isUsageActive}
@@ -267,6 +277,24 @@ export const SidebarChromeFooter = memo(function SidebarChromeFooter({
 }: {
   isElectron: boolean;
 }) {
+  const { isMobile } = useSidebarMobile();
+
+  if (!isMobile) {
+    return (
+      <div className="flex flex-col empty:hidden">
+        <div className="flex flex-col gap-2 px-(--sidebar-content-inset) pb-(--sidebar-content-inset) empty:hidden">
+          <SidebarProviderUpdatePill />
+          <SidebarUpdateArchitectureWarning />
+        </div>
+        <div className="px-(--sidebar-content-inset) pb-(--sidebar-content-inset) has-[>ul:empty]:hidden">
+          <SidebarMenu className="flex-row items-center">
+            <SidebarThreadUndoNotice />
+          </SidebarMenu>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <SidebarFooter className="@container">
       {/* Half the footer's gap: the icon buttons below already have space above their icons. */}

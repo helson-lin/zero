@@ -9,7 +9,7 @@ import {
   useResizeImageAttachments,
 } from "../../hooks/useResizeImageAttachments";
 import { PRIVACY_POLICY_URL } from "../../legalLinks";
-import { CheckIcon } from "~/lib/appIcons";
+import { CheckIcon, RotateCcwIcon } from "~/lib/appIcons";
 import { msg, T, useGT, useMessages, plural, part, type Msg } from "gt-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
@@ -81,7 +81,7 @@ import { ProjectDefaultsSettings } from "./ProjectDefaultsSettings";
 import { ThreadTitleInstructionsSettings } from "./ThreadTitleInstructionsSettings";
 import { SnoozePresetsRow, sameSnoozePresets } from "./SnoozePresetsSettings";
 import { useDesktopUpdateState } from "../../state/desktopUpdate";
-import { managedTelemetryOffMessage, usePrimaryManagedPolicy } from "../../state/managedPolicy";
+import { usePrimaryManagedPolicy } from "../../state/managedPolicy";
 import {
   getTextGenerationModelOptionsByInstance,
   resolveAppModelSelectionState,
@@ -519,7 +519,7 @@ function AboutVersionSection() {
   );
 }
 
-export function useSettingsRestore(onRestored?: () => void) {
+function useSettingsRestore(onRestored?: () => void) {
   const messages = useMessages();
   const gt = useGT();
   const [hiddenNavigationEntries, setHiddenNavigationEntries] = useHiddenNavigationEntries();
@@ -918,7 +918,34 @@ function AutoSettleDaysInput({
   );
 }
 
+function RestoreDeviceDefaultsButton({ onRestored }: { onRestored: () => void }) {
+  const { changedSettingLabels, restoreDefaults } = useSettingsRestore(onRestored);
+  return (
+    <Button
+      size="xs"
+      variant="ghost-muted"
+      disabled={changedSettingLabels.length === 0}
+      onClick={() => void restoreDefaults()}
+    >
+      <RotateCcwIcon className="size-3.5" />
+      <span className="max-sm:sr-only">
+        <T>Restore device defaults</T>
+      </span>
+    </Button>
+  );
+}
+
 export function GeneralSettingsPanel() {
+  const [restoreSignal, setRestoreSignal] = useState(0);
+  return (
+    <GeneralSettings
+      key={restoreSignal}
+      onRestored={() => setRestoreSignal((value) => value + 1)}
+    />
+  );
+}
+
+function GeneralSettings({ onRestored }: { onRestored: () => void }) {
   const gt = useGT();
   const m = useMessages();
   const setting = useSearchableSetting();
@@ -932,7 +959,7 @@ export function GeneralSettingsPanel() {
     : SYSTEM_LANGUAGE;
 
   return (
-    <SettingsPageContainer>
+    <SettingsPageContainer headerAction={<RestoreDeviceDefaultsButton onRestored={onRestored} />}>
       <SettingsSection id="notifications" title={gt`Notifications`}>
         <NotificationSettings />
         <SettingsRow
@@ -2669,11 +2696,9 @@ export function MaintenanceSettingsPanel() {
 export function AboutSettingsPanel() {
   const setting = useSearchableSetting();
   const gt = useGT();
-  const messages = useMessages();
   const primaryPolicy = usePrimaryManagedPolicy();
   // The Welcome page sets up this computer, so it needs one.
   const primaryEnvironmentId = usePrimaryEnvironmentId();
-  const telemetryOff = managedTelemetryOffMessage(primaryPolicy, messages);
   return (
     <SettingsPageContainer>
       <SettingsSection id="about" title={gt`App`}>
@@ -2734,9 +2759,7 @@ export function AboutSettingsPanel() {
         <SettingsRow
           {...setting("privacy-policy")}
           title={gt`Upstream privacy policy`}
-          description={
-            telemetryOff ?? gt`Privacy information for upstream services such as T3 Connect.`
-          }
+          description={gt`Privacy information for upstream services such as T3 Connect.`}
           control={
             <Button
               render={<a href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer noopener" />}

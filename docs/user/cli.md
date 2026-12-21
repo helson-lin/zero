@@ -50,4 +50,4 @@ See [Install Zero](./install.md#command-line) to set up the CLI bundled with the
 | `t3 browser setup` | One-time Linux host setup (AppArmor sandbox profile, libraries, fonts) for the headless preview browser.   |
 | `t3 trace summary` | Summarize local server trace latency and errors (`--since 30m`, `--limit 50`).                             |
 | `t3 triage`        | Launch Claude Code, Codex, or Antigravity in your terminal with the T3 triage playbook.                    |
-| `t3 feedback`      | Send or inspect agent feedback reports (`list [--json]`, `--kind`, `--subject`, `--expected`, `--actual`). |
+| `t3 feedback list` | Read feedback reports saved by older versions (`--json`).                                                  |

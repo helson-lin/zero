@@ -19,7 +19,7 @@ Threshold monitors in [`infra/relay/src/monitoring.ts`](../../infra/relay/src/mo
 
 ## Mobile crashes and errors
 
-The mobile app sends `expo-observe` telemetry to the relay (`/v1/mobile/observe`), which forwards logs, metrics, and spans to Axiom and symbolicates release Hermes JS stacks using source maps from R2 (`relay.symbolication.status` records the outcome).
+The relay still accepts crash reports from older mobile clients at `/v1/mobile/observe`. It forwards those reports to Axiom and symbolicates Hermes JS stacks using release source maps from R2. Zero keeps new crash records on the device.
 
 - **Counting real native crashes:** Fatal JS errors also trigger a native abort; filter out `relay.crash.js_fatal` (and Android OS `SIGKILL`s, which indicate memory pressure/swiping) when counting native crashes:
 

@@ -16,6 +16,10 @@
       "types": "./src/markdownFileIcon.ts",
       "import": "./src/markdownFileIcon.ts"
     },
+    "./markdownPlainText": {
+      "types": "./src/markdownPlainText.ts",
+      "import": "./src/markdownPlainText.ts"
+    },
     "./png": {
       "types": "./src/png.ts",
       "import": "./src/png.ts"
@@ -112,10 +116,6 @@
       "types": "./src/logging.ts",
       "import": "./src/logging.ts"
     },
-    "./releaseResource": {
-      "types": "./src/releaseResource.ts",
-      "import": "./src/releaseResource.ts"
-    },
     "./routineSpan": {
       "types": "./src/routineSpan.ts",
       "import": "./src/routineSpan.ts"
@@ -123,10 +123,6 @@
     "./observability": {
       "types": "./src/observability.ts",
       "import": "./src/observability.ts"
-    },
-    "./otelEnvironment": {
-      "types": "./src/otelEnvironment.ts",
-      "import": "./src/otelEnvironment.ts"
     },
     "./httpObservability": {
       "types": "./src/httpObservability.ts",
@@ -276,10 +272,6 @@
       "types": "./src/dpopCommon.ts",
       "import": "./src/dpopCommon.ts"
     },
-    "./telemetryId": {
-      "types": "./src/telemetryId.ts",
-      "import": "./src/telemetryId.ts"
-    },
     "./relayAuth": {
       "types": "./src/relayAuth.ts",
       "import": "./src/relayAuth.ts"
@@ -399,10 +391,6 @@
     "./relayClient": {
       "types": "./src/relayClient.ts",
       "import": "./src/relayClient.ts"
-    },
-    "./relayTracing": {
-      "types": "./src/relayTracing.ts",
-      "import": "./src/relayTracing.ts"
     },
     "./preview": {
       "types": "./src/preview.ts",

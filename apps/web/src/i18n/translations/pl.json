@@ -7088,7 +7088,9 @@
   "77494a56d6315a2e": "Klonowanie przez",
   "1c7a3992dd8e38af": "Kopiuj ignorowane pliki",
   "7d4bb884e519b298": "Pliki są kopiowane po zakończeniu klonowania. Foldery ignorowane w całości przez gita, jak node_modules, są pomijane.",
+  "2db7449e397e6c65": "Back to app",
   "10da7d087cc8511f": "Zamknij",
+  "36dc108a30229295": "Back to app",
   "68c3fc91482c027e": "Zamknij (Esc)",
   "cfbdf75fdb0c8102": "Własny frontend",
   "3fe91fa543770231": "Konfiguruj…",
@@ -8618,8 +8620,14 @@
   "663f4b255cfd45d7": "Dokończone",
   "3fa8f2db539948b2": "Wczytywanie",
   "b655b62eded46c1a": "Nie udało się wczytać starszych wątków. Ponów",
+  "3a2d8c113072aa6c": "Wymaga uwagi",
+  "4f113bb0bc732b3d": "Wyczyść",
   "08ff4b5e32bc46b8": "Brak pasujących projektów.",
+  "16ae91991abf50e3": ["Co dziś razem stworzymy w ", ["project"], "?"],
+  "840d13fbda28d27d": "Co dziś razem stworzymy?",
   "6392f9e0f61ae70c": "Nie ma jeszcze projektów",
+  "b9dcbcb3e6ce46b0": "Żaden wątek nie wymaga teraz Twojej uwagi",
+  "acf61e222a12bbef": "Pokaż wszystkie wątki",
   "19df05d390e2c3ae": "Pokaż wszystkie projekty",
   "84fa7d3765db7e84": "Nie ma jeszcze wątków",
   "5a1318ba39deca58": [
@@ -10031,11 +10039,6 @@
   "8911e168161fd65e": "Stan WSL desktopa jest niedostępny.",
   "540fd44cfe628730": "Nie udało się wczytać stanu WSL.",
   "857a246a038cdef7": "Projekt nie pojawił się w aplikacji desktopowej.",
-  "408c27891222a45e": [
-    "Organizacja ",
-    ["organization"],
-    " wyłączyła zbieranie danych o użytkowaniu produktu."
-  ],
   "004b2b37fbbf025e": ["Zarządzane przez ", ["organization"], "."],
   "32fc030f2962f0cf": "Połącz się z tym serwerem, aby sprawdzić wydania.",
   "14cba9a2080ebbc9": "Ten serwer nie obsługuje sprawdzania rejestru. Zaktualizuj go przed przełączeniem torów.",
@@ -10667,8 +10670,6 @@
     " aby rozpocząć"
   ],
   "99c183d2407cd36d": "Dodaj projekt, aby rozpocząć",
-  "90f531e74be9f1ea": ["Co mamy zbudować w ", ["project"], "?"],
-  "e89f7d6b263386e0": "Co mamy zbudować?",
   "2c283e575bd29741": "Multimedia",
   "b03fcaabf3fbb5a4": "Pokaż zrzut ekranu",
   "f25f86888fdd2484": "Pokaż JSON dostępności",
@@ -11779,8 +11780,13 @@
   "2eb5dc55455e0d27": "(pusta odpowiedź)",
   "afe99176d9110617": "Forkuj z tej odpowiedzi",
   "11fc20f20336b19a": "Odpowiedz na tę odpowiedź",
+  "f17572354faea95d": "More response actions",
+  "6a4be246f84d81e2": "Copied as Markdown",
+  "9e65df3867dbe72f": "Copied as plain text",
   "f6958f38dc87c712": "Forkuj z tej odpowiedzi",
   "72f8e14b1246d224": "Odpowiedz na tę odpowiedź",
+  "af75b636c7563b54": "More actions",
+  "adbc79728e399f1e": "Copy as plain text",
   "b4d65967585aebbc": ["Przejdź do wiadomości: ", ["text"]],
   "2e428efbedf8ca48": "Poprzednia tura",
   "97997b64983b4f64": "Następna tura",
@@ -12246,6 +12252,7 @@
   "aa3c0b142e86e0b7": "Zmiany",
   "89b47ad6c14843e3": "Serwery",
   "bc3eb65b3b8e1dd9": "Pochodzenie",
+  "6f3e0591c17c5ab0": "Recap & resources",
   "ae019410a77801db": "Zadania agenta",
   "8adb8d5bf0dd8021": "Obciążenie maszyny",
   "65ffeb57c792abf4": "Pochodzenie i czaty poboczne",
@@ -14201,16 +14208,6 @@
   "e91952ce5869d80c": "teraz",
   "216ab7514aea1d61": "Rozpocznij bez agenta",
   "3ea437f214bc0c1d": "Wstecz",
-  "b33f35083757b42c": [
-    "Zobacz",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "politykę prywatności"
-    },
-    "."
-  ],
   "f77d000c0710f066": "Włącz",
   "867aad9fa51d58df": "Skonfiguruj wszystkie",
   "d45aa3e45e1f98e3": [
@@ -20046,6 +20043,12 @@
       }
     ]
   ],
+  "4af3be0eee2f75d2": "Recap",
+  "032a92d1611e9d61": ["Compacted · ", ["time"]],
+  "2f2ea701220e5166": ["Updated ", ["time"]],
+  "a6f46b3ff310dda8": "Outputs",
+  "feaabc7e4ba8fb18": "Tools & MCP",
+  "c97a09e63bd4e078": "Recap",
   "d75009ff8e9d41d5": "Niestandardowe",
   "636bd8a40cf879c5": "Dziedziczy",
   "3c99f6570374198e": "Domyślne",
@@ -21333,57 +21336,7 @@
   "a899361f5deb3476": "Dowolne lokalne pliki",
   "8c92f29a2b29adb5": "Niezacommitowane zmiany",
   "deb572d6e83f3818": "Edytowane pliki śledzone",
-  "d359c0e820b71a1f": "Punkt końcowy trace'ów",
-  "e3c9ceb7fbf1f7e7": "Punkt końcowy metryk",
-  "92331a279d905231": "Punkt końcowy logów",
-  "a6fb4a7a5e002875": "Ustawione przez środowisko",
-  "f0381bc9a7b934d9": "Ustawione przez aplikację na pulpit",
-  "af08214326726066": "Wył.",
-  "c27287920a7628e6": ["Połączono · ", ["ms"], " ms"],
-  "a93110dedc086b1c": ["Odrzucono · HTTP ", ["status"]],
-  "1471c1a627424816": "Przekroczono limit czasu",
-  "ae8232a856c7a755": "Eksport OpenTelemetry",
-  "56658a30ce5e5c0a": "Wybierz jedno środowisko, aby skonfigurować jego eksporty telemetrii.",
-  "94c6908fba9b107a": "Zapisano. Uruchom serwer ponownie, aby zastosować.",
-  "9025be40db4cc87f": [
-    "To połączenie nie ma uprawnień do zmiany ustawień na ",
-    ["environment"],
-    "."
-  ],
-  "cf24fc99165c6b36": "Podaj punkt końcowy HTTP lub HTTPS albo zostaw puste, aby wyłączyć eksport.",
-  "87fb0a5eaba4f3c3": ["Działa: ", ["url"]],
-  "e5de18ea241cee1e": "Działa: wyłączone",
-  "6d0831556a517821": "Wysyła trace'y, metryki i logi do odbiornika OTLP HTTP. Uruchom serwer ponownie, aby zastosować. Zmienne środowiskowe nadpisują te ustawienia.",
   "f7c3ae7a79ede728": "Testuj",
-  "32714b603fb8d007": [
-    "Działa: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " z",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "v": "v"
-      }
-    }
-  ],
-  "8fb3727695864f33": [
-    "Działa: wyłączone z",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    }
-  ],
   "97585565390197f6": "Odrzuć",
   "9d751177d2dfe094": "Połącz",
   "1be0173cb31a7f78": "Użyj tego",
@@ -22369,8 +22322,6 @@
   "85f5f7c3376675f8": "Strona powitalna",
   "52cc0414cbdbfbcf": "onboarding konfiguracja pierwsze uruchomienie zaczynamy agenci import projekty",
   "c3bdc69d53bbc007": "Polityka prywatności",
-  "0c46d104588a93ed": "telemetria analityka dane użycia śledzenie kwestie prawne rezygnacja",
-  "4a235d1b7925d25e": "OTel OTLP telemetria eksport punkty końcowe logi trace'y metryki Grafana",
   "ed563ada609c0b4a": "logi trace'y procesy historia zasobów awarie spany cpu pamięć",
   "6d39b0ef101b8992": "zgłoś błąd problem zespół t3 wyślij opinię agenci narzędzia automatycznie kiedy poproszę",
   "5201b8c26ff58c79": "skróty klawiszowe skróty komendy powiązania json",
@@ -22714,6 +22665,7 @@
     ]
   ],
   "2e39e8c8279662d7": "Obudź wątek teraz",
+  "48d13bc9ce37be5e": "Działania w rozmowie",
   "a8f30f631e2b010e": "Oczekiwanie na synchronizację ze swoim środowiskiem",
   "374dac09151d4578": "Oczekujące",
   "aca5896600bf173e": "Obecnie znajdujesz się na innej gałęzi.",
@@ -22847,6 +22799,14 @@
       "v": "v"
     }
   ],
+  "c8da952a1d13590c": "Widok paska bocznego",
+  "09e409a914e00842": "Filtr",
+  "98ed39f8f5692cb1": "Gęstość wierszy",
+  "4c44b3387b645081": "Kompaktowy",
+  "57d48b8f6c015d72": "Szczegółowy",
+  "7baeeba02d937f53": "Układ",
+  "8a595b148fe04689": "Grupuj według projektu",
+  "4a76153df5d9c70f": "Grupuj aktywne wątki",
   "bd552766bcbbe3b3": "Aplikacja desktopowa",
   "d34613bf880c6c24": "Nic do zaktualizowania",
   "9f1635a2f4fa4dad": [
@@ -23288,6 +23248,30 @@
   "693a46777fff9c2c": "Odczytuje bazę danych użycia oraz klucz Go, aby zapytać OpenCode o Twoje limity Go.",
   "642b2fc0473884a4": "Odczytuje historię konwersacji oraz dane logowania, aby zapytać Google o Twoje limity.",
   "dd05e52097323d6a": "Odczytuje historię sesji.",
+  "a1768e3352ddf3e2": [["day"], " · No usage"],
+  "0187de6a191a2684": [["day"], " · ", ["value"]],
+  "bcc764f1aa7b2c64": [["day"], " · ", ["value"], " tokens"],
+  "cb27f6e854e710fe": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " active day"],
+        "other": [["count"], " active days"]
+      }
+    ]
+  ],
+  "447d29bc8aac9a9d": "Daily activity heatmap for the past year",
+  "051acc34eaf9d1df": "Activity",
+  "a07126b83f65b857": [
+    "Past year · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "1e0d899464ed8550": "Less",
+  "191733cdbbea0571": "More",
   "7c9ec5cf59c9dbda": "Przed tempem: zużywanie szybciej niż mija okno",
   "5c8b7faca2aff2b3": "W tempie okna",
   "3ea87db0d6b77043": "Pod tempem: zapas na resztę okna",
@@ -25090,16 +25074,6 @@
   "fcfc92e97881d7e3": "Nie udało się zaimportować danych T3 Code",
   "27b14ab9fd37362c": "Importuj ponownie",
   "fbecd088fa73cff9": "Importuj",
-  "95302a35bf649e51": [
-    "Zero zbiera pseudonimowe dane o użytkowaniu produktu, aby ulepszać aplikację. Jak z tego zrezygnować, opisuje",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "polityka prywatności"
-    },
-    "."
-  ],
   "64acbb476eca3897": [
     "Zero może odczytać historię sesji ",
     {

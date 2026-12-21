@@ -27,10 +27,13 @@ import { ThreadRepositorySections } from "./ThreadRepositorySections";
 import { ThreadServersPanel } from "./ThreadServersPanel";
 import { ThreadDetailsContext } from "./ThreadDetailsContext";
 import { ThreadDetailsUsage, type ThreadDetailsUsageInput } from "./ThreadDetailsUsage";
+import { ThreadDetailsRecap } from "./ThreadDetailsRecap";
 import { ThreadDetailsTasks } from "./ThreadDetailsTasks";
 import type { TaskListPlan } from "../../session-logic";
 import { ThreadDetailsItemsMenuItems } from "./ThreadDetailsItemsMenu";
 import {
+  isDefaultThreadDetailsOrder,
+  isDefaultThreadDetailsVisibility,
   resolveThreadDetailsOrder,
   resolveThreadDetailsVisibility,
   THREAD_DETAILS_ITEMS,
@@ -90,6 +93,7 @@ interface ThreadDetailsPanelProps extends Pick<
   onCheckoutPullRequestRequest?: (reference: string) => void;
   onComposerFocusRequest: () => void;
   onOpenChanges?: () => void;
+  onOpenFile?: (relativePath: string) => void;
   onRunProjectScript: (script: ProjectScript) => void;
   onAddProjectScript: ComponentProps<typeof ProjectScriptsControl>["onAddScript"];
   onUpdateProjectScript: ComponentProps<typeof ProjectScriptsControl>["onUpdateScript"];
@@ -107,6 +111,8 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
   const gt = useGT();
   const visible = useClientSettings(resolveThreadDetailsVisibility);
   const order = useClientSettings(resolveThreadDetailsOrder);
+  const isDetailsCustomized =
+    !isDefaultThreadDetailsVisibility(visible) || !isDefaultThreadDetailsOrder(order);
   const [menuPosition, setMenuPosition] = useState<{ x: number; y: number } | null>(null);
   const t3File = useT3ProjectFileState(
     props.environmentId,
@@ -324,6 +330,16 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                 showSideChats={visible.sideChats}
               />
             ) : null,
+          recap:
+            !props.draftId && props.isServerThread && visible.recap ? (
+              <ThreadDetailsRecap
+                threadRef={activeThreadRef}
+                isServerThread={props.isServerThread}
+                workspaceRoot={props.gitCwd}
+                compact={density !== "full"}
+                onOpenFile={props.onOpenFile}
+              />
+            ) : null,
           tasks:
             visible.tasks && props.taskList ? (
               <ThreadDetailsTasks plan={props.taskList} compact={density !== "full"} />
@@ -369,6 +385,13 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                   <span>
                     <T>Customize</T>
                   </span>
+                  {isDetailsCustomized ? (
+                    <span
+                      aria-hidden
+                      data-thread-details-customized-dot=""
+                      className="size-1.5 shrink-0 rounded-full bg-primary"
+                    />
+                  ) : null}
                 </button>
               </div>
               <ThreadDetailsBlocks order={order} blocks={blocks} density={density} />

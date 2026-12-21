@@ -278,7 +278,7 @@ function NewChatContent(props: { readonly draft: NewChatDraft }) {
   };
 
   const [headingBefore = "", headingAfter = ""] = m(
-    msg`What should we build in ${{ project: HEADING_PROJECT_SLOT }}?`,
+    msg`What shall we create together in ${{ project: HEADING_PROJECT_SLOT }} today?`,
   ).split(HEADING_PROJECT_SLOT);
   // The sentence breaks before its last word, so that word leads the project's line.
   const headingBreak = headingBefore.trimEnd().lastIndexOf(" ");
@@ -520,7 +520,14 @@ function NewChatContent(props: { readonly draft: NewChatDraft }) {
           <View layout={{ alignItems: "center", gap: 24 }}>
             <View layout={{ alignItems: "center", gap: 9 }}>
               <Text {...headingText}>{headingFirstLine}</Text>
-              <View layout={{ flexDirection: "row", alignItems: "center" }}>
+              <View
+                layout={{
+                  flexDirection: "row",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
                 <Text {...headingText}>{headingLead}</Text>
                 <Pressable onPress={chooseProject} layout={{ maxWidth: 250, flexShrink: 1 }}>
                   <Text {...headingText} numberOfLines={1} iosRenderer="label" ellipsizeMode="tail">

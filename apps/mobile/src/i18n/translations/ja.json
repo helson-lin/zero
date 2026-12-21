@@ -1496,11 +1496,12 @@
   "92be104537cb5f65": "スレッドを開始しています…",
   "7787148f1b8bc2dd": "プロジェクトのクローンが完了するまでお待ちください。",
   "ff8f9123d05a95f9": "プロジェクトのブランチをまだ読み込んでいます。",
-  "90f531e74be9f1ea": [
+  "16ae91991abf50e3": [
+    "今日は",
     [
       "project"
     ],
-    " で何を作りますか？"
+    "で何を一緒に作りましょうか？"
   ],
   "4cea84cc88f5c326": [
     [
@@ -3156,15 +3157,6 @@
   "f1717c61ed32a017": "ページを読み込めませんでした。",
   "c6b699978e3dfc11": "法的文書を読み込めませんでした",
   "0b069aa27d11360d": "再試行",
-  "ca49803f0ea85df9": "接続の診断",
-  "529a904149d3529b": [
-    "When the app connects to a computer through ",
-    [
-      "product"
-    ],
-    ", it records how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
-  ],
-  "ae81653f020635c8": "接続トレースを送信",
   "16f7045d6e848fd9": "起動時のクラッシュ",
   "f10fcce752292110": "Reading crash log…",
   "02a6498aa557646c": "起動時のクラッシュはありません",
@@ -4291,7 +4283,6 @@
   "4f9fe492d32c6974": "キャッシュ",
   "1cccc8d7714fb9e6": "診断",
   "165bf49ab838b0a0": "crash log",
-  "e0ab8426cc7201cd": "connection traces",
   "73672a131f583005": "法的情報",
   "fcb54082db0cc3b1": "プライバシー",
   "d6707b91ee1c9dbe": "利用規約",
@@ -16705,8 +16696,6 @@
   },
   "464403aea87c6189": "クラッシュログを利用できません",
   "7464b878a45eda77": "起動時のクラッシュの記録は、ストア版と TestFlight 版のビルドでのみ保存されます。",
-  "b769ecfb64585798": "クラッシュレポート",
-  "dc7bb245682702c3": "クラッシュレポートを送信",
   "93eb8ae0bf209025": "クラッシュログを読み込んでいます…",
   "4429ccae147b2b2f": "レポートを GitHub の Issue に貼り付けてください。アプリのバージョン、JavaScript のエラーメッセージ、コンポーネントスタックが含まれます。エラーメッセージにはアプリ内の値が含まれる場合があるため、共有する前に内容を確認してください。",
   "1dd993097b000338": "差分を表示できませんでした",
@@ -21636,21 +21625,12 @@
   "6ffac18ef6f0e8e0": "このリンクは Zero が読み取れないプルリクエストを指しています。",
   "d4bf64accb50480c": "このリンクは Zero が読み取れないリポジトリを指しています。",
   "c0644c4f944de0cb": "Zero, Threads",
-  "95dff5752f9da6c7": "Helps the relay operator fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About > Diagnostics.",
   "5abcbaea2cad9ec7": [
     [
       "environment"
     ],
     " の設定 → 共有とアクセス、または `zero auth pairing create` でペアリングコードを作成し、ここに入力してください。"
   ],
-  "9aeca9ee8aca6b97": [
-    "When the app connects to a computer through ",
-    [
-      "product"
-    ],
-    ", it sends the diagnostics service how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
-  ],
-  "e3b07393887f3e44": "When the app crashes or hits an error, it sends the error message, the stack trace, the app version, and the device model and OS version to the diagnostics service. Each launch also sends startup timings. Reports carry a random ID for this install.",
   "5033d5104fdf1f27": "Zero です。エージェントの応答を読み上げる準備ができました。",
   "9de8805473bc7f7c": "Zero はシステム全体から各エージェントのこれらの情報を読み取ります。許可するエージェントを選んでください。",
   "8f4810ea50a2e9dd": "環境で文字起こしするには Zero を更新してください。"

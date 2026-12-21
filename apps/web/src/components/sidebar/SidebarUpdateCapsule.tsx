@@ -82,6 +82,7 @@ export function SidebarUpdateCapsule({
   local,
   icon,
   onRestart,
+  popoverSide = "top",
 }: {
   readonly run: UpdateEverythingRun;
   /** Every server as it is now, to rebuild the retry of a row restored after a relaunch. */
@@ -89,6 +90,7 @@ export function SidebarUpdateCapsule({
   readonly local: UpdateRunLocalState;
   readonly icon: ReactNode;
   readonly onRestart?: () => Promise<void>;
+  readonly popoverSide?: "top" | "right";
 }) {
   const machines = useUpdateRunMachineViews(run, current);
   const hasActiveMachine = machines.some(
@@ -184,7 +186,7 @@ export function SidebarUpdateCapsule({
           {restartSeconds !== null ? m(msg`${{ seconds: restartSeconds }}s`) : icon}
         </span>
       </div>
-      <PopoverPopup side="top" align="end" padding="compact" width="sm">
+      <PopoverPopup side={popoverSide} align="end" padding="compact" width="sm">
         <div className="flex flex-col gap-1 text-xs">
           {run.localVersion !== null ? (
             <div className="flex items-center justify-between gap-3">

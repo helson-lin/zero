@@ -44,7 +44,11 @@ type Strained = {
 
 const DISMISSALS_KEY = "t3code:host-pressure-dismissals";
 
-export const SidebarHostPressureWarning = memo(function SidebarHostPressureWarning() {
+export const SidebarHostPressureWarning = memo(function SidebarHostPressureWarning({
+  layout = "row",
+}: {
+  readonly layout?: "row" | "rail";
+}) {
   const gt = useGT();
   const dismissLabelId = useId();
   const configs = useServerConfigs();
@@ -73,9 +77,16 @@ export const SidebarHostPressureWarning = memo(function SidebarHostPressureWarni
     setDismissals((current) => hideHostPressure(current, strained, choice, Date.now()));
   const canHideUntilClear = canHideHostPressureUntilClear(strained);
   return (
-    <SidebarMenuItem className="ms-auto shrink-0 [[data-sidebar-update]+&]:ms-0 @max-[14.5rem]:[[data-sidebar-update]+&]:-ms-0.5">
+    <SidebarMenuItem
+      className={
+        layout === "rail"
+          ? "shrink-0"
+          : "ms-auto shrink-0 [[data-sidebar-update]+&]:ms-0 @max-[14.5rem]:[[data-sidebar-update]+&]:-ms-0.5"
+      }
+    >
       <Popover>
         <SharedTooltipTrigger
+          side={layout === "rail" ? "right" : "top"}
           render={
             <PopoverTrigger
               render={
@@ -94,7 +105,12 @@ export const SidebarHostPressureWarning = memo(function SidebarHostPressureWarni
             <TriangleAlertIcon className="size-4" />
           </span>
         </SharedTooltipTrigger>
-        <PopoverPopup side="top" align="end" padding="compact" width="md">
+        <PopoverPopup
+          side={layout === "rail" ? "right" : "top"}
+          align="end"
+          padding="compact"
+          width="md"
+        >
           {only === null ? (
             <MachinesDetails strained={strained} />
           ) : (

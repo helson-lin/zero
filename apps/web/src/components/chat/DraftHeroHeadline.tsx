@@ -16,6 +16,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { useRef, useState } from "react";
 
 import { openCommandPalette } from "~/commandPaletteBus";
+import { useDraftPostcard } from "~/draftPostcard";
 import { shortcutLabelForCommand } from "~/keybindings";
 import { primaryServerKeybindingsAtom } from "~/state/server";
 import { useNewThreadHandler } from "~/hooks/useHandleNewThread";
@@ -68,6 +69,20 @@ const EMPTY_PICKER_ENTRY_MAP: ReadonlyMap<string, SidebarProjectPickerEntry> = n
 
 function identityKey(value: string) {
   return value;
+}
+
+function DraftPostcard() {
+  const name = useDraftPostcard();
+  return (
+    <img
+      alt=""
+      draggable={false}
+      width={174}
+      height={100}
+      className="mb-3 shrink-0 select-none dark:drop-shadow-xs dark:drop-shadow-foreground/50 [@container(height<16rem)]:hidden"
+      src={new URL(`../../assets/invention-post/${name}.webp`, import.meta.url).href}
+    />
+  );
 }
 
 interface DraftHeroHeadlineProps {
@@ -250,6 +265,7 @@ export function DraftHeroHeadline({
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col items-center">
+      <DraftPostcard />
       {hasResolvedProject && !isScratchDraft ? (
         <DraftHeroProjectHeading projectName={resolvedProjectTitle ?? gt`Choose a project`}>
           {projectSelector}

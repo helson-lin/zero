@@ -19,11 +19,11 @@ export function SettingsGroup({
       className={cn(
         "relative overflow-visible text-foreground",
         variant === "grouped"
-          ? "rounded-2xl border border-border/80 bg-background shadow-card dark:border-border dark:bg-card/40"
+          ? "rounded-xl border border-border/70 bg-background shadow-xs dark:border-border dark:bg-card/60 dark:shadow-none"
           : "space-y-1",
         variant === "grouped" &&
           divided &&
-          "*:not-first:border-t *:not-first:border-track [&>[data-slot=settings-row]]:rounded-none",
+          "*:not-first:border-t *:not-first:border-dashed *:not-first:border-border/80 [&>[data-slot=settings-row]]:rounded-none",
         className,
       )}
     />

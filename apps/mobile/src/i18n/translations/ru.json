@@ -1930,8 +1930,8 @@
   "92be104537cb5f65": "Запуск треда…",
   "7787148f1b8bc2dd": "Дождитесь окончания клонирования проекта.",
   "ff8f9123d05a95f9": "Ветки проекта ещё загружаются.",
-  "90f531e74be9f1ea": [
-    "Что будем создавать в ",
+  "16ae91991abf50e3": [
+    "Что мы сегодня создадим вместе в ",
     [
       "project"
     ],
@@ -3983,15 +3983,6 @@
   "f1717c61ed32a017": "Не удалось загрузить страницу.",
   "c6b699978e3dfc11": "Не удалось загрузить правовые документы",
   "0b069aa27d11360d": "Попробовать снова",
-  "ca49803f0ea85df9": "Диагностика подключения",
-  "529a904149d3529b": [
-    "When the app connects to a computer through ",
-    [
-      "product"
-    ],
-    ", it records how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
-  ],
-  "ae81653f020635c8": "Отправлять трассировки подключения",
   "16f7045d6e848fd9": "Сбои при запуске",
   "f10fcce752292110": "Reading crash log…",
   "02a6498aa557646c": "Сбоев при запуске нет",
@@ -5169,7 +5160,6 @@
   "4f9fe492d32c6974": "кеш",
   "1cccc8d7714fb9e6": "диагностика",
   "165bf49ab838b0a0": "crash log",
-  "e0ab8426cc7201cd": "connection traces",
   "73672a131f583005": "правовая информация",
   "fcb54082db0cc3b1": "конфиденциальность",
   "d6707b91ee1c9dbe": "условия",
@@ -24152,8 +24142,6 @@
   },
   "464403aea87c6189": "Журнал сбоев недоступен",
   "7464b878a45eda77": "Записи о сбоях при запуске сохраняются только в сборках из магазина и TestFlight.",
-  "b769ecfb64585798": "Отчёты о сбоях",
-  "dc7bb245682702c3": "Отправлять отчёты о сбоях",
   "93eb8ae0bf209025": "Чтение журнала сбоев…",
   "4429ccae147b2b2f": "Вставьте отчёт в issue на GitHub. Он содержит версию приложения, сообщение об ошибке JavaScript и стек компонентов. Сообщения об ошибках могут цитировать значения из приложения, поэтому прочитайте отчёт перед отправкой.",
   "1dd993097b000338": "Не удалось показать дифф",
@@ -30295,7 +30283,6 @@
   "6ffac18ef6f0e8e0": "Эта ссылка указывает на пул-реквест, который Zero не может прочитать.",
   "d4bf64accb50480c": "Эта ссылка указывает на репозиторий, который Zero не может прочитать.",
   "c0644c4f944de0cb": "Zero, Threads",
-  "95dff5752f9da6c7": "Helps the relay operator fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About > Diagnostics.",
   "5abcbaea2cad9ec7": [
     "Создайте код сопряжения на ",
     [
@@ -30303,14 +30290,6 @@
     ],
     " в разделе «Настройки → Общий доступ» или командой `zero auth pairing create` и введите его здесь."
   ],
-  "9aeca9ee8aca6b97": [
-    "When the app connects to a computer through ",
-    [
-      "product"
-    ],
-    ", it sends the diagnostics service how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
-  ],
-  "e3b07393887f3e44": "When the app crashes or hits an error, it sends the error message, the stack trace, the app version, and the device model and OS version to the diagnostics service. Each launch also sends startup timings. Reports carry a random ID for this install.",
   "5033d5104fdf1f27": "Это Zero. Ответ вашего агента готов к чтению вслух.",
   "9de8805473bc7f7c": "Zero читает это у каждого агента по всей системе. Выберите, каким агентам это разрешить.",
   "8f4810ea50a2e9dd": "Обновите Zero, чтобы расшифровывать в окружении."

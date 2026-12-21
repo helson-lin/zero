@@ -90,6 +90,8 @@ import { UsagePriceOverrides } from "./UsagePriceOverrides";
 import { UsageProviderChart } from "./UsageProviderChart";
 import { SpeedPremium, UsageModelDialog } from "./UsageModelDialog";
 import { UsageShareBar } from "./UsageShareBar";
+import { UsageActivityHeatmap } from "./UsageActivityHeatmap";
+import { USAGE_HEATMAP_FETCH_DAYS } from "./usageHeatmap.logic";
 import {
   breakdownHourLabel,
   costTypeSegments,
@@ -206,6 +208,9 @@ export function UsagePage() {
       preferences.windowDays === 1 ? "hour" : "day",
     ),
   }));
+  const [heatmapWindow, setHeatmapWindow] = useState(() =>
+    makeWindow(USAGE_HEATMAP_FETCH_DAYS, undefined, "day"),
+  );
   const metric = preferences.metric;
   const showingLimits = metric === "limits";
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -345,6 +350,13 @@ export function UsagePage() {
       nextWindow.untilTime !== window.untilTime
     ) {
       setWindowSelection({ days: windowDays, window: nextWindow });
+    }
+    const nextHeatmapWindow = makeWindow(USAGE_HEATMAP_FETCH_DAYS, undefined, "day");
+    if (
+      nextHeatmapWindow.sinceDay !== heatmapWindow.sinceDay ||
+      nextHeatmapWindow.untilDay !== heatmapWindow.untilDay
+    ) {
+      setHeatmapWindow(nextHeatmapWindow);
     }
     refreshingRef.current = true;
     setIsRefreshing(true);
@@ -576,11 +588,13 @@ export function UsagePage() {
               <UsageOverview
                 merged={merged}
                 shownWindow={shownWindow}
+                heatmapWindow={heatmapWindow}
                 hour12={hour12}
                 days={days}
                 hours={hours}
                 showingKept={showingKept}
                 metric={metric === "tokens" ? "tokens" : "cost"}
+                selectedEnvironmentIds={selectedEnvironmentIds}
                 selectedEnvironments={selectedEnvironments}
                 hiddenProviders={hiddenProviders}
                 refreshingUsage={refreshingUsage}
@@ -624,11 +638,13 @@ export function UsagePage() {
 function UsageOverview({
   merged,
   shownWindow,
+  heatmapWindow,
   hour12,
   days,
   hours,
   showingKept,
   metric,
+  selectedEnvironmentIds,
   selectedEnvironments,
   hiddenProviders,
   refreshingUsage,
@@ -637,11 +653,13 @@ function UsageOverview({
 }: {
   readonly merged: MergedUsage;
   readonly shownWindow: UsageSummaryInput;
+  readonly heatmapWindow: UsageSummaryInput;
   readonly hour12: boolean;
   readonly days: readonly string[];
   readonly hours: readonly string[];
   readonly showingKept: boolean;
   readonly metric: "tokens" | "cost";
+  readonly selectedEnvironmentIds: ReadonlySet<EnvironmentId> | null;
   readonly selectedEnvironments: readonly EnvironmentUsageStatus[];
   readonly hiddenProviders: ReadonlySet<UsageProviderKind>;
   readonly refreshingUsage: boolean;
@@ -912,6 +930,13 @@ function UsageOverview({
           )}
         </section>
       ) : null}
+
+      <UsageActivityHeatmap
+        heatmapWindow={heatmapWindow}
+        selectedEnvironmentIds={selectedEnvironmentIds}
+        hiddenProviders={hiddenProviders}
+        metric={metric}
+      />
 
       <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">

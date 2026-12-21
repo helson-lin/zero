@@ -1616,12 +1616,12 @@
   "92be104537cb5f65": "Starting the thread…",
   "7787148f1b8bc2dd": "Wait for the project clone to finish.",
   "ff8f9123d05a95f9": "Still reading the project's branches.",
-  "90f531e74be9f1ea": [
-    "What should we build in ",
+  "16ae91991abf50e3": [
+    "What shall we create together in ",
     [
       "project"
     ],
-    "?"
+    " today?"
   ],
   "4cea84cc88f5c326": [
     [
@@ -3441,15 +3441,6 @@
   "f1717c61ed32a017": "The page could not be loaded.",
   "c6b699978e3dfc11": "Couldn't load the legal documents",
   "0b069aa27d11360d": "Try Again",
-  "ca49803f0ea85df9": "Connection diagnostics",
-  "529a904149d3529b": [
-    "When the app connects to a computer through ",
-    [
-      "product"
-    ],
-    ", it records how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
-  ],
-  "ae81653f020635c8": "Send connection traces",
   "16f7045d6e848fd9": "Startup crashes",
   "f10fcce752292110": "Reading crash log…",
   "02a6498aa557646c": "No startup crashes",
@@ -4606,7 +4597,6 @@
   "4f9fe492d32c6974": "cache",
   "1cccc8d7714fb9e6": "diagnostics",
   "165bf49ab838b0a0": "crash log",
-  "e0ab8426cc7201cd": "connection traces",
   "73672a131f583005": "legal",
   "fcb54082db0cc3b1": "privacy",
   "d6707b91ee1c9dbe": "terms",
@@ -19280,8 +19270,6 @@
   },
   "464403aea87c6189": "Crash log unavailable",
   "7464b878a45eda77": "Startup crash records are only kept in store and TestFlight builds.",
-  "b769ecfb64585798": "Crash reports",
-  "dc7bb245682702c3": "Send crash reports",
   "93eb8ae0bf209025": "Reading crash log…",
   "4429ccae147b2b2f": "Paste the report into a GitHub issue. It contains the app version, the JavaScript error message, and the component stack. Error messages can quote values from the app, so read it over before sharing.",
   "1dd993097b000338": "Could not display diff",
@@ -24702,7 +24690,6 @@
   "6ffac18ef6f0e8e0": "This link names a pull request Zero cannot read.",
   "d4bf64accb50480c": "This link names a repository Zero cannot read.",
   "c0644c4f944de0cb": "Zero, Threads",
-  "95dff5752f9da6c7": "Helps the relay operator fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About > Diagnostics.",
   "5abcbaea2cad9ec7": [
     "Create a pairing code on ",
     [
@@ -24710,14 +24697,6 @@
     ],
     ", in its Settings → Sharing & access or with `zero auth pairing create`, and enter it here."
   ],
-  "9aeca9ee8aca6b97": [
-    "When the app connects to a computer through ",
-    [
-      "product"
-    ],
-    ", it sends the diagnostics service how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
-  ],
-  "e3b07393887f3e44": "When the app crashes or hits an error, it sends the error message, the stack trace, the app version, and the device model and OS version to the diagnostics service. Each launch also sends startup timings. Reports carry a random ID for this install.",
   "5033d5104fdf1f27": "This is Zero. Your agent’s response is ready to read aloud.",
   "9de8805473bc7f7c": "Zero reads these from each agent, system-wide. Pick which agents to allow.",
   "8f4810ea50a2e9dd": "Update Zero to transcribe on an environment."

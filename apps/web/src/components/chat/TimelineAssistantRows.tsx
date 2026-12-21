@@ -6,17 +6,25 @@ import {
   readAloudHighlightRoot,
 } from "../../speech/readAloudHighlight";
 import { shouldPreserveAssistantLineBreaks } from "@t3tools/shared/assistantInsights";
+import { markdownToPlainText } from "@t3tools/shared/markdownPlainText";
 import { MessageId, type TurnItemId } from "@t3tools/contracts";
 import { canForkProjectedAssistantItem } from "@t3tools/client-runtime/state/thread-workflows";
 import { agentWorkingDirectories } from "@t3tools/client-runtime/workspace-basename-lookup";
 import { T, useGT, useMessages } from "gt-react";
-import { use, useState } from "react";
+import { use, useRef, useState } from "react";
 import { type ChatMessage } from "../../types";
 import ChatMarkdown from "../ChatMarkdown";
-import { GitForkIcon, ReplyIcon } from "~/lib/appIcons";
+import { CopyIcon, FileTextIcon, GitForkIcon, MoreHorizontalIcon, ReplyIcon } from "~/lib/appIcons";
 import { captureAssistantMessageOpening } from "~/lib/assistantTextSelection";
 import { responseContextRecord } from "~/lib/composerContextRecords";
+import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
 import { Button } from "../ui/button";
+import {
+  ANCHORED_COPY_TOAST_TIMEOUT_MS,
+  showAnchoredCopyErrorToast,
+} from "../ui/anchoredCopyToast";
+import { Menu, MenuItem, MenuItemLabel, MenuPopup, MenuTrigger } from "../ui/menu";
+import { anchoredToastManager } from "../ui/toast";
 import { ProposedPlanCard } from "./ProposedPlanCard";
 import { HtmlRenderFrame } from "./HtmlRenderFrame";
 import { McpAppFrame } from "./McpAppFrame";
@@ -246,7 +254,7 @@ function AssistantMessageMeta({
         "flex items-center gap-2 text-xs tabular-nums transition-opacity duration-200",
         alwaysVisible
           ? "opacity-100"
-          : "opacity-0 pointer-coarse:opacity-100 focus-within:opacity-100 group-hover/assistant:opacity-100",
+          : "opacity-0 pointer-coarse:opacity-100 focus-within:opacity-100 has-[[data-popup-open]]:opacity-100 group-hover/assistant:opacity-100",
         className,
       )}
     >
@@ -266,6 +274,13 @@ function AssistantMessageMeta({
       ) : null}
       {!copyStreaming && message.text?.trim() && (
         <ReadAloudButton id={`${ctx.routeThreadKey}:${message.id}`} text={message.text} />
+      )}
+      {!message.streaming && (
+        <AssistantMoreActionsMenu
+          message={message}
+          showCopyButton={showCopyButton}
+          streaming={copyStreaming}
+        />
       )}
       {!message.streaming && (
         <SharedTooltipTrigger
@@ -356,6 +371,93 @@ function AssistantCopyButton({
   }
 
   return <MessageCopyButton text={assistantCopyState.text ?? ""} variant="ghost" />;
+}
+
+function AssistantMoreActionsMenu({
+  message,
+  showCopyButton,
+  streaming,
+}: {
+  message: ChatMessage;
+  showCopyButton: boolean;
+  streaming: boolean;
+}) {
+  const gt = useGT();
+  const m = useMessages();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const assistantCopyState = resolveAssistantMessageCopyState({
+    text: message.text ?? null,
+    showCopyButton,
+    streaming,
+  });
+  const { copyToClipboard } = useCopyToClipboard<string>({
+    onCopy: (title) => {
+      if (!triggerRef.current) return;
+      anchoredToastManager.add({
+        type: "success",
+        positionerProps: { anchor: triggerRef.current },
+        title,
+        timeout: ANCHORED_COPY_TOAST_TIMEOUT_MS,
+      });
+    },
+    onError: (error: Error) => showAnchoredCopyErrorToast(triggerRef, error, m),
+    timeout: ANCHORED_COPY_TOAST_TIMEOUT_MS,
+  });
+
+  if (!assistantCopyState.visible) {
+    return null;
+  }
+
+  const markdownText = assistantCopyState.text ?? "";
+
+  return (
+    <Menu>
+      <SharedTooltipTrigger
+        render={
+          <MenuTrigger
+            render={
+              <Button
+                ref={triggerRef}
+                type="button"
+                size="xs"
+                variant="ghost-muted"
+                aria-label={gt`More response actions`}
+              />
+            }
+          />
+        }
+        label={
+          <>
+            <T>More actions</T>
+          </>
+        }
+      >
+        <MoreHorizontalIcon className="size-3" />
+      </SharedTooltipTrigger>
+      <MenuPopup align="end">
+        <MenuItem
+          onClick={() => {
+            copyToClipboard(markdownText, gt`Copied as Markdown`);
+          }}
+        >
+          <CopyIcon aria-hidden />
+          <MenuItemLabel>
+            <T>Copy as Markdown</T>
+          </MenuItemLabel>
+        </MenuItem>
+        <MenuItem
+          onClick={() => {
+            copyToClipboard(markdownToPlainText(markdownText), gt`Copied as plain text`);
+          }}
+        >
+          <FileTextIcon aria-hidden />
+          <MenuItemLabel>
+            <T>Copy as plain text</T>
+          </MenuItemLabel>
+        </MenuItem>
+      </MenuPopup>
+    </Menu>
+  );
 }
 
 export function ProposedPlanTimelineRow({

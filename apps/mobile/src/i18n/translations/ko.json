@@ -1498,11 +1498,12 @@
   "92be104537cb5f65": "스레드 시작 중…",
   "7787148f1b8bc2dd": "프로젝트 복제가 끝날 때까지 기다리세요.",
   "ff8f9123d05a95f9": "아직 프로젝트의 브랜치를 읽는 중입니다.",
-  "90f531e74be9f1ea": [
+  "16ae91991abf50e3": [
+    "오늘 ",
     [
       "project"
     ],
-    "에서 무엇을 만들까요?"
+    "에서 함께 무엇을 만들어 볼까요?"
   ],
   "4cea84cc88f5c326": [
     [
@@ -3199,15 +3200,6 @@
   "f1717c61ed32a017": "페이지를 불러올 수 없습니다.",
   "c6b699978e3dfc11": "법적 문서를 불러올 수 없습니다",
   "0b069aa27d11360d": "다시 시도",
-  "ca49803f0ea85df9": "연결 진단",
-  "529a904149d3529b": [
-    "When the app connects to a computer through ",
-    [
-      "product"
-    ],
-    ", it records how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
-  ],
-  "ae81653f020635c8": "연결 트레이스 보내기",
   "16f7045d6e848fd9": "시작 시 충돌",
   "f10fcce752292110": "Reading crash log…",
   "02a6498aa557646c": "시작 시 충돌 없음",
@@ -4336,7 +4328,6 @@
   "4f9fe492d32c6974": "캐시",
   "1cccc8d7714fb9e6": "진단",
   "165bf49ab838b0a0": "crash log",
-  "e0ab8426cc7201cd": "connection traces",
   "73672a131f583005": "법적 고지",
   "fcb54082db0cc3b1": "개인정보",
   "d6707b91ee1c9dbe": "약관",
@@ -16889,8 +16880,6 @@
   },
   "464403aea87c6189": "충돌 로그를 사용할 수 없음",
   "7464b878a45eda77": "시작 시 충돌 기록은 스토어 및 TestFlight 빌드에서만 보관됩니다.",
-  "b769ecfb64585798": "충돌 보고서",
-  "dc7bb245682702c3": "충돌 보고서 보내기",
   "93eb8ae0bf209025": "충돌 로그 읽는 중…",
   "4429ccae147b2b2f": "보고서를 GitHub 이슈에 붙여 넣으세요. 앱 버전, JavaScript 오류 메시지, 구성 요소 스택이 포함됩니다. 오류 메시지에 앱의 값이 인용될 수 있으므로 공유하기 전에 읽어 보세요.",
   "1dd993097b000338": "변경 사항을 표시할 수 없습니다",
@@ -21856,21 +21845,12 @@
   "6ffac18ef6f0e8e0": "이 링크는 Zero가 읽을 수 없는 풀 리퀘스트를 가리킵니다.",
   "d4bf64accb50480c": "이 링크는 Zero가 읽을 수 없는 저장소를 가리킵니다.",
   "c0644c4f944de0cb": "Zero, Threads",
-  "95dff5752f9da6c7": "Helps the relay operator fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About > Diagnostics.",
   "5abcbaea2cad9ec7": [
     [
       "environment"
     ],
     "의 설정 → 공유 및 액세스에서 또는 `zero auth pairing create`로 페어링 코드를 만든 다음 여기에 입력하세요."
   ],
-  "9aeca9ee8aca6b97": [
-    "When the app connects to a computer through ",
-    [
-      "product"
-    ],
-    ", it sends the diagnostics service how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
-  ],
-  "e3b07393887f3e44": "When the app crashes or hits an error, it sends the error message, the stack trace, the app version, and the device model and OS version to the diagnostics service. Each launch also sends startup timings. Reports carry a random ID for this install.",
   "5033d5104fdf1f27": "Zero입니다. 에이전트의 응답을 소리 내어 읽을 준비가 되었습니다.",
   "9de8805473bc7f7c": "Zero는 시스템 전체에서 각 에이전트의 이 정보를 읽습니다. 허용할 에이전트를 선택하세요.",
   "8f4810ea50a2e9dd": "환경에서 받아쓰려면 Zero를 업데이트하세요."

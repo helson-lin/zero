@@ -1,6 +1,6 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { T, useGT } from "gt-react";
-import { XIcon } from "~/lib/appIcons";
+import { ArrowLeftIcon, XIcon } from "~/lib/appIcons";
 import { useRouter } from "@tanstack/react-router";
 import {
   useEffect,
@@ -12,6 +12,8 @@ import {
 } from "react";
 
 import { getCommandPaletteOpener } from "../commandPaletteStore";
+import { isElectron } from "../env";
+import { cn, isMacPlatform } from "../lib/utils";
 import { useNativeTitlebarHeight } from "../lib/windowControlsOverlay";
 import { requestWorkspaceContentFocus, requestWorkspaceFocus } from "../lib/workspaceFocus";
 import { useCloseAppModal } from "./sidebar/mainAppLocation";
@@ -29,10 +31,12 @@ import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 export function AppRouteModal({
   label,
   actionsRef,
+  fullscreen = false,
   children,
 }: {
   label: string;
   actionsRef?: RefObject<DialogPrimitive.Root.Actions | null>;
+  fullscreen?: boolean;
   children: ReactNode;
 }) {
   const closeAppModal = useCloseAppModal();
@@ -49,9 +53,9 @@ export function AppRouteModal({
       getCommandPaletteOpener() ??
       (document.activeElement instanceof HTMLElement ? document.activeElement : null),
   );
-  // Clear the native window controls (macOS traffic lights, the Windows and Linux caption
-  // buttons). Below sm the modal fills the window and leaves that strip empty; up to lg its
-  // 1.5rem inset is shorter than the strip.
+  // The expanded settings sidebar fits the traffic lights beside its back button.
+  // The compact icon rail and right-hand caption buttons still need a separate strip.
+  const inlineTrafficLights = fullscreen && isElectron && isMacPlatform(navigator.platform);
   const nativeTitlebarHeight = useNativeTitlebarHeight();
   const router = useRouter();
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- popups opened before a keyboard shortcut opened the modal would stay drawn above it
@@ -112,11 +116,17 @@ export function AppRouteModal({
               "--app-modal-titlebar-height": `${nativeTitlebarHeight}px`,
               "--app-modal-top-inset": `max(env(safe-area-inset-top), ${nativeTitlebarHeight}px)`,
               "--app-modal-sm-top": `max(1.5rem, ${nativeTitlebarHeight}px)`,
+              "--app-modal-controls-left": inlineTrafficLights
+                ? "var(--desktop-window-controls-inset, 90px)"
+                : "calc(3 * var(--spacing))",
             } as CSSProperties
           }
           // Electron hit-tests drag regions under the backdrop regardless of z-index; without
           // this, presses above the modal move the window instead of dismissing it.
-          className="fixed inset-0 z-50 flex items-center justify-center [-webkit-app-region:no-drag] sm:p-6 sm:pt-(--app-modal-sm-top) lg:p-10"
+          className={cn(
+            "fixed inset-0 z-50 flex items-center justify-center [-webkit-app-region:no-drag]",
+            !fullscreen && "sm:p-6 sm:pt-(--app-modal-sm-top) lg:p-10",
+          )}
           onPointerDown={(event) => {
             backdropPressRef.current = event.target === event.currentTarget;
           }}
@@ -152,12 +162,22 @@ export function AppRouteModal({
             aria-label={label}
             data-slot="dialog-popup"
             data-app-modal=""
-            className="relative flex size-full min-h-0 min-w-0 flex-col overflow-hidden bg-background max-sm:pt-(--app-modal-top-inset) max-sm:pb-safe text-foreground outline-none transition-[opacity,scale] duration-150 ease-out [-webkit-app-region:no-drag] data-ending-style:scale-[0.985] data-ending-style:opacity-0 data-starting-style:scale-[0.985] data-starting-style:opacity-0 sm:max-h-[60rem] sm:max-w-[80rem] sm:rounded-2xl sm:border sm:shadow-2xl/40"
+            className={cn(
+              "relative flex size-full min-h-0 min-w-0 flex-col overflow-hidden bg-background text-foreground outline-none transition-[opacity,scale] duration-150 ease-out [-webkit-app-region:no-drag] data-ending-style:scale-[0.985] data-ending-style:opacity-0 data-starting-style:scale-[0.985] data-starting-style:opacity-0",
+              fullscreen
+                ? "pt-(--app-modal-top-inset) pb-safe"
+                : "max-sm:pt-(--app-modal-top-inset) max-sm:pb-safe sm:max-h-[60rem] sm:max-w-[80rem] sm:rounded-2xl sm:border sm:shadow-2xl/40",
+              inlineTrafficLights && "md:pt-safe",
+            )}
           >
             {/* The emptied strip still moves the window, as the titlebar it replaces does. */}
             <div
               aria-hidden
-              className="absolute inset-x-0 top-0 hidden h-(--app-modal-titlebar-height) [-webkit-app-region:drag] max-sm:block"
+              className={cn(
+                "absolute inset-x-0 top-0 h-(--app-modal-titlebar-height) [-webkit-app-region:drag]",
+                fullscreen ? "block" : "hidden max-sm:block",
+                inlineTrafficLights && "md:hidden",
+              )}
             />
             {children}
             <GlobalVoiceInputIndicator />
@@ -171,6 +191,21 @@ export function AppRouteModal({
 function blurFocusedWithin(container: HTMLElement | null) {
   const focused = document.activeElement;
   if (focused instanceof HTMLElement && container?.contains(focused)) focused.blur();
+}
+
+export function AppRouteModalReturn() {
+  const gt = useGT();
+  return (
+    <DialogPrimitive.Close
+      aria-label={gt`Back to app`}
+      render={<Button size="sm" variant="ghost-muted" />}
+    >
+      <ArrowLeftIcon className="size-4" />
+      <span className="truncate max-md:sr-only @max-[6rem]/return:sr-only">
+        <T>Back to app</T>
+      </span>
+    </DialogPrimitive.Close>
+  );
 }
 
 export function AppRouteModalClose() {

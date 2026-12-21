@@ -26,7 +26,7 @@ import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
 import { replaceComposerContextReferences } from "@t3tools/shared/composerContextReferences";
 import { composerFileLinksToPlainText } from "@t3tools/shared/composerInlineTokens";
-import { memo, use, useState, type ReactNode } from "react";
+import { memo, use, useState, type MouseEvent, type ReactNode } from "react";
 import {
   createMessageAttachmentPreviewProjector,
   selectMessageImageResources,
@@ -1396,19 +1396,37 @@ const CollapsibleUserMessageBody = memo(function CollapsibleUserMessageBody(prop
   );
   const isCollapsed = canCollapse && !expanded;
   const showCollapseControl = canCollapse;
+  const expandFromClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (!isCollapsed) return;
+    const selection = event.currentTarget.ownerDocument.getSelection();
+    // A drag that selects text ends in a click; that click must not open the fold.
+    if (selection && !selection.isCollapsed && selection.containsNode(event.currentTarget, true)) {
+      return;
+    }
+    if (
+      event.target instanceof Element &&
+      event.target.closest(
+        "a, button, input, textarea, select, summary, [role='button'], [role='link']",
+      )
+    ) {
+      return;
+    }
+    setExpanded(true);
+  };
 
   return (
     <div>
       {hasVisibleBody ? (
         <div
           ref={revealRef}
-          className={cn("relative", isCollapsed && "max-h-44 overflow-hidden")}
+          className={cn("relative", isCollapsed && "max-h-44 cursor-pointer overflow-hidden")}
           data-user-message-body="true"
           data-thread-find-text="true"
           data-thread-find-fold={isCollapsed ? "" : undefined}
           data-user-message-collapsed={isCollapsed ? "true" : "false"}
           data-user-message-collapsible={canCollapse ? "true" : "false"}
           data-user-message-fade={isCollapsed ? "true" : "false"}
+          onClick={expandFromClick}
           style={
             isCollapsed
               ? {

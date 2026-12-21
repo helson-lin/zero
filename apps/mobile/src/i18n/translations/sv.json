@@ -1623,12 +1623,12 @@
   "92be104537cb5f65": "Startar tråden…",
   "7787148f1b8bc2dd": "Vänta tills kloningen av projektet är klar.",
   "ff8f9123d05a95f9": "Läser fortfarande in projektets grenar.",
-  "90f531e74be9f1ea": [
-    "Vad ska vi bygga i ",
+  "16ae91991abf50e3": [
+    "Vad ska vi skapa tillsammans i ",
     [
       "project"
     ],
-    "?"
+    " i dag?"
   ],
   "4cea84cc88f5c326": [
     [
@@ -3448,15 +3448,6 @@
   "f1717c61ed32a017": "Sidan kunde inte läsas in.",
   "c6b699978e3dfc11": "Kunde inte läsa in de juridiska dokumenten",
   "0b069aa27d11360d": "Försök igen",
-  "ca49803f0ea85df9": "Anslutningsdiagnostik",
-  "529a904149d3529b": [
-    "When the app connects to a computer through ",
-    [
-      "product"
-    ],
-    ", it records how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
-  ],
-  "ae81653f020635c8": "Skicka anslutningsspårningar",
   "16f7045d6e848fd9": "Krascher vid start",
   "f10fcce752292110": "Reading crash log…",
   "02a6498aa557646c": "Inga krascher vid start",
@@ -4612,7 +4603,6 @@
   "4f9fe492d32c6974": "cache",
   "1cccc8d7714fb9e6": "diagnostik",
   "165bf49ab838b0a0": "crash log",
-  "e0ab8426cc7201cd": "connection traces",
   "73672a131f583005": "juridiskt",
   "fcb54082db0cc3b1": "integritet",
   "d6707b91ee1c9dbe": "villkor",
@@ -19299,8 +19289,6 @@
   },
   "464403aea87c6189": "Kraschloggen är inte tillgänglig",
   "7464b878a45eda77": "Poster om krascher vid start sparas bara i App Store- och TestFlight-versioner.",
-  "b769ecfb64585798": "Kraschrapporter",
-  "dc7bb245682702c3": "Skicka kraschrapporter",
   "93eb8ae0bf209025": "Läser kraschloggen…",
   "4429ccae147b2b2f": "Klistra in rapporten i ett GitHub-ärende. Den innehåller appversionen, JavaScript-felmeddelandet och komponentstacken. Felmeddelanden kan citera värden från appen, så läs igenom den innan du delar den.",
   "1dd993097b000338": "Kunde inte visa diffen",
@@ -24684,7 +24672,6 @@
   "6ffac18ef6f0e8e0": "Den här länken pekar på en pull request som Zero inte kan läsa.",
   "d4bf64accb50480c": "Den här länken pekar på ett repo som Zero inte kan läsa.",
   "c0644c4f944de0cb": "Zero, Threads",
-  "95dff5752f9da6c7": "Helps the relay operator fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About > Diagnostics.",
   "5abcbaea2cad9ec7": [
     "Skapa en parkopplingskod på ",
     [
@@ -24692,14 +24679,6 @@
     ],
     ", i dess Inställningar → Delning och åtkomst eller med `zero auth pairing create`, och ange den här."
   ],
-  "9aeca9ee8aca6b97": [
-    "When the app connects to a computer through ",
-    [
-      "product"
-    ],
-    ", it sends the diagnostics service how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
-  ],
-  "e3b07393887f3e44": "When the app crashes or hits an error, it sends the error message, the stack trace, the app version, and the device model and OS version to the diagnostics service. Each launch also sends startup timings. Reports carry a random ID for this install.",
   "5033d5104fdf1f27": "Det här är Zero. Agentens svar är redo att läsas upp.",
   "9de8805473bc7f7c": "Zero läser det här från varje agent, i hela systemet. Välj vilka agenter du tillåter.",
   "8f4810ea50a2e9dd": "Uppdatera Zero för att transkribera i en miljö."

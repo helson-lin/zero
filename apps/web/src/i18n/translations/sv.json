@@ -6303,7 +6303,9 @@
   "77494a56d6315a2e": "Klona via",
   "1c7a3992dd8e38af": "Kopiera ignorerade filer",
   "7d4bb884e519b298": "Filerna kopieras när kloningen är klar. Mappar som git ignorerar helt, som node_modules, utelämnas.",
+  "2db7449e397e6c65": "Back to app",
   "10da7d087cc8511f": "Stäng",
+  "36dc108a30229295": "Back to app",
   "68c3fc91482c027e": "Stäng (Esc)",
   "cfbdf75fdb0c8102": "Anpassat gränssnitt",
   "3fe91fa543770231": "Konfigurera…",
@@ -7782,8 +7784,14 @@
   "663f4b255cfd45d7": "Klara",
   "3fa8f2db539948b2": "Läser in",
   "b655b62eded46c1a": "Kunde inte läsa in äldre trådar. Försök igen",
+  "3a2d8c113072aa6c": "Behöver dig",
+  "4f113bb0bc732b3d": "Rensa",
   "08ff4b5e32bc46b8": "Inga matchande projekt.",
+  "16ae91991abf50e3": ["Vad ska vi skapa tillsammans i ", ["project"], " i dag?"],
+  "840d13fbda28d27d": "Vad ska vi skapa tillsammans i dag?",
   "6392f9e0f61ae70c": "Inga projekt än",
+  "b9dcbcb3e6ce46b0": "Inga trådar behöver din uppmärksamhet just nu",
+  "acf61e222a12bbef": "Visa alla trådar",
   "19df05d390e2c3ae": "Visa alla projekt",
   "84fa7d3765db7e84": "Inga trådar än",
   "5a1318ba39deca58": [
@@ -9007,7 +9015,6 @@
   "8911e168161fd65e": "Skrivbordsappens WSL-status är inte tillgänglig.",
   "540fd44cfe628730": "Det gick inte att läsa in WSL-statusen.",
   "857a246a038cdef7": "Projektet visades inte i skrivbordsappen.",
-  "408c27891222a45e": [["organization"], " har stängt av produktanvändningsdata."],
   "004b2b37fbbf025e": ["Hanteras av ", ["organization"], "."],
   "32fc030f2962f0cf": "Anslut till den här servern för att söka efter versioner.",
   "14cba9a2080ebbc9": "Den här servern stöder inte registeruppslag. Uppdatera den innan du byter spår.",
@@ -9619,8 +9626,6 @@
     " för att starta"
   ],
   "99c183d2407cd36d": "Lägg till ett projekt för att starta",
-  "90f531e74be9f1ea": ["Vad ska vi bygga i ", ["project"], "?"],
-  "e89f7d6b263386e0": "Vad ska vi bygga?",
   "2c283e575bd29741": "Media",
   "b03fcaabf3fbb5a4": "Visa skärmbild",
   "f25f86888fdd2484": "Visa tillgänglighets-JSON",
@@ -10716,8 +10721,13 @@
   "2eb5dc55455e0d27": "(tomt svar)",
   "afe99176d9110617": "Forka från det här svaret",
   "11fc20f20336b19a": "Svara på det här svaret",
+  "f17572354faea95d": "More response actions",
+  "6a4be246f84d81e2": "Copied as Markdown",
+  "9e65df3867dbe72f": "Copied as plain text",
   "f6958f38dc87c712": "Forka från det här svaret",
   "72f8e14b1246d224": "Svara på det här svaret",
+  "af75b636c7563b54": "More actions",
+  "adbc79728e399f1e": "Copy as plain text",
   "b4d65967585aebbc": ["Hoppa till meddelande: ", ["text"]],
   "2e428efbedf8ca48": "Föregående omgång",
   "97997b64983b4f64": "Nästa omgång",
@@ -11159,6 +11169,7 @@
   "aa3c0b142e86e0b7": "Ändringar",
   "89b47ad6c14843e3": "Servrar",
   "bc3eb65b3b8e1dd9": "Härkomst",
+  "6f3e0591c17c5ab0": "Recap & resources",
   "ae019410a77801db": "Agentuppgifter",
   "8adb8d5bf0dd8021": "Datorns belastning",
   "65ffeb57c792abf4": "Härkomst och sidochattar",
@@ -12993,16 +13004,6 @@
   "e91952ce5869d80c": "nu",
   "216ab7514aea1d61": "Starta utan agent",
   "3ea437f214bc0c1d": "Tillbaka",
-  "b33f35083757b42c": [
-    "Se",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "integritetspolicyn"
-    },
-    "."
-  ],
   "f77d000c0710f066": "Aktivera",
   "867aad9fa51d58df": "Konfigurera alla",
   "d45aa3e45e1f98e3": [
@@ -18478,6 +18479,12 @@
       }
     ]
   ],
+  "4af3be0eee2f75d2": "Recap",
+  "032a92d1611e9d61": ["Compacted · ", ["time"]],
+  "2f2ea701220e5166": ["Updated ", ["time"]],
+  "a6f46b3ff310dda8": "Outputs",
+  "feaabc7e4ba8fb18": "Tools & MCP",
+  "c97a09e63bd4e078": "Recap",
   "d75009ff8e9d41d5": "Anpassad",
   "636bd8a40cf879c5": "Ärver",
   "3c99f6570374198e": "Standard",
@@ -19734,57 +19741,7 @@
   "a899361f5deb3476": "Alla lokala filer",
   "8c92f29a2b29adb5": "Ej committade ändringar",
   "deb572d6e83f3818": "Redigerade spårade filer",
-  "d359c0e820b71a1f": "Slutpunkt för spårningar",
-  "e3c9ceb7fbf1f7e7": "Slutpunkt för mätvärden",
-  "92331a279d905231": "Slutpunkt för loggar",
-  "a6fb4a7a5e002875": "Angiven av miljön",
-  "f0381bc9a7b934d9": "Angiven av skrivbordsappen",
-  "af08214326726066": "Av",
-  "c27287920a7628e6": ["Ansluten · ", ["ms"], " ms"],
-  "a93110dedc086b1c": ["Avvisad · HTTP ", ["status"]],
-  "1471c1a627424816": "Tidsgränsen överskreds",
-  "ae8232a856c7a755": "OpenTelemetry-export",
-  "56658a30ce5e5c0a": "Välj en miljö för att konfigurera dess telemetriexport.",
-  "94c6908fba9b107a": "Sparat. Starta om servern för att tillämpa.",
-  "9025be40db4cc87f": [
-    "Den här anslutningen saknar behörighet att ändra inställningar på ",
-    ["environment"],
-    "."
-  ],
-  "cf24fc99165c6b36": "Ange en HTTP- eller HTTPS-slutpunkt, eller lämna tomt för att inaktivera export.",
-  "87fb0a5eaba4f3c3": ["Körs: ", ["url"]],
-  "e5de18ea241cee1e": "Körning: inaktiverad",
-  "6d0831556a517821": "Skicka spårningar, mätvärden och loggar till en OTLP HTTP-mottagare. Starta om servern för att tillämpa. Miljövariabler åsidosätter de här inställningarna.",
   "f7c3ae7a79ede728": "Testa",
-  "32714b603fb8d007": [
-    "Körs: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " från",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "v": "v"
-      }
-    }
-  ],
-  "8fb3727695864f33": [
-    "Körning: inaktiverad från",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    }
-  ],
   "97585565390197f6": "Kasta",
   "9d751177d2dfe094": "Anslut",
   "1be0173cb31a7f78": "Använd den",
@@ -20734,8 +20691,6 @@
   "85f5f7c3376675f8": "Välkomstsida",
   "52cc0414cbdbfbcf": "introduktion konfiguration första start kom igång agenter importera projekt",
   "c3bdc69d53bbc007": "Integritetspolicy",
-  "0c46d104588a93ed": "telemetri analys användningsdata spårning juridiskt avböj",
-  "4a235d1b7925d25e": "OTel OTLP telemetri export slutpunkter loggar spår mätvärden Grafana",
   "ed563ada609c0b4a": "loggar spår processer resurshistorik fel spans cpu minne",
   "6d39b0ef101b8992": "rapport bugg problem t3 team skicka återkoppling agenter verktyg automatiskt när jag ber om det",
   "5201b8c26ff58c79": "kortkommandon snabbtangenter kommandon tangentbindningar json",
@@ -21009,6 +20964,7 @@
     ]
   ],
   "2e39e8c8279662d7": "Väck tråden nu",
+  "48d13bc9ce37be5e": "Konversationsåtgärder",
   "a8f30f631e2b010e": "Väntar på synkronisering med sin miljö",
   "374dac09151d4578": "Väntar",
   "aca5896600bf173e": "Du har en annan gren utcheckad just nu.",
@@ -21128,6 +21084,14 @@
       "v": "v"
     }
   ],
+  "c8da952a1d13590c": "Sidopanelvy",
+  "09e409a914e00842": "Filter",
+  "98ed39f8f5692cb1": "Radtäthet",
+  "4c44b3387b645081": "Kompakt",
+  "57d48b8f6c015d72": "Detaljerad",
+  "7baeeba02d937f53": "Layout",
+  "8a595b148fe04689": "Gruppera efter projekt",
+  "4a76153df5d9c70f": "Gruppera pågående trådar",
   "bd552766bcbbe3b3": "Skrivbordsapp",
   "d34613bf880c6c24": "Inget att uppdatera",
   "9f1635a2f4fa4dad": [
@@ -21509,6 +21473,30 @@
   "693a46777fff9c2c": "Läser användningsdatabasen och Go-nyckeln för att fråga OpenCode om dina Go-gränser.",
   "642b2fc0473884a4": "Läser konversationshistoriken och inloggningen för att fråga Google om dina gränser.",
   "dd05e52097323d6a": "Läser sessionshistoriken.",
+  "a1768e3352ddf3e2": [["day"], " · No usage"],
+  "0187de6a191a2684": [["day"], " · ", ["value"]],
+  "bcc764f1aa7b2c64": [["day"], " · ", ["value"], " tokens"],
+  "cb27f6e854e710fe": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " active day"],
+        "other": [["count"], " active days"]
+      }
+    ]
+  ],
+  "447d29bc8aac9a9d": "Daily activity heatmap for the past year",
+  "051acc34eaf9d1df": "Activity",
+  "a07126b83f65b857": [
+    "Past year · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "1e0d899464ed8550": "Less",
+  "191733cdbbea0571": "More",
   "7c9ec5cf59c9dbda": "Före takten: förbrukar snabbare än fönstret löper",
   "5c8b7faca2aff2b3": "I takt med fönstret",
   "3ea87db0d6b77043": "Under takten: utrymme kvar för resten av fönstret",
@@ -23262,16 +23250,6 @@
   "fcfc92e97881d7e3": "Kunde inte importera T3 Code-data",
   "27b14ab9fd37362c": "Importera igen",
   "fbecd088fa73cff9": "Importera",
-  "95302a35bf649e51": [
-    "Zero samlar in pseudonyma produktanvändningsdata för att förbättra appen. Se",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "integritetspolicyn"
-    },
-    " för att välja bort det."
-  ],
   "64acbb476eca3897": [
     "Zero kan läsa din sessionshistorik från ",
     {

@@ -482,7 +482,7 @@ type DispatchCommand =
 export interface OrchestratorV2DispatchResult {
   readonly sequence: number;
   readonly storedEvents: ReadonlyArray<OrchestrationV2StoredEvent>;
-  /** The command id was already accepted; analytics skip it. */
+  /** The command id was already accepted. */
   readonly replayed?: true;
 }
 

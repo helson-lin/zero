@@ -1505,12 +1505,12 @@
   "92be104537cb5f65": "正在启动会话…",
   "7787148f1b8bc2dd": "请等待项目克隆完成。",
   "ff8f9123d05a95f9": "仍在读取项目的分支。",
-  "90f531e74be9f1ea": [
-    "要在 ",
+  "16ae91991abf50e3": [
+    "今天，在 ",
     [
       "project"
     ],
-    " 中构建什么？"
+    " 一起创造点什么？"
   ],
   "4cea84cc88f5c326": [
     [
@@ -3216,15 +3216,6 @@
   "f1717c61ed32a017": "无法加载页面。",
   "c6b699978e3dfc11": "无法加载法律文档",
   "0b069aa27d11360d": "重试",
-  "ca49803f0ea85df9": "连接诊断",
-  "529a904149d3529b": [
-    "When the app connects to a computer through ",
-    [
-      "product"
-    ],
-    ", it records how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
-  ],
-  "ae81653f020635c8": "发送连接追踪",
   "16f7045d6e848fd9": "启动崩溃",
   "f10fcce752292110": "Reading crash log…",
   "02a6498aa557646c": "没有启动崩溃",
@@ -4371,7 +4362,6 @@
   "4f9fe492d32c6974": "缓存",
   "1cccc8d7714fb9e6": "诊断",
   "165bf49ab838b0a0": "crash log",
-  "e0ab8426cc7201cd": "connection traces",
   "73672a131f583005": "法律",
   "fcb54082db0cc3b1": "隐私",
   "d6707b91ee1c9dbe": "条款",
@@ -16983,8 +16973,6 @@
   },
   "464403aea87c6189": "崩溃日志不可用",
   "7464b878a45eda77": "启动崩溃记录仅在商店版和 TestFlight 版本中保留。",
-  "b769ecfb64585798": "崩溃报告",
-  "dc7bb245682702c3": "发送崩溃报告",
   "93eb8ae0bf209025": "正在读取崩溃日志…",
   "4429ccae147b2b2f": "将报告粘贴到 GitHub issue 中。报告包含应用版本、JavaScript 错误消息和组件堆栈。错误消息可能会引用应用中的值，分享前请先通读。",
   "1dd993097b000338": "无法显示差异",
@@ -21974,7 +21962,6 @@
   "6ffac18ef6f0e8e0": "此链接指向 Zero 无法读取的 pull request。",
   "d4bf64accb50480c": "此链接指向 Zero 无法读取的仓库。",
   "c0644c4f944de0cb": "Zero，会话",
-  "95dff5752f9da6c7": "Helps the relay operator fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About > Diagnostics.",
   "5abcbaea2cad9ec7": [
     "在 ",
     [
@@ -21982,14 +21969,6 @@
     ],
     " 的设置 → 共享与访问中或使用 `zero auth pairing create` 创建配对码，然后在此输入。"
   ],
-  "9aeca9ee8aca6b97": [
-    "When the app connects to a computer through ",
-    [
-      "product"
-    ],
-    ", it sends the diagnostics service how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
-  ],
-  "e3b07393887f3e44": "When the app crashes or hits an error, it sends the error message, the stack trace, the app version, and the device model and OS version to the diagnostics service. Each launch also sends startup timings. Reports carry a random ID for this install.",
   "5033d5104fdf1f27": "这里是 Zero。你的代理回复已可以朗读。",
   "9de8805473bc7f7c": "Zero 会在整个系统范围内读取每个智能体的这些内容。请选择允许哪些智能体。",
   "8f4810ea50a2e9dd": "更新 Zero 以在环境上转写。"

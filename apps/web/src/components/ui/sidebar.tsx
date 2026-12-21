@@ -253,7 +253,7 @@ function SidebarProvider({
       <SidebarMobileContext value={mobileContextValue}>
         <div
           className={cn(
-            "group/sidebar-wrapper flex min-h-svh w-full md:has-[>[data-variant=inset]]:bg-sidebar md:has-[>[data-variant=inset]]:surface-grain",
+            "group/sidebar-wrapper flex min-h-svh w-full md:has-[>[data-variant=inset]]:bg-sidebar md:has-[>[data-variant=inset]]:surface-grain md:data-[sidebar-rail-only=true]:bg-background md:data-[sidebar-rail-only=true]:bg-none",
             className,
           )}
           data-sidebar-state={state}
@@ -409,7 +409,7 @@ function Sidebar({
         <div
           className={cn(
             "relative w-(--sidebar-width) bg-transparent",
-            "[[data-panel-animations=true]_&]:transition-[width] [[data-panel-animations=true]_&]:[transition-duration:var(--panel-animation-duration)] [[data-panel-animations=true]_&]:ease-out",
+            "[[data-panel-animations=true]_&]:transition-[width] [[data-panel-animations=true]_&]:[transition-duration:var(--panel-animation-duration)] [[data-panel-animations=true]_&]:ease-drawer",
             "group-data-[collapsible=offcanvas]:w-0",
             "group-data-[side=right]:rotate-180",
             variant === "floating" || variant === "inset"
@@ -420,11 +420,14 @@ function Sidebar({
         />
         <div
           className={cn(
-            "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) md:flex",
-            "[[data-panel-animations=true]_&]:transition-[left,right,width] [[data-panel-animations=true]_&]:[transition-duration:var(--panel-animation-duration)] [[data-panel-animations=true]_&]:ease-out",
+            "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transform-gpu md:flex",
+            collapsible === "icon"
+              ? "[[data-panel-animations=true]_&]:transition-[transform,opacity,width]"
+              : "[[data-panel-animations=true]_&]:transition-[transform,opacity]",
+            "[[data-panel-animations=true]_&]:[transition-duration:var(--panel-animation-duration)] [[data-panel-animations=true]_&]:ease-drawer",
             side === "left"
-              ? "left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]"
-              : "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
+              ? "left-0 translate-x-0 group-data-[collapsible=offcanvas]:-translate-x-full group-data-[collapsible=offcanvas]:opacity-0"
+              : "right-0 translate-x-0 group-data-[collapsible=offcanvas]:translate-x-full group-data-[collapsible=offcanvas]:opacity-0",
             variant === "floating"
               ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"
               : variant === "inset"
@@ -526,7 +529,10 @@ function SidebarRestoreHandle({ options }: { options: SidebarResolvedResizableOp
           wrapper.dataset.sidebarDragState = restorePending ? "expanded" : "collapsed";
         }
         const width = clampSidebarWidth(nextWidth, options);
-        container.style.left = restorePending ? "0px" : `${-width}px`;
+        container.style.transform = restorePending
+          ? "translate3d(0, 0, 0)"
+          : `translate3d(${-width}px, 0, 0)`;
+        container.style.opacity = restorePending ? "1" : "0";
         for (const element of [container, gap]) {
           element.style.width = `${restorePending || element === container ? width : 0}px`;
           element.style.transitionDuration = "0ms";
@@ -542,7 +548,8 @@ function SidebarRestoreHandle({ options }: { options: SidebarResolvedResizableOp
       },
       cleanup() {
         delete wrapper.dataset.sidebarDragState;
-        container.style.removeProperty("left");
+        container.style.removeProperty("transform");
+        container.style.removeProperty("opacity");
         for (const element of [container, gap]) {
           element.style.removeProperty("width");
           element.style.removeProperty("transition-duration");
@@ -635,8 +642,13 @@ function SidebarRail({
           `${collapsePending && element !== sidebarContainer ? 0 : value}px`,
         );
       });
-      // Match the offcanvas left offset so releasing a drag cannot restart the slide.
-      if (canCollapse) sidebarContainer.style.left = collapsePending ? `${-value}px` : "0px";
+      // Match the offcanvas slide transform so releasing a drag cannot restart the slide.
+      if (canCollapse) {
+        sidebarContainer.style.transform = collapsePending
+          ? `translate3d(${-value}px, 0, 0)`
+          : "translate3d(0, 0, 0)";
+        sidebarContainer.style.opacity = collapsePending ? "0" : "1";
+      }
     };
     widthTargets.forEach((element) => {
       element.style.setProperty("transition-duration", "0ms");
@@ -678,7 +690,8 @@ function SidebarRail({
       cleanup() {
         if (canCollapse) {
           delete wrapper.dataset.sidebarDragState;
-          sidebarContainer.style.removeProperty("left");
+          sidebarContainer.style.removeProperty("transform");
+          sidebarContainer.style.removeProperty("opacity");
         }
         widthTargets.forEach((element) => {
           element.style.removeProperty("width");
@@ -723,7 +736,7 @@ function SidebarRail({
       className={cn(
         /* A collapsed offcanvas rail overlaps the native scrollbar on Windows and Linux. */
         "-translate-x-1/2 group-data-[side=left]:-right-4 absolute inset-y-0 z-20 hidden w-4 after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] hover:after:bg-sidebar-border group-data-[side=right]:left-0 sm:flex [[data-collapsible=offcanvas][data-state=collapsed]_&]:pointer-events-none",
-        "[[data-panel-animations=true]_&]:transition-all [[data-panel-animations=true]_&]:[transition-duration:var(--panel-animation-duration)] [[data-panel-animations=true]_&]:ease-out",
+        "[[data-panel-animations=true]_&]:transition-[opacity,background-color] [[data-panel-animations=true]_&]:[transition-duration:var(--panel-animation-duration)] [[data-panel-animations=true]_&]:ease-drawer",
         "touch-none",
         canResize
           ? "cursor-col-resize"
@@ -785,7 +798,9 @@ function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
     <main
       className={cn(
         "relative flex min-w-0 w-full flex-1 flex-col bg-background surface-grain",
+        "[[data-panel-animations=true]_&]:transition-[margin-inline-start] [[data-panel-animations=true]_&]:[transition-duration:var(--panel-animation-duration)] [[data-panel-animations=true]_&]:ease-drawer [[data-sidebar-drag-state]_&]:transition-none!",
         "md:peer-data-[variant=inset]:h-auto! md:peer-data-[variant=inset]:my-2 md:peer-data-[variant=inset]:me-2 md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-2 md:peer-data-[variant=inset]:rounded-(--inset-canvas-radius) md:peer-data-[variant=inset]:border md:peer-data-[variant=inset]:border-border/75 dark:md:peer-data-[variant=inset]:border-white/[0.07] md:peer-data-[variant=inset]:bg-inset-canvas md:peer-data-[variant=inset]:shadow-inset-canvas",
+        "md:[[data-sidebar-rail-only=true]_&]:m-0! md:[[data-sidebar-rail-only=true]_&]:rounded-none! md:[[data-sidebar-rail-only=true]_&]:border-0! md:[[data-sidebar-rail-only=true]_&]:bg-background! md:[[data-sidebar-rail-only=true]_&]:bg-none! md:[[data-sidebar-rail-only=true]_&]:shadow-none!",
         className,
       )}
       data-slot="sidebar-inset"
@@ -901,7 +916,7 @@ const sidebarMenuButtonVariants = cva(
       size: {
         default:
           "h-8 rounded-[var(--control-radius)] px-[var(--sidebar-row-content-inset)] py-1.5 text-sm",
-        icon: "size-8 justify-center rounded-[var(--control-radius)] p-0",
+        icon: "size-8 justify-center rounded-[var(--control-radius)] p-0 [[data-slot=sidebar-dock-rail]_&]:overflow-visible [[data-slot=sidebar-dock-rail]_&]:rounded-full",
         lg: "h-12 rounded-[var(--control-radius)] px-[var(--sidebar-row-content-inset)] py-2 text-sm group-data-[collapsible=icon]:p-0!",
         sm: "h-7 rounded-[var(--control-radius)] px-[var(--sidebar-row-content-inset)] py-2 text-xs",
       },
@@ -916,6 +931,28 @@ const sidebarMenuButtonVariants = cva(
   },
 );
 
+function SidebarMenuButtonTooltip({
+  buttonElement,
+  tooltip,
+}: {
+  readonly buttonElement: React.ReactElement<Record<string, unknown>>;
+  readonly tooltip: string | React.ComponentProps<typeof TooltipPopup>;
+}) {
+  const { isMobile, state } = useSidebar();
+  const tooltipProps = typeof tooltip === "string" ? { children: tooltip } : tooltip;
+  return (
+    <Tooltip>
+      <TooltipTrigger render={buttonElement} />
+      <TooltipPopup
+        align="center"
+        hidden={state !== "collapsed" || isMobile}
+        side="right"
+        {...tooltipProps}
+      />
+    </Tooltip>
+  );
+}
+
 function SidebarMenuButton({
   isActive = false,
   variant = "default",
@@ -928,8 +965,6 @@ function SidebarMenuButton({
   isActive?: boolean;
   tooltip?: string | React.ComponentProps<typeof TooltipPopup>;
 } & VariantProps<typeof sidebarMenuButtonVariants>) {
-  const { isMobile, state } = useSidebar();
-
   const defaultProps = {
     className: cn(sidebarMenuButtonVariants({ size, variant }), className),
     "data-active": isActive,
@@ -950,22 +985,11 @@ function SidebarMenuButton({
     return buttonElement;
   }
 
-  if (typeof tooltip === "string") {
-    tooltip = {
-      children: tooltip,
-    };
-  }
-
   return (
-    <Tooltip>
-      <TooltipTrigger render={buttonElement as React.ReactElement<Record<string, unknown>>} />
-      <TooltipPopup
-        align="center"
-        hidden={state !== "collapsed" || isMobile}
-        side="right"
-        {...tooltip}
-      />
-    </Tooltip>
+    <SidebarMenuButtonTooltip
+      buttonElement={buttonElement as React.ReactElement<Record<string, unknown>>}
+      tooltip={tooltip}
+    />
   );
 }
 

@@ -46,6 +46,10 @@ export function SidebarWorkspaceNav({
   const isIssuesActive = pathname === "/issues";
   const isAutomationsActive = pathname === "/settings/scheduled-tasks";
   const automationsLabel = m(WEB_NAVIGATION_ENTRY_LABELS.automations);
+  const openAutomations = () => {
+    if (isMobile) setOpenMobile(false);
+    void navigate({ to: "/settings/scheduled-tasks" });
+  };
 
   return (
     <div className="border-b border-sidebar-border/60 pb-2">
@@ -105,10 +109,7 @@ export function SidebarWorkspaceNav({
               isActive={isAutomationsActive}
               aria-current={isAutomationsActive ? "page" : undefined}
               tooltip={{ children: automationsLabel }}
-              onClick={() => {
-                if (isMobile) setOpenMobile(false);
-                void navigate({ to: "/settings/scheduled-tasks" });
-              }}
+              onClick={openAutomations}
             >
               <CalendarClockIcon aria-hidden />
               <span className="min-w-0 flex-1 truncate">{automationsLabel}</span>

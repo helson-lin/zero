@@ -26,7 +26,7 @@ function CollapsiblePanel({
       className={cn(
         "overflow-hidden",
         animate &&
-          "h-(--collapsible-panel-height) transition-[height] duration-200 motion-reduce:transition-none data-ending-style:h-0 data-starting-style:h-0 data-open:data-ending-style:[height:var(--collapsible-panel-height)]",
+          "h-(--collapsible-panel-height) [clip-path:inset(0)] transition-[height,opacity,clip-path] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none data-ending-style:h-0 data-ending-style:opacity-0 data-ending-style:[clip-path:inset(0_0_100%_0)] data-starting-style:h-0 data-starting-style:opacity-0 data-starting-style:[clip-path:inset(0_0_100%_0)] data-open:data-ending-style:[height:var(--collapsible-panel-height)]",
         className,
       )}
       data-slot="collapsible-panel"

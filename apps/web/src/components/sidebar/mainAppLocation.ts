@@ -14,10 +14,12 @@ export function isAppModalPage(pathname: string) {
   );
 }
 
+export function isDockRailOnlyPage(pathname: string) {
+  return /^\/(pull-requests|issues|workflows)\/?$/.test(pathname);
+}
+
 export function isSidebarUtilityPage(pathname: string) {
-  return (
-    pathname.startsWith("/projects/") || /^\/(pull-requests|issues|workflows)\/?$/.test(pathname)
-  );
+  return pathname.startsWith("/projects/") || isDockRailOnlyPage(pathname);
 }
 
 // Pages the root route always renders without the app shell, so they are never

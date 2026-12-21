@@ -290,7 +290,7 @@ const isPullRequestProviderError = Schema.is(PullRequestProviderError);
 const isSourceControlProviderError = Schema.is(SourceControlProviderError);
 
 /**
- * The closed reason the forge layer gave for a failure, for analytics to tell causes apart. The
+ * The closed reason the forge layer gave for a failure. The
  * services wrap the provider's error as `cause`, at most a few levels down.
  */
 const forgeFailureReason = (
@@ -313,7 +313,7 @@ const isGitManagerError = Schema.is(GitManagerError);
 const isGitCommandError = Schema.is(GitCommandError);
 
 /**
- * Why a call failed on this machine rather than at the host, for analytics. Git's own reason
+ * Why a call failed on this machine rather than at the host. Git's own reason
  * comes first: why it refused a push says more than that the push failed.
  */
 const localFailureReason = (error: unknown): PullRequestLocalFailure | undefined => {

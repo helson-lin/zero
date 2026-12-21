@@ -187,7 +187,9 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
 }
 
 @media (width >= 48rem) {
-  [data-variant="inset"] ~ [data-slot="sidebar-inset"] {
+  [data-slot="sidebar-wrapper"]:not([data-sidebar-rail-only="true"])
+    [data-variant="inset"]
+    ~ [data-slot="sidebar-inset"] {
     --workspace-topbar-height: max(2rem, calc(var(--workspace-window-topbar-height) - 18px));
   }
 }
@@ -3236,5 +3238,79 @@ html[data-theme-id="claude-code"]
     .effort-heat-flame {
       animation: none;
     }
+  }
+
+  @keyframes work-log-reveal-settled {
+    from {
+      opacity: 0;
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes work-log-reveal-live {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .work-log-reveal-settled {
+    animation: work-log-reveal-settled 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .work-log-reveal-live {
+    animation: work-log-reveal-live 150ms ease-out both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .work-log-reveal-settled,
+    .work-log-reveal-live {
+      animation: none;
+    }
+  }
+
+  .usage-heatmap-level-0 {
+    background-color: color-mix(in srgb, var(--foreground) 7%, transparent);
+    @variant dark {
+      background-color: color-mix(in srgb, var(--foreground) 9%, transparent);
+    }
+  }
+
+  .usage-heatmap-level-1 {
+    background-color: color-mix(in srgb, var(--primary) 18%, var(--background));
+    @variant dark {
+      background-color: color-mix(in srgb, var(--primary) 30%, var(--background));
+    }
+  }
+
+  .usage-heatmap-level-2 {
+    background-color: color-mix(in srgb, var(--primary) 38%, var(--background));
+    @variant dark {
+      background-color: color-mix(in srgb, var(--primary) 47.5%, var(--background));
+    }
+  }
+
+  .usage-heatmap-level-3 {
+    background-color: color-mix(in srgb, var(--primary) 58%, var(--background));
+    @variant dark {
+      background-color: color-mix(in srgb, var(--primary) 65%, var(--background));
+    }
+  }
+
+  .usage-heatmap-level-4 {
+    background-color: color-mix(in srgb, var(--primary) 79%, var(--background));
+    @variant dark {
+      background-color: color-mix(in srgb, var(--primary) 82.5%, var(--background));
+    }
+  }
+
+  .usage-heatmap-level-5 {
+    background-color: var(--primary);
   }
 }

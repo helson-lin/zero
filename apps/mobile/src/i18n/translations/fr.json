@@ -1618,8 +1618,8 @@
   "92be104537cb5f65": "Démarrage du fil…",
   "7787148f1b8bc2dd": "Attendez la fin du clonage du projet.",
   "ff8f9123d05a95f9": "Lecture des branches du projet en cours.",
-  "90f531e74be9f1ea": [
-    "Que devons-nous construire dans ",
+  "16ae91991abf50e3": [
+    "Que pourrions-nous créer ensemble aujourd’hui dans ",
     [
       "project"
     ],
@@ -3443,15 +3443,6 @@
   "f1717c61ed32a017": "La page n’a pas pu être chargée.",
   "c6b699978e3dfc11": "Impossible de charger les documents juridiques",
   "0b069aa27d11360d": "Réessayer",
-  "ca49803f0ea85df9": "Diagnostic de connexion",
-  "529a904149d3529b": [
-    "When the app connects to a computer through ",
-    [
-      "product"
-    ],
-    ", it records how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
-  ],
-  "ae81653f020635c8": "Envoyer les traces de connexion",
   "16f7045d6e848fd9": "Plantages au démarrage",
   "f10fcce752292110": "Reading crash log…",
   "02a6498aa557646c": "Aucun plantage au démarrage",
@@ -4605,7 +4596,6 @@
   "4f9fe492d32c6974": "cache",
   "1cccc8d7714fb9e6": "diagnostics",
   "165bf49ab838b0a0": "crash log",
-  "e0ab8426cc7201cd": "connection traces",
   "73672a131f583005": "mentions légales",
   "fcb54082db0cc3b1": "confidentialité",
   "d6707b91ee1c9dbe": "conditions",
@@ -19187,8 +19177,6 @@
   },
   "464403aea87c6189": "Journal des plantages indisponible",
   "7464b878a45eda77": "Les plantages au démarrage ne sont enregistrés que dans les builds de l’App Store et de TestFlight.",
-  "b769ecfb64585798": "Rapports de plantage",
-  "dc7bb245682702c3": "Envoyer les rapports de plantage",
   "93eb8ae0bf209025": "Lecture du journal des plantages…",
   "4429ccae147b2b2f": "Collez le rapport dans une issue GitHub. Il contient la version de l’app, le message d’erreur JavaScript et la pile des composants. Les messages d’erreur peuvent citer des valeurs de l’app, relisez-le donc avant de le partager.",
   "1dd993097b000338": "Impossible d’afficher le diff",
@@ -24589,7 +24577,6 @@
   "6ffac18ef6f0e8e0": "Ce lien désigne une pull request que Zero ne peut pas lire.",
   "d4bf64accb50480c": "Ce lien désigne un dépôt que Zero ne peut pas lire.",
   "c0644c4f944de0cb": "Zero, Threads",
-  "95dff5752f9da6c7": "Helps the relay operator fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About > Diagnostics.",
   "5abcbaea2cad9ec7": [
     "Créez un code d’appairage sur ",
     [
@@ -24597,14 +24584,6 @@
     ],
     ", dans ses Paramètres → Partage et accès ou avec `zero auth pairing create`, puis saisissez-le ici."
   ],
-  "9aeca9ee8aca6b97": [
-    "When the app connects to a computer through ",
-    [
-      "product"
-    ],
-    ", it sends the diagnostics service how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
-  ],
-  "e3b07393887f3e44": "When the app crashes or hits an error, it sends the error message, the stack trace, the app version, and the device model and OS version to the diagnostics service. Each launch also sends startup timings. Reports carry a random ID for this install.",
   "5033d5104fdf1f27": "Voici Zero. La réponse de votre agent est prête à être lue à voix haute.",
   "9de8805473bc7f7c": "Zero lit ces données pour chaque agent, sur tout le système. Choisissez les agents à autoriser.",
   "8f4810ea50a2e9dd": "Mettez à jour Zero pour transcrire dans un environnement."

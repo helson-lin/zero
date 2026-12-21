@@ -1620,8 +1620,8 @@
   "92be104537cb5f65": "Iniciando a thread…",
   "7787148f1b8bc2dd": "Aguarde a clonagem do projeto terminar.",
   "ff8f9123d05a95f9": "Ainda lendo os branches do projeto.",
-  "90f531e74be9f1ea": [
-    "O que vamos construir em ",
+  "16ae91991abf50e3": [
+    "O que vamos criar juntos hoje em ",
     [
       "project"
     ],
@@ -3454,15 +3454,6 @@
   "f1717c61ed32a017": "Não foi possível carregar a página.",
   "c6b699978e3dfc11": "Não foi possível carregar os documentos jurídicos",
   "0b069aa27d11360d": "Tentar novamente",
-  "ca49803f0ea85df9": "Diagnóstico de conexão",
-  "529a904149d3529b": [
-    "When the app connects to a computer through ",
-    [
-      "product"
-    ],
-    ", it records how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
-  ],
-  "ae81653f020635c8": "Enviar traces de conexão",
   "16f7045d6e848fd9": "Falhas na inicialização",
   "f10fcce752292110": "Reading crash log…",
   "02a6498aa557646c": "Nenhuma falha na inicialização",
@@ -4616,7 +4607,6 @@
   "4f9fe492d32c6974": "cache",
   "1cccc8d7714fb9e6": "diagnóstico",
   "165bf49ab838b0a0": "crash log",
-  "e0ab8426cc7201cd": "connection traces",
   "73672a131f583005": "jurídico",
   "fcb54082db0cc3b1": "privacidade",
   "d6707b91ee1c9dbe": "termos",
@@ -19303,8 +19293,6 @@
   },
   "464403aea87c6189": "Log de falhas indisponível",
   "7464b878a45eda77": "Os registros de falhas na inicialização só são mantidos nas builds da loja e do TestFlight.",
-  "b769ecfb64585798": "Relatórios de falhas",
-  "dc7bb245682702c3": "Enviar relatórios de falhas",
   "93eb8ae0bf209025": "Lendo log de falhas…",
   "4429ccae147b2b2f": "Cole o relatório em uma issue do GitHub. Ele contém a versão do app, a mensagem de erro do JavaScript e a pilha de componentes. As mensagens de erro podem citar valores do app, então revise antes de compartilhar.",
   "1dd993097b000338": "Não foi possível exibir o diff",
@@ -24708,7 +24696,6 @@
   "6ffac18ef6f0e8e0": "Este link aponta para um pull request que o Zero não consegue ler.",
   "d4bf64accb50480c": "Este link aponta para um repositório que o Zero não consegue ler.",
   "c0644c4f944de0cb": "Zero, Threads",
-  "95dff5752f9da6c7": "Helps the relay operator fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About > Diagnostics.",
   "5abcbaea2cad9ec7": [
     "Crie um código de pareamento em ",
     [
@@ -24716,14 +24703,6 @@
     ],
     ", em Configurações → Compartilhamento e acesso ou com `zero auth pairing create`, e insira-o aqui."
   ],
-  "9aeca9ee8aca6b97": [
-    "When the app connects to a computer through ",
-    [
-      "product"
-    ],
-    ", it sends the diagnostics service how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
-  ],
-  "e3b07393887f3e44": "When the app crashes or hits an error, it sends the error message, the stack trace, the app version, and the device model and OS version to the diagnostics service. Each launch also sends startup timings. Reports carry a random ID for this install.",
   "5033d5104fdf1f27": "Este é o Zero. A resposta do seu agente está pronta para ser lida em voz alta.",
   "9de8805473bc7f7c": "O Zero lê isso de cada agente em todo o sistema. Escolha quais agentes permitir.",
   "8f4810ea50a2e9dd": "Atualize o Zero para transcrever em um ambiente."

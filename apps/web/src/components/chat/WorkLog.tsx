@@ -4,6 +4,7 @@ import {
   useId,
   useLayoutEffect,
   useRef,
+  useState,
   type ComponentProps,
   type ReactNode,
 } from "react";
@@ -162,6 +163,8 @@ export function WorkLogDetails({
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const atLiveEdgeRef = useRef(true);
+  // Latch initial live mode on mount so a live block finishing streaming never replays reveal.
+  const [mountedLive] = useState(followLive);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- pins the scroller's scrollTop to the bottom after each commit while following live output
   useLayoutEffect(() => {
     const scroller = scrollerRef.current;
@@ -178,6 +181,7 @@ export function WorkLogDetails({
       }}
       className={cn(
         "cursor-auto",
+        mountedLive ? "work-log-reveal-live" : "work-log-reveal-settled",
         kind === "text"
           ? "ms-7 flex max-h-96 flex-col gap-3 overflow-auto px-0.5 py-1 select-text"
           : kind === "panel"
