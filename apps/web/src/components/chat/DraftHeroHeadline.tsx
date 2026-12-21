@@ -15,6 +15,12 @@ import { FolderPlusIcon, ListTreeIcon } from "~/lib/appIcons";
 import { useAtomValue } from "@effect/atom-react";
 import { useRef, useState, type PointerEvent } from "react";
 
+import balloonPostcardUrl from "../../assets/invention-post/balloon.webp";
+import computerPostcardUrl from "../../assets/invention-post/computer.webp";
+import gramophonePostcardUrl from "../../assets/invention-post/gramophone.webp";
+import moonPostcardUrl from "../../assets/invention-post/moon.webp";
+import planePostcardUrl from "../../assets/invention-post/plane.webp";
+import trainPostcardUrl from "../../assets/invention-post/train.webp";
 import { openCommandPalette } from "~/commandPaletteBus";
 import {
   DRAFT_POSTCARD_YEARS,
@@ -75,6 +81,15 @@ const EMPTY_PICKER_ENTRY_MAP: ReadonlyMap<string, SidebarProjectPickerEntry> = n
 function identityKey(value: string) {
   return value;
 }
+
+const DRAFT_POSTCARD_SRC = {
+  balloon: balloonPostcardUrl,
+  train: trainPostcardUrl,
+  gramophone: gramophonePostcardUrl,
+  plane: planePostcardUrl,
+  moon: moonPostcardUrl,
+  computer: computerPostcardUrl,
+} as const satisfies Record<DraftPostcardId, string>;
 
 function draftPostcardTitle(name: DraftPostcardId, gt: ReturnType<typeof useGT>) {
   switch (name) {
@@ -155,7 +170,7 @@ function DraftPostcard() {
         width={174}
         height={100}
         className="block select-none transition-[filter] duration-200 hover:drop-shadow-md dark:drop-shadow-xs dark:drop-shadow-foreground/50"
-        src={new URL(`../../assets/invention-post/${name}.webp`, import.meta.url).href}
+        src={DRAFT_POSTCARD_SRC[name]}
       />
     </SharedTooltipTrigger>
   );
