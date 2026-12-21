@@ -288,8 +288,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   );
   --background-image-sidebar-dock-divider: repeating-linear-gradient(
     to bottom,
-    currentColor 0 4px,
-    transparent 4px 12px
+    currentColor 0 2px,
+    transparent 2px 10px
   );
   /* One-off arrivals in a workflow run's timeline; nothing here loops. */
   --animate-step-in: step-in 180ms ease-out;

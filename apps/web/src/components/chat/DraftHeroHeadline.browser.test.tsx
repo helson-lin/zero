@@ -108,7 +108,7 @@ it("lays a right-to-left project name out right to left in the project tooltip",
   expect(tooltip.element().closest("[dir]")?.getAttribute("dir")).toBe("rtl");
 });
 
-it("shows the postcard caption on hover, tilts with pointer movement, and shuffles on click", async () => {
+it("shows the postcard caption on hover, tilts with pointer movement, and shuffles on double-click", async () => {
   using _environment = installFakeEnvironment([]);
   __setClientSettingsForTests({
     ...DEFAULT_CLIENT_SETTINGS,
@@ -124,11 +124,11 @@ it("shows the postcard caption on hover, tilts with pointer movement, and shuffl
   await router.load();
   await using _app = await render(<AppRoot router={router} />, { router: false });
 
-  const postcard = page.getByRole("button", { name: /Click for another/ });
+  const postcard = page.getByRole("button", { name: /Double-click for another/ });
   await expect.element(postcard).toBeVisible();
   const initialLabel = postcard.element().getAttribute("aria-label");
   const initialSrc = postcard.element().querySelector("img")?.getAttribute("src");
-  expect(initialLabel).toMatch(/^\d{4} · .+ · Click for another$/);
+  expect(initialLabel).toMatch(/^\d{4} · .+ · Double-click for another$/);
   expect(initialSrc).toBeTruthy();
 
   await postcard.hover();
@@ -149,6 +149,18 @@ it("shows the postcard caption on hover, tilts with pointer movement, and shuffl
   expect((postcard.element() as HTMLElement).style.transform).toContain("rotateY(");
 
   await postcard.click();
+  expect(postcard.element().getAttribute("aria-label")).toBe(initialLabel);
+  expect(postcard.element().querySelector("img")?.getAttribute("src")).toBe(initialSrc);
+  await vi.waitFor(() => {
+    expect(postcard.element().querySelector("img")?.getBoundingClientRect().width).toBe(394);
+  });
+
+  await postcard.click();
+  await vi.waitFor(() => {
+    expect(postcard.element().querySelector("img")?.getBoundingClientRect().width).toBe(232);
+  });
+
+  await userEvent.dblClick(postcard);
   await vi.waitFor(() => {
     expect(postcard.element().getAttribute("aria-label")).not.toBe(initialLabel);
     expect(postcard.element().querySelector("img")?.getAttribute("src")).not.toBe(initialSrc);
