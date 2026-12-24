@@ -542,7 +542,7 @@ function SidebarUpdateControl({ layout }: { readonly layout: "row" | "rail" }) {
           data-sidebar-update=""
           className={
             layout === "rail"
-              ? "@container/sidebar-update shrink-0"
+              ? "@container/sidebar-update w-8 shrink-0"
               : "@container/sidebar-update ms-auto flex min-w-8 flex-1"
           }
         >
