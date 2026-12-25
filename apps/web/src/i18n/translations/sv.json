@@ -22050,7 +22050,7 @@
       "v": "v"
     }
   ],
-  "6cab24f51bed3e5d": [
+  "209b5e9d5815f9f1": [
     "startade",
     " ",
     {
@@ -22174,6 +22174,7 @@
   "97c2f81dfd3f97c7": "Arbetsflöden är avstängda",
   "6b3d4937bd201f1a": "Ingen miljö ansluten",
   "1f4cbbe2dbf718ea": "Anslut en miljö för att se dess arbetsflödeskörningar.",
+  "97574b07bd67579b": "Mina arbetsflöden",
   "2d6107cb78382d08": "Arbetsflöden",
   "16f7df687349b399": "Definitioner",
   "bf25ea7a59cfa33d": "Behöver dig",
@@ -23626,6 +23627,7 @@
   "8ce52bc1240d511e": "Schema uppdaterat",
   "3cd5db79e3ef91e2": [["name"], ": ", ["schedule"]],
   "2d126a1e5eb5ed5c": "Alla",
+  "f756f59e7851e007": "Händelsestyrd",
   "ac1692d4e10cc055": "Schemalagda",
   "1d0538ab1ea728d5": "Manuella",
   "2a1b4ce1f4f38bad": "Behöver dig",
@@ -23633,37 +23635,16 @@
   "e3dd0f32665ebc39": "Behöver dig",
   "d0e2f93dcbd9b262": "Körs",
   "11077d08228c0567": "Klara",
-  "f88587149b1a919a": "Väntande godkännanden och åtgärder",
-  "14915608d42de0df": [
-    [
-      "count",
-      "plural",
-      {
-        "one": "1 arbetsflödeskörning behöver din uppmärksamhet",
-        "other": [["count"], " arbetsflödeskörningar behöver din uppmärksamhet"]
-      }
-    ]
-  ],
   "1165e8fad8e3e91d": "Sök arbetsflöden",
   "5bacdcb0ddfb9c50": "Sök i körningshistorik",
-  "25de50b9b3a895eb": "Sök namn, schema eller status…",
-  "a342d427e2582558": "Sök körning, arbetsflöde eller status…",
   "c8472a7eda17f71c": "Snabbfilter",
   "4dac1f59ff4e2b89": "Redo att köras vid behov",
   "e55fd8b022f9e001": "Väntar på första schemalagda körning",
-  "824ce6d82e91b64a": ["v", ["version"]],
   "678419f720a080d4": ["Redigera schema för ", ["name"], ": ", ["schedule"]],
   "ea8ffb3231be1db1": [["title"], " · ", ["status"]],
   "93a78c8e3616c66d": ["Öppna definition för ", ["name"]],
   "eb3bbb778e1f929e": "Läser in arbetsflöden…",
   "ec92d79f1c134bdc": "Problem i arbetsflödesdefinition",
-  "80f9d8b645e22010": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " väntar på ditt svar"
-  ],
   "ed656516c8fa073b": "Äldre pausade eller väntande körningar behöver granskas i kön.",
   "71d9508fc6ca1906": "Granska nu",
   "74502ceff6a1ef8d": [
@@ -23684,62 +23665,25 @@
     }
   ],
   "5d1d588012e70b8d": "Arbetsflöde",
-  "36e5c74996929451": "Utlösare / schema (klicka för att redigera)",
-  "f54a99398b0460d1": "Senaste körningar och status",
-  "8fd76fb760f07d7b": "Åtgärder",
+  "38c08440d2893d23": "Utlösare",
+  "63c613692136ebe6": "Senaste 7 körningarna",
   "1b3bb1880b200183": "Inga arbetsflöden definierade än",
   "928e61d7d0469f08": "Skapa ditt första arbetsflöde från en mall eller redigera definitionsfiler direkt för att köra agentuppgifter enligt schema eller vid behov.",
   "7af41fe4169615ed": "Inga matchande arbetsflöden",
   "03bf71fd05f7ddf1": "Prova ett annat sökord eller återställ filtren.",
   "9d67576540538403": "Återställ filter",
-  "ddc73ef9b0b25d35": [
-    "Nästa ",
+  "d24803bada989a6e": [
+    "Nästa körning ",
     {
       "i": 1,
       "v": "v"
-    },
-    " (",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    ")"
+    }
   ],
-  "6f6a7677737cc002": "Manuell · Kräver egen indata",
-  "7fcdb4d7762fad1c": "Manuell · Klicka för att schemalägga",
-  "fac2f2cb668972e2": "Händelseutlösare · Ändra i definition",
-  "92916d8bfa1904b1": "Inga körningar än",
-  "df20d45c44c1d604": "Svara",
-  "747b7871bc536b00": "Arbetsflöde / Körning",
-  "d315e005f56ed5a4": "Starttid och varaktighet",
   "204167c06dc9fb6e": "Status",
   "e3ceb1f71b11b99d": "Inga körningar än",
   "91ce483288c93e28": "Inga matchande körningar",
   "66ac738ddc32e243": "Schemalagda och manuella körningar visas här när de startat.",
   "3bf49ae66fbf6524": "Prova att ändra sökord eller filter.",
-  "c28927a6eeb8d180": [
-    "Schema: ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "4b19bb5fa21c743e": [
-    "Körs ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "f6ca39380ff7deca": [
-    "Varaktighet ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "9a62beacbbc61b40": "Redigera schema",
-  "3a374723d809ce08": "Visa logg",
   "f97cf2305f8913b0": "Manuell start",
   "df0717c400eaf43a": "Kunde inte spara schemat",
   "b3f11f03195b5d6b": "Veckovis",
@@ -23790,7 +23734,6 @@
   "c4591a69f9e9c90b": "Environment",
   "ec677c11b82d92be": "Arbetsflödesvyer",
   "4fbd3406ce57b057": "Körningshistorik",
-  "97574b07bd67579b": "Mina arbetsflöden",
   "4b2ff14ba70b67d2": [
     [
       "count",

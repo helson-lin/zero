@@ -40,13 +40,7 @@ import {
   WorkspaceBreadcrumbText,
 } from "../WorkspaceBreadcrumb";
 import { WorkspacePageHeader } from "../WorkspacePageHeader";
-import {
-  WORKSPACE_LIST_GUTTERS,
-  WORKSPACE_LIST_HEADER,
-  WorkspaceListCount,
-  WorkspaceListScopeBar,
-  WorkspaceListSegments,
-} from "../WorkspaceListLayout";
+import { WORKSPACE_LIST_GUTTERS, WORKSPACE_LIST_HEADER } from "../WorkspaceListLayout";
 import { WorkflowsEmpty } from "./WorkflowsEmpty";
 import { WorkflowInbox } from "./WorkflowInbox";
 import {
@@ -55,7 +49,7 @@ import {
   type WorkflowPaneState,
 } from "./workflowPane.logic";
 
-import { WorkflowHome } from "./WorkflowHome";
+import { WorkflowHome, type WorkflowListSelection } from "./WorkflowHome";
 
 const COPY_PATH = "copy-path";
 const BREADCRUMB_LINK_CLASS =
@@ -207,7 +201,8 @@ export function WorkflowsPage() {
         );
   const totalWorkflows = liveSnapshot?.workflows.length ?? 0;
   const historyCount = liveLists?.all.length ?? 0;
-  const pendingCount = (liveLists?.["needs-you"].length ?? 0) + (liveSnapshot?.unlisted?.runs ?? 0);
+  const pendingCount =
+    (liveSnapshot?.questions.length ?? 0) + (liveSnapshot?.unlisted?.questions ?? 0);
   const definitionsCount = definitions.data?.files.length ?? 0;
   const searchRunMatch =
     search.run === undefined
@@ -256,6 +251,7 @@ export function WorkflowsPage() {
   ) => {
     setCreateOpen(false);
     setPendingDraft(null);
+    setSelection(null);
     setHighlightedWorkflow((current) => ({
       name: workflowName,
       token: (current?.token ?? 0) + 1,
@@ -344,6 +340,61 @@ export function WorkflowsPage() {
       threadId === null ? { kind: reference.kind, key: reference.key } : { thread: threadId },
     );
   };
+
+  const [selection, setSelection] = useState<WorkflowListSelection | null>(null);
+  const previous = selection?.environmentId === environmentId ? selection : null;
+  const viewOptions = [
+    { view: "workflows", label: <T>My workflows</T>, count: totalWorkflows, active: workflowsTab },
+    { view: "history", label: <T>Run history</T>, count: historyCount, active: historyTab },
+    {
+      view: "queue",
+      label: (
+        <T context="workflow runs that wait on the user, worked through one by one">Needs you</T>
+      ),
+      count: pendingCount,
+      active: queueList,
+    },
+    {
+      view: "definitions",
+      label: <T context="workflow definition files">Definitions</T>,
+      count: definitionsCount,
+      active: editingList,
+    },
+  ] as const;
+  const views = (
+    <nav
+      aria-label={gt`Workflow views`}
+      className="flex min-w-0 items-center gap-4 overflow-x-auto [scrollbar-width:none] sm:gap-5"
+    >
+      {viewOptions.map(({ view, label, count, active }) => (
+        <button
+          type="button"
+          key={view}
+          aria-current={active ? "page" : undefined}
+          className="flex h-11 shrink-0 cursor-pointer items-center gap-1.5 border-b-2 border-transparent pt-0.5 text-xs sm:text-sm whitespace-nowrap text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none aria-[current=page]:border-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"
+          onClick={() => {
+            if (active) return;
+            setSelection(null);
+            if (view === "definitions") openDefinitions(null);
+            else go(view === "workflows" ? env : { ...env, view });
+          }}
+        >
+          {label}
+          <span
+            className={
+              view === "queue" && count > 0
+                ? "text-xs text-warning-foreground tabular-nums"
+                : "hidden text-xs font-normal text-muted-foreground tabular-nums sm:inline"
+            }
+          >
+            {count}
+          </span>
+        </button>
+      ))}
+    </nav>
+  );
+  const returnToList = () =>
+    select(previous?.tab === "history" ? { ...env, view: "history" } : env);
 
   return (
     <SidebarInset
@@ -508,89 +559,27 @@ export function WorkflowsPage() {
                   </SelectPopup>
                 </Select>
               ) : null}
-              {search.file === undefined ? null : (
-                <div ref={setFileActions} className="flex shrink-0 items-center gap-1.5" />
-              )}
-            </div>
-          </WorkspacePageHeader>
-          {isLevel1 ? (
-            <div className={`shrink-0 pt-4 ${WORKSPACE_LIST_GUTTERS}`}>
-              <WorkspaceListScopeBar>
-                <WorkspaceListSegments
-                  label={gt`Workflow views`}
-                  value={
-                    editingList
-                      ? "definitions"
-                      : queueList
-                        ? "queue"
-                        : historyTab
-                          ? "history"
-                          : "workflows"
-                  }
-                  options={[
-                    {
-                      value: "workflows",
-                      label: (
-                        <>
-                          <span>
-                            <T>My workflows</T>
-                          </span>
-                          <WorkspaceListCount count={totalWorkflows} />
-                        </>
-                      ),
-                    },
-                    {
-                      value: "history",
-                      label: (
-                        <>
-                          <span>
-                            <T>Run history</T>
-                          </span>
-                          <WorkspaceListCount count={historyCount} />
-                        </>
-                      ),
-                    },
-                    {
-                      value: "queue",
-                      label: (
-                        <>
-                          <span>
-                            <T context="workflow runs that wait on the user, worked through one by one">
-                              Needs you
-                            </T>
-                          </span>
-                          <WorkspaceListCount count={pendingCount} attention={pendingCount > 0} />
-                        </>
-                      ),
-                    },
-                    {
-                      value: "definitions",
-                      label: (
-                        <>
-                          <span>
-                            <T context="workflow definition files">Definitions</T>
-                          </span>
-                          <WorkspaceListCount count={definitionsCount} />
-                        </>
-                      ),
-                    },
-                  ]}
-                  onChange={(view) => {
-                    if (view === "definitions") openDefinitions(null);
-                    else go(view === "workflows" ? env : { ...env, view });
-                  }}
-                />
+              {isLevel1 ? (
                 <Button
-                  variant="default"
+                  size="sm"
+                  variant="contrast"
                   disabled={!canCreate}
                   aria-label={gt`New workflow`}
                   onClick={openCreateModal}
                 >
                   <PlusIcon />
-                  <T>New workflow</T>
+                  <span className="hidden sm:inline">
+                    <T>New workflow</T>
+                  </span>
                 </Button>
-              </WorkspaceListScopeBar>
+              ) : null}
+              {search.file === undefined ? null : (
+                <div ref={setFileActions} className="flex shrink-0 items-center gap-1.5" />
+              )}
             </div>
+          </WorkspacePageHeader>
+          {isLevel1 && (queueList || editingList) ? (
+            <div className={WORKSPACE_LIST_GUTTERS}>{views}</div>
           ) : null}
           {editing && fileEnvironmentId !== null ? (
             <Suspense
@@ -658,9 +647,13 @@ export function WorkflowsPage() {
               highlightedWorkflow={highlightedWorkflow}
               onCreateWorkflow={openCreateModal}
               openFile={openDefinitions}
-              openRun={(runId) => go({ ...env, view: "all", run: runId })}
+              views={views}
+              selection={previous}
+              openRun={(next) => {
+                setSelection(next);
+                go({ ...env, view: "all", run: next.runId });
+              }}
               openQueue={() => go({ ...env, view: "queue" })}
-              openQueueRun={(runId) => go({ ...env, view: "queue", run: runId })}
             />
           ) : (
             <div
@@ -680,14 +673,17 @@ export function WorkflowsPage() {
                 onOpenRunDetail={openRunDetail}
                 onCloseRunDetail={closeRunDetail}
                 onOpenRun={(runId) => go({ ...env, view: "all", run: runId })}
+                onBackToList={allRunDetail ? returnToList : undefined}
                 onPickRun={
                   allRunDetail
-                    ? (label) =>
+                    ? (label, runId) => {
+                        if (previous && runId !== null) setSelection({ ...previous, runId });
                         setPickedRunLabel(
                           label === null
                             ? null
                             : { forView: search.view, forSearchRun: search.run, label },
-                        )
+                        );
+                      }
                     : undefined
                 }
                 shownTab={shownTab}

@@ -23,6 +23,12 @@ import {
   BotIcon,
   CheckIcon,
   CircleAlertIcon,
+  CircleCheckIcon,
+  CircleIcon,
+  CircleStopIcon,
+  CircleXIcon,
+  ClockIcon,
+  LoaderCircleIcon,
   HourglassIcon,
   MoonIcon,
   SquareIcon,
@@ -38,6 +44,7 @@ import {
 } from "react";
 
 import { requestConfirmDialog } from "../../confirmDialog";
+import { useClientSettings } from "../../hooks/useSettings";
 import { useNowMinute } from "../../hooks/useNowMinute";
 import { cn } from "../../lib/utils";
 import { useQuietThreadShell } from "../../state/entities";
@@ -49,7 +56,7 @@ import { serverEnvironment } from "../../state/server";
 import { useEnvironmentSessionId } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { textDirection } from "../../textDirection";
-import { formatRelativeTimeLabel } from "../../timestampFormat";
+import { formatDateTimeTimestamp, formatRelativeTimeLabel } from "../../timestampFormat";
 import ChatMarkdown from "../ChatMarkdown";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { Button } from "../ui/button";
@@ -172,29 +179,40 @@ const WORKFLOW_TONE_CLASS: Record<WorkflowRunTone, string> = {
   done: "text-success-foreground",
 };
 
-const WORKFLOW_PILL_CLASS: Record<WorkflowRunTone, string> = {
-  input: "bg-warning/15 text-warning-foreground",
-  failed: "bg-error-surface text-destructive-foreground",
-  working: "bg-info/12 text-info-foreground",
-  quiet: "bg-muted text-muted-foreground",
-  done: "bg-success/12 text-success-foreground",
+const STATE_ICON = {
+  input: HourglassIcon,
+  failed: CircleAlertIcon,
+  working: LoaderCircleIcon,
+  quiet: ClockIcon,
+  done: CircleCheckIcon,
 };
 
-export function WorkflowStateWord({ node }: { readonly node: WorkflowRunNode }) {
+export function WorkflowStateWord({ node }: { readonly node: WorkflowRunNode | null }) {
   const m = useMessages();
-  const state = workflowRunState(node, m);
+  const gt = useGT();
+  const state =
+    node === null ? { word: gt`Never run`, tone: "quiet" as const } : workflowRunState(node, m);
+  const stopped = node?.run.status === "stopped";
+  const Icon =
+    node === null
+      ? CircleIcon
+      : stopped
+        ? CircleStopIcon
+        : node.run.status === "cancelled"
+          ? CircleXIcon
+          : STATE_ICON[state.tone];
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap",
-        WORKFLOW_PILL_CLASS[state.tone],
+        "inline-flex shrink-0 items-center gap-1.5 text-xs leading-5 font-medium whitespace-nowrap",
+        state.tone === "done"
+          ? "text-foreground"
+          : stopped
+            ? "text-warning-foreground"
+            : WORKFLOW_TONE_CLASS[state.tone],
       )}
     >
-      {state.tone === "working" ? (
-        <span aria-hidden className="size-1.5 rounded-full bg-info" />
-      ) : state.tone === "done" ? (
-        <CheckIcon aria-hidden className="size-3" />
-      ) : null}
+      <Icon aria-hidden className={cn("size-3.5", state.tone === "done" && "text-success")} />
       {state.word}
     </span>
   );
@@ -269,6 +287,7 @@ export function WorkflowRunFeed({
   const { run } = node;
   const gt = useGT();
   const m = useMessages();
+  const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
   const clockMs = useRunNowMs(node.run.endedAt === null);
   // An ended run's last step can still read as running for a moment; it ran until the run ended.
   const nowMs = node.run.endedAt === null ? clockMs : Date.parse(node.run.endedAt);
@@ -513,7 +532,10 @@ export function WorkflowRunFeed({
 
   return (
     <AnswerDrafts.Provider value={answerDrafts}>
-      <article aria-label={run.title} className="flex w-full min-w-0 flex-col px-6 pt-5 pb-10">
+      <article
+        aria-label={run.title}
+        className="mx-auto flex w-full min-w-0 max-w-6xl flex-col px-4 pt-4 pb-10 @2xl/feed:px-6"
+      >
         <header className="space-y-1 pb-3">
           {context}
           <Button
@@ -538,7 +560,7 @@ export function WorkflowRunFeed({
             </button>
           )}
           <div className="flex items-center gap-2">
-            <h2 className="min-w-0 flex-1 text-base font-semibold break-words">
+            <h2 className="min-w-0 flex-1 text-lg font-semibold break-words">
               <bdi dir={textDirection(run.title)}>{run.title}</bdi>
             </h2>
             <WorkflowStateWord node={node} />
@@ -556,15 +578,11 @@ export function WorkflowRunFeed({
             )}
           </div>
           <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
-            <WorkflowChip name={run.workflow} />
-            <span>{run.workflow}</span>
+            <span className="break-all">{run.workflow}</span>
             <span aria-hidden>·</span>
             <span>
               <T>
-                started{" "}
-                <Var>
-                  <RelativeLabel value={run.startedAt} />
-                </Var>
+                started <Var>{formatDateTimeTimestamp(run.startedAt, timestampFormat)}</Var>
               </T>
             </span>
             {run.status === "paused" ? null : (
@@ -639,13 +657,12 @@ export function WorkflowRunFeed({
           </div>
         ))}
         {withoutSteps ? null : (
-          <div className="mt-4 flex flex-col gap-4 @2xl/feed:flex-row @2xl/feed:items-start">
+          <div className="mt-2 flex flex-col gap-4 @2xl/feed:flex-row @2xl/feed:items-start">
             <WorkflowTimeline
               environmentId={environmentId}
               rows={feed}
               node={node}
               nowMs={nowMs}
-              // Only a step someone picked is marked; what the panel follows on its own is not.
               focus={picked !== null && keys.has(picked) ? picked : null}
               current={shown}
               onPick={pick}
@@ -716,7 +733,7 @@ const RING: Record<StepTone, string> = {
   working: "stroke-info",
   input: "stroke-warning",
   quiet: "stroke-muted-foreground/60",
-  done: "stroke-muted-foreground/45",
+  done: "stroke-success/80",
   failed: "stroke-destructive",
   ended: "stroke-muted-foreground/60",
 };
@@ -754,7 +771,7 @@ function StepMark({
           )}
         />
       ) : null}
-      <svg viewBox="0 0 20 20" className="size-5 overflow-visible">
+      <svg viewBox="0 0 20 20" className="size-4 overflow-visible">
         <circle
           cx="10"
           cy="10"
@@ -784,10 +801,7 @@ function StepMark({
             strokeDasharray="12"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className={cn(
-              "stroke-muted-foreground",
-              draw ? "motion-safe:animate-check-draw" : null,
-            )}
+            className={cn("stroke-success", draw ? "motion-safe:animate-check-draw" : null)}
           />
         ) : tone === "failed" ? (
           <path
@@ -855,10 +869,10 @@ function TimelineRow({
   return (
     <button
       type="button"
-      aria-current={selected}
+      aria-current={selected || current}
       className={cn(
         "group/row relative flex w-full min-w-0 cursor-pointer items-center gap-2.5 pe-2 text-left",
-        sub ? "py-1 ps-1" : "py-1.5",
+        sub ? "py-1.5 ps-1" : "py-2.5",
         enters ? "motion-safe:animate-step-in" : null,
       )}
       onClick={onPick}
@@ -869,7 +883,7 @@ function TimelineRow({
         className={cn(
           "pointer-events-none absolute inset-y-0 end-0 rounded-lg",
           "start-6",
-          selected ? "bg-accent/80" : "group-hover/row:bg-accent/50",
+          selected || current ? "bg-foreground/7" : "group-hover/row:bg-foreground/4",
         )}
       />
       {sub ? (
@@ -894,7 +908,12 @@ function TimelineRow({
       )}
       {/* Read left to right: the step, then what came of it. The name keeps its room. */}
       <span className="relative flex min-w-0 flex-1 items-baseline gap-2">
-        <span className="flex max-w-[60%] min-w-0 shrink-0 items-baseline gap-1.5">
+        <span
+          className={cn(
+            "flex min-w-0 items-baseline gap-1.5",
+            (note || aside) && "max-w-[65%] shrink-0",
+          )}
+        >
           {lead === undefined ? null : <span className="self-center">{lead}</span>}
           <span
             className={cn(
@@ -1206,14 +1225,13 @@ function WorkflowTimeline({
       ),
     });
   }
-  // A finished run needs no closing row: the header says so, and the last step is the end.
-  if (end !== null && !completed) {
+  if (end !== null) {
     const endedMs = Date.parse(node.run.endedAt ?? node.run.updatedAt);
     items.push({
       key: "end",
       body: (
         <TimelineRow
-          tone="ended"
+          tone={completed ? "done" : "ended"}
           enters={endedMs > openedAtMs}
           draw={false}
           name={end}
@@ -1469,7 +1487,7 @@ function CardHead({
         {mark === null || mark === undefined ? null : (
           <span className="grid h-6 shrink-0 place-items-center">{mark}</span>
         )}
-        <div className="min-w-0 flex-1 truncate text-base leading-6 font-semibold">{name}</div>
+        <div className="min-w-0 flex-1 text-sm leading-6 font-semibold break-words">{name}</div>
         {action === undefined || action === null ? null : <div className="shrink-0">{action}</div>}
       </div>
       {sub === undefined || sub === null || sub === "" ? null : (
