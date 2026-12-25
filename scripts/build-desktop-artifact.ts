@@ -3900,6 +3900,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
   const path = yield* Path.Path;
   const fs = yield* FileSystem.FileSystem;
   const hostPlatform = yield* HostProcess.Platform;
+  const hostArch = yield* HostProcess.Architecture;
   if (hostPlatform === "linux" && options.platform === "linux") {
     yield* preflightLinuxDesktopBuild(options.arch);
   }
@@ -4420,8 +4421,13 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
   if (options.platform === "linux") {
     yield* validateLinuxPackagedPayload({ stageDistDir, verbose: options.verbose });
   }
-  // x64 builds on arm64 runners; the arm64 check covers the shared JS bundle.
-  if (options.platform === "mac" && options.arch === "arm64" && hostPlatform === "darwin") {
+  // Cross-arch macOS builds cannot load target-only native addons under host Node;
+  // the host-matching macOS build covers the shared JS bundle.
+  if (
+    options.platform === "mac" &&
+    hostPlatform === "darwin" &&
+    (options.arch === hostArch || options.arch === "universal")
+  ) {
     yield* validateMacPackagedPayload({ stageDistDir, verbose: options.verbose });
   }
 
