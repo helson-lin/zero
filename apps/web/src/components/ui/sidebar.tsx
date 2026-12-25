@@ -800,6 +800,7 @@ function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
         "relative flex min-w-0 w-full flex-1 flex-col bg-background surface-grain",
         "[[data-panel-animations=true]_&]:transition-[margin-inline-start] [[data-panel-animations=true]_&]:[transition-duration:var(--panel-animation-duration)] [[data-panel-animations=true]_&]:ease-drawer [[data-sidebar-drag-state]_&]:transition-none!",
         "md:peer-data-[variant=inset]:h-auto! md:peer-data-[variant=inset]:my-2 md:peer-data-[variant=inset]:me-2 md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-2 md:peer-data-[variant=inset]:rounded-(--inset-canvas-radius) md:peer-data-[variant=inset]:border md:peer-data-[variant=inset]:border-border/75 dark:md:peer-data-[variant=inset]:border-white/[0.07] md:peer-data-[variant=inset]:bg-inset-canvas md:peer-data-[variant=inset]:shadow-inset-canvas",
+        "wco:md:peer-data-[variant=inset]:m-0 wco:md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-0 wco:md:peer-data-[variant=inset]:rounded-none wco:md:peer-data-[variant=inset]:border-0 wco:md:peer-data-[variant=inset]:peer-data-[state=expanded]:border-s wco:md:peer-data-[variant=inset]:shadow-none",
         "md:[[data-sidebar-rail-only=true]_&]:m-0! md:[[data-sidebar-rail-only=true]_&]:rounded-none! md:[[data-sidebar-rail-only=true]_&]:border-0! md:[[data-sidebar-rail-only=true]_&]:bg-background! md:[[data-sidebar-rail-only=true]_&]:bg-none! md:[[data-sidebar-rail-only=true]_&]:shadow-none!",
         className,
       )}

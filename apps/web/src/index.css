@@ -187,7 +187,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
 }
 
 @media (width >= 48rem) {
-  [data-slot="sidebar-wrapper"]:not([data-sidebar-rail-only="true"])
+  :root:not(.wco)
+    [data-slot="sidebar-wrapper"]:not([data-sidebar-rail-only="true"])
     [data-variant="inset"]
     ~ [data-slot="sidebar-inset"] {
     --workspace-topbar-height: max(2rem, calc(var(--workspace-window-topbar-height) - 18px));
@@ -2052,6 +2053,10 @@ body {
 
 .electron-windows {
   --desktop-window-right-resize-inset: 6px;
+}
+
+.wco.electron-windows #root {
+  background-color: var(--background);
 }
 
 /* App-chrome grain. Baked into each surface's own background (behind
