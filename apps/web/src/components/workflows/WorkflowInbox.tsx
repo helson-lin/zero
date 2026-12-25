@@ -1,4 +1,4 @@
-import { WORKSPACE_LIST_CARD } from "../WorkspaceListLayout";
+import { WORKSPACE_LIST_CARD, WORKSPACE_LIST_GUTTERS } from "../WorkspaceListLayout";
 import * as Schema from "effect/Schema";
 import { Atom } from "effect/reactivity";
 import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
@@ -1166,7 +1166,7 @@ export function WorkflowInbox({
     />
   );
   const loadingRun = (
-    <p className="p-4 text-xs text-muted-foreground" role="status">
+    <p className={cn("py-4 text-xs text-muted-foreground", WORKSPACE_LIST_GUTTERS)} role="status">
       <T>Loading the run…</T>
     </p>
   );
@@ -1174,22 +1174,24 @@ export function WorkflowInbox({
   return (
     <div
       ref={root}
-      className={
-        framed
-          ? framedCardClass
-          : "flex min-h-0 min-w-0 flex-1 flex-col border-t border-border/60 bg-background"
-      }
+      className={framed ? framedCardClass : "flex min-h-0 min-w-0 flex-1 flex-col bg-background"}
     >
       {problemAlert}
       {standalone && shownTab === null ? (
-        <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-2">
-          <Button size="compact" variant="ghost-muted" onClick={onBackToList}>
+        <div
+          className={cn(
+            WORKSPACE_LIST_GUTTERS,
+            "flex shrink-0 items-center justify-between gap-2 py-1.5",
+          )}
+        >
+          <Button size="compact" variant="ghost-muted" className="-ms-2" onClick={onBackToList}>
             <ArrowLeftIcon aria-hidden />
             <T>Back to the list</T>
           </Button>
           <Button
             size="compact"
             variant="ghost-muted"
+            className="-me-2"
             aria-pressed={!listHidden}
             onClick={() => {
               if (desktop) setHistoryOpen(listHidden);

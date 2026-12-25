@@ -21,7 +21,7 @@ export const PULL_REQUEST_ROW_CLASS =
   "group/pr-row flex w-full items-center gap-2 rounded-md py-1 pr-1 text-left";
 
 export const PULL_REQUEST_PAGE_ROW_CLASS =
-  "min-w-0 flex-1 cursor-pointer px-3 py-2.5 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
+  "min-w-0 flex-1 cursor-pointer rounded-none px-3 py-2 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
 
 export const PULL_REQUEST_ROW_NUMBER_CLASS =
   "shrink-0 font-mono text-xs tabular-nums text-muted-foreground";
@@ -165,8 +165,8 @@ export function WorkspaceTrackerRow({
         {number}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium">{title}</span>
-        <span className="mt-0.5 flex min-w-0 items-center gap-1.5 overflow-hidden text-2xs text-muted-foreground">
+        <span className="block truncate text-sm leading-5 font-medium">{title}</span>
+        <span className="mt-0.5 flex min-w-0 items-center gap-1.5 overflow-hidden text-xs leading-4.5 text-muted-foreground">
           {meta}
           {metaStatus ? (
             <span className="ms-auto flex shrink-0 items-center gap-2 font-medium text-foreground">
@@ -175,7 +175,7 @@ export function WorkspaceTrackerRow({
           ) : null}
         </span>
       </span>
-      <span className="flex shrink-0 items-center gap-2 text-2xs">
+      <span className="flex shrink-0 items-center gap-2 text-xs leading-4.5">
         {status}
         <span className="min-w-9 text-end whitespace-nowrap text-muted-foreground tabular-nums">
           <RelativeTime timestamp={updatedAt} />

@@ -38,7 +38,11 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group"
 import { Kbd } from "../ui/kbd";
 import { ScrollArea } from "../ui/scroll-area";
 import { toastManager } from "../ui/toast";
-import { WORKSPACE_LIST_CONTENT, WORKSPACE_LIST_GUTTERS } from "../WorkspaceListLayout";
+import {
+  WORKSPACE_LIST_CARD,
+  WORKSPACE_LIST_CONTENT,
+  WORKSPACE_LIST_GUTTERS,
+} from "../WorkspaceListLayout";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { RelativeLabel, WorkflowStateWord } from "./WorkflowRunFeed";
@@ -278,7 +282,9 @@ export function WorkflowHome({
   if (!snapshot) {
     return (
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
-        <div className={WORKSPACE_LIST_GUTTERS}>{views}</div>
+        <div className={cn(WORKSPACE_LIST_GUTTERS, "flex shrink-0 items-center py-1.5")}>
+          {views}
+        </div>
         {live.error ? (
           <WorkflowsEmpty title={gt`Could not load workflows`} description={live.error} />
         ) : (
@@ -444,11 +450,11 @@ export function WorkflowHome({
       <div
         className={cn(
           WORKSPACE_LIST_GUTTERS,
-          "flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border/60 max-sm:pb-2",
+          "flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-1.5",
         )}
       >
         {views}
-        <div className="flex min-w-0 flex-[1_1_15rem] items-center justify-end gap-2 py-1.5">
+        <div className="flex min-w-0 flex-[1_1_15rem] items-center justify-end gap-2">
           <div className="min-w-0 flex-1 sm:max-w-48">
             <InputGroup size="sm" className="w-full">
               <InputGroupAddon align="inline-start">
@@ -549,8 +555,13 @@ export function WorkflowHome({
             </div>
           ) : null}
           {activeTab === "workflows" ? (
-            <div className="@2xl/workflow-list:grid @2xl/workflow-list:grid-cols-[minmax(0,1.45fr)_minmax(9rem,1fr)_7rem_minmax(7rem,auto)] @2xl/workflow-list:gap-x-3">
-              <div className="hidden items-center px-2.5 pb-1.5 text-xs text-muted-foreground @2xl/workflow-list:col-span-4 @2xl/workflow-list:grid @2xl/workflow-list:grid-cols-subgrid">
+            <div
+              className={cn(
+                WORKSPACE_LIST_CARD,
+                "@2xl/workflow-list:grid @2xl/workflow-list:grid-cols-[minmax(0,1.45fr)_minmax(9rem,1fr)_7rem_minmax(7rem,auto)] @2xl/workflow-list:gap-x-3",
+              )}
+            >
+              <div className="hidden items-center border-b border-border/60 bg-muted/40 px-3 py-2 text-xs font-medium text-muted-foreground @2xl/workflow-list:col-span-4 @2xl/workflow-list:grid @2xl/workflow-list:grid-cols-subgrid">
                 <span>
                   <T>Workflow</T>
                 </span>
@@ -673,7 +684,7 @@ export function WorkflowHome({
                       <article
                         key={w.name}
                         className={cn(
-                          "group/flow relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 rounded-lg px-2.5 py-2 hover:bg-foreground/4 @2xl/workflow-list:col-span-4 @2xl/workflow-list:grid-cols-subgrid",
+                          "group/flow relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 px-3 py-2 hover:bg-foreground/4 @2xl/workflow-list:col-span-4 @2xl/workflow-list:grid-cols-subgrid",
                           (selected || flashedWorkflow === w.name) && "bg-foreground/7",
                         )}
                       >
@@ -684,7 +695,7 @@ export function WorkflowHome({
                             onClick={() =>
                               displayNode ? showRun(displayNode) : openFile(fileName)
                             }
-                            className="flex min-w-0 flex-1 cursor-pointer flex-col text-start after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+                            className="flex min-w-0 flex-1 cursor-pointer flex-col text-start after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
                           >
                             <span className="flex w-full items-center gap-1.5">
                               <span className="truncate text-sm leading-5 font-medium">
@@ -777,7 +788,7 @@ export function WorkflowHome({
               )}
             </div>
           ) : (
-            <div>
+            <div className={WORKSPACE_LIST_CARD}>
               {filteredHistory.length === 0 ? (
                 <div className="flex flex-col items-center gap-2.5 px-6 py-10 text-center @2xl/workflow-list:col-span-4">
                   <p className="text-sm font-semibold text-foreground">
@@ -822,7 +833,7 @@ export function WorkflowHome({
                       <article
                         key={node.run.runId}
                         className={cn(
-                          "group/run relative flex items-center gap-2 rounded-lg px-2.5 py-2 hover:bg-foreground/4",
+                          "group/run relative flex items-center gap-2 px-3 py-2 hover:bg-foreground/4",
                           restored?.runId === node.run.runId && "bg-foreground/7",
                         )}
                       >
@@ -830,7 +841,7 @@ export function WorkflowHome({
                           type="button"
                           aria-current={restored?.runId === node.run.runId}
                           onClick={() => showRun(node)}
-                          className="flex min-w-0 flex-1 cursor-pointer flex-col text-start after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+                          className="flex min-w-0 flex-1 cursor-pointer flex-col text-start after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
                         >
                           <span className="w-full truncate text-sm leading-5 font-medium">
                             {node.run.title || node.run.workflow}

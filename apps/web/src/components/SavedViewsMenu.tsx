@@ -150,7 +150,7 @@ export function SavedViewsMenu<Preferences extends Stored, Stored, Encoded>({
         <SharedTooltipTrigger
           render={
             <MenuTrigger
-              render={<Button variant={selectedView ? "secondary" : "outline"} />}
+              render={<Button size="sm" variant={selectedView ? "secondary" : "ghost"} />}
               aria-label={savedViewsLabel}
             />
           }

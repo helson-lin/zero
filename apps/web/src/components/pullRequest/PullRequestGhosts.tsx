@@ -19,6 +19,7 @@ import {
 import { useOpenLink } from "~/browser/useOpenLink";
 import { cn } from "~/lib/utils";
 import { RelativeTime } from "~/components/RelativeTime";
+import { WORKSPACE_LIST_CARD } from "../WorkspaceListLayout";
 
 import { Button, InlineButton } from "../ui/button";
 import { MiddleTruncate } from "../ui/middle-truncate";
@@ -60,23 +61,25 @@ export function PullRequestListGhost({ rows = 7, caption }: { rows?: number; cap
       {caption ? (
         <p className="px-3 pb-1 text-xs font-medium text-muted-foreground">{caption}</p>
       ) : null}
-      <div className="motion-safe:animate-skeleton space-y-0.5">
-        {Array.from({ length: rows }, (_, index) => (
-          <div
-            key={index}
-            className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-3 py-2.5"
-          >
-            <GhostBar className="size-4 rounded-full" />
-            <div className="min-w-0 space-y-1.5">
-              <GhostBar className={cn("h-4", TITLE_WIDTHS[index % TITLE_WIDTHS.length])} />
-              <GhostBar className={cn("h-3.5", META_WIDTHS[index % META_WIDTHS.length])} />
+      <div className={WORKSPACE_LIST_CARD}>
+        <div className="motion-safe:animate-skeleton divide-y divide-dashed divide-border/65">
+          {Array.from({ length: rows }, (_, index) => (
+            <div
+              key={index}
+              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 py-2"
+            >
+              <GhostBar className="size-4 rounded-full" />
+              <div className="min-w-0 space-y-1.5">
+                <GhostBar className={cn("h-4", TITLE_WIDTHS[index % TITLE_WIDTHS.length])} />
+                <GhostBar className={cn("h-3.5", META_WIDTHS[index % META_WIDTHS.length])} />
+              </div>
+              <div className="flex flex-col items-end gap-1.5">
+                <GhostBar className="w-12" />
+                <GhostBar className="w-16" />
+              </div>
             </div>
-            <div className="flex flex-col items-end gap-1.5">
-              <GhostBar className="w-12" />
-              <GhostBar className="w-16" />
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );

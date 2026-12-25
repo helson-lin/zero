@@ -17,6 +17,7 @@ import { PlusIcon } from "~/lib/appIcons";
 import { lazy, Suspense, useRef, useState, type MouseEvent } from "react";
 
 import { isElectron } from "~/env";
+import { cn } from "~/lib/utils";
 import { type FileContextMenuAction, useFileContextMenu } from "../../fileContextMenu";
 import { workspaceAreaProps } from "../../lib/workspaceFocus";
 import { readLocalApi } from "../../localApi";
@@ -40,7 +41,11 @@ import {
   WorkspaceBreadcrumbText,
 } from "../WorkspaceBreadcrumb";
 import { WorkspacePageHeader } from "../WorkspacePageHeader";
-import { WORKSPACE_LIST_GUTTERS, WORKSPACE_LIST_HEADER } from "../WorkspaceListLayout";
+import {
+  WORKSPACE_LIST_GUTTERS,
+  WORKSPACE_LIST_HEADER,
+  WorkspaceListTabs,
+} from "../WorkspaceListLayout";
 import { WorkflowsEmpty } from "./WorkflowsEmpty";
 import { WorkflowInbox } from "./WorkflowInbox";
 import {
@@ -343,55 +348,56 @@ export function WorkflowsPage() {
 
   const [selection, setSelection] = useState<WorkflowListSelection | null>(null);
   const previous = selection?.environmentId === environmentId ? selection : null;
+  const activeView = editingList
+    ? "definitions"
+    : queueList
+      ? "queue"
+      : historyTab
+        ? "history"
+        : "workflows";
   const viewOptions = [
-    { view: "workflows", label: <T>My workflows</T>, count: totalWorkflows, active: workflowsTab },
-    { view: "history", label: <T>Run history</T>, count: historyCount, active: historyTab },
+    { view: "workflows", label: <T>My workflows</T>, count: totalWorkflows },
+    { view: "history", label: <T>Run history</T>, count: historyCount },
     {
       view: "queue",
       label: (
         <T context="workflow runs that wait on the user, worked through one by one">Needs you</T>
       ),
       count: pendingCount,
-      active: queueList,
     },
     {
       view: "definitions",
       label: <T context="workflow definition files">Definitions</T>,
       count: definitionsCount,
-      active: editingList,
     },
   ] as const;
   const views = (
-    <nav
-      aria-label={gt`Workflow views`}
-      className="flex min-w-0 items-center gap-4 overflow-x-auto [scrollbar-width:none] sm:gap-5"
-    >
-      {viewOptions.map(({ view, label, count, active }) => (
-        <button
-          type="button"
-          key={view}
-          aria-current={active ? "page" : undefined}
-          className="flex h-11 shrink-0 cursor-pointer items-center gap-1.5 border-b-2 border-transparent pt-0.5 text-xs sm:text-sm whitespace-nowrap text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none aria-[current=page]:border-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"
-          onClick={() => {
-            if (active) return;
-            setSelection(null);
-            if (view === "definitions") openDefinitions(null);
-            else go(view === "workflows" ? env : { ...env, view });
-          }}
-        >
-          {label}
-          <span
-            className={
-              view === "queue" && count > 0
-                ? "text-xs text-warning-foreground tabular-nums"
-                : "hidden text-xs font-normal text-muted-foreground tabular-nums sm:inline"
-            }
-          >
-            {count}
-          </span>
-        </button>
-      ))}
-    </nav>
+    <WorkspaceListTabs
+      label={gt`Workflow views`}
+      value={activeView}
+      options={viewOptions.map(({ view, label, count }) => ({
+        value: view,
+        label: (
+          <>
+            {label}
+            <span
+              className={
+                view === "queue" && count > 0
+                  ? "text-xs text-warning-foreground tabular-nums"
+                  : "hidden text-xs font-normal text-muted-foreground tabular-nums sm:inline"
+              }
+            >
+              {count}
+            </span>
+          </>
+        ),
+      }))}
+      onChange={(view) => {
+        setSelection(null);
+        if (view === "definitions") openDefinitions(null);
+        else go(view === "workflows" ? env : { ...env, view });
+      }}
+    />
   );
   const returnToList = () =>
     select(previous?.tab === "history" ? { ...env, view: "history" } : env);
@@ -579,7 +585,9 @@ export function WorkflowsPage() {
             </div>
           </WorkspacePageHeader>
           {isLevel1 && (queueList || editingList) ? (
-            <div className={WORKSPACE_LIST_GUTTERS}>{views}</div>
+            <div className={cn(WORKSPACE_LIST_GUTTERS, "flex shrink-0 items-center py-1.5")}>
+              {views}
+            </div>
           ) : null}
           {editing && fileEnvironmentId !== null ? (
             <Suspense
@@ -659,7 +667,7 @@ export function WorkflowsPage() {
             <div
               className={
                 queueList
-                  ? "flex min-h-0 flex-1 flex-col pt-4 pb-6 pl-(--workspace-gutter-start) pr-(--workspace-gutter-end)"
+                  ? "flex min-h-0 flex-1 flex-col pt-2.5 pb-6 pl-(--workspace-gutter-start) pr-(--workspace-gutter-end)"
                   : "flex min-h-0 flex-1 flex-col"
               }
             >

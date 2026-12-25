@@ -1521,7 +1521,6 @@ export function PullRequestsPage() {
   const columnProps = {
     refreshing,
     onRefresh: () => void refreshFromHost(),
-    searchValue: search.q ?? "",
     resultCount: listData === null && shownCount === 0 ? undefined : shownCount,
     involvement: search.involvement,
     state: search.state,

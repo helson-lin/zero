@@ -48,7 +48,7 @@ function IssueRowImpl({
   return (
     <div
       className={cn(
-        "flex items-center [content-visibility:auto] [contain-intrinsic-block-size:56.5px]",
+        "flex items-center [content-visibility:auto] [contain-intrinsic-block-size:52px]",
         // The browser anchors scrolling on the selected row; a write that moves it to the top
         // would drag the list there with it.
         selected
@@ -56,7 +56,7 @@ function IssueRowImpl({
               WORKSPACE_LIST_SELECTED_ROW,
               "[overflow-anchor:none] forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2",
             )
-          : "hover:bg-accent/60",
+          : "hover:bg-foreground/4",
       )}
     >
       <button

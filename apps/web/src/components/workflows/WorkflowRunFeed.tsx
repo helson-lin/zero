@@ -62,6 +62,7 @@ import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { stackedThreadToast, toastManager } from "../ui/toast";
+import { WORKSPACE_LIST_GUTTERS } from "../WorkspaceListLayout";
 import {
   buildWorkflowFeed,
   buildWorkflowTimeline,
@@ -534,7 +535,7 @@ export function WorkflowRunFeed({
     <AnswerDrafts.Provider value={answerDrafts}>
       <article
         aria-label={run.title}
-        className="mx-auto flex w-full min-w-0 max-w-6xl flex-col px-4 pt-4 pb-10 @2xl/feed:px-6"
+        className={cn("flex w-full min-w-0 flex-col pt-3 pb-10", WORKSPACE_LIST_GUTTERS)}
       >
         <header className="space-y-1 pb-3">
           {context}
@@ -657,7 +658,7 @@ export function WorkflowRunFeed({
           </div>
         ))}
         {withoutSteps ? null : (
-          <div className="mt-2 flex flex-col gap-4 @2xl/feed:flex-row @2xl/feed:items-start">
+          <div className="mt-2 flex flex-col gap-5 @2xl/feed:flex-row @2xl/feed:items-start">
             <WorkflowTimeline
               environmentId={environmentId}
               rows={feed}
@@ -674,7 +675,7 @@ export function WorkflowRunFeed({
             <section
               ref={panel}
               aria-label={gt`What happened`}
-              className="min-w-0 flex-1 border-t border-border/45 pt-4 @2xl/feed:sticky @2xl/feed:top-4 @2xl/feed:self-stretch @2xl/feed:border-t-0 @2xl/feed:border-s @2xl/feed:border-border/45 @2xl/feed:ps-6 @2xl/feed:pt-1"
+              className="min-w-0 flex-1 border-t border-dashed border-border pt-4 @2xl/feed:sticky @2xl/feed:top-4 @2xl/feed:self-stretch @2xl/feed:border-t-0 @2xl/feed:border-s @2xl/feed:border-dashed @2xl/feed:border-border @2xl/feed:ps-5 @2xl/feed:pt-2"
             >
               {shownBeat !== undefined ? (
                 // Keyed by the step: a reason typed for one question must not follow to the next.
@@ -1863,7 +1864,7 @@ function WorkflowAgentCard({
       ) : null}
       {summary.said === null ? null : (
         // Set off from the head, so headings in the reply read as the agent's, not the page's.
-        <div className="mt-3 border-t border-border/60 pt-3">
+        <div className="mt-3 border-t border-dashed border-border/75 pt-3">
           <ChatMarkdown
             text={start !== null && !all ? start : summary.said}
             cwd={undefined}
