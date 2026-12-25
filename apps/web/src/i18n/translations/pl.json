@@ -10664,7 +10664,9 @@
   "5c40f1cc9782862d": "Kliknij, aby pokazać konto",
   "e8077c880effb48e": "Kliknij, aby ukryć konto",
   "6df4c22a9ae17336": "Zarządzaj użyciem",
-  "fcb6a01e226b4e92": [["year"], " · ", ["title"], " · Kliknij, aby zmienić"],
+  "366e97710a968757": [["year"], " · ", ["title"], " · Kliknij dwukrotnie, aby zmienić"],
+  "edb52389a904c11c": "Poprzednia pocztówka",
+  "a91b4af2cc1d638b": "Następna pocztówka",
   "afdcf9a76edcdcff": [["additions"], " dodanych, ", ["deletions"], " usuniętych"],
   "4c363d865e9f082e": "Wybierz projekt",
   "348af08b0abfeedd": "Dodaj projekt",
@@ -23853,7 +23855,7 @@
       "v": "v"
     }
   ],
-  "6cab24f51bed3e5d": [
+  "209b5e9d5815f9f1": [
     "rozpoczęto",
     " ",
     {
@@ -23977,6 +23979,7 @@
   "97c2f81dfd3f97c7": "Workflowy są wyłączone",
   "6b3d4937bd201f1a": "Brak połączonego środowiska",
   "1f4cbbe2dbf718ea": "Połącz środowisko, aby zobaczyć jego uruchomienia workflowów.",
+  "97574b07bd67579b": "Moje workflowy",
   "2d6107cb78382d08": "Workflowy",
   "16f7df687349b399": "Definicje",
   "bf25ea7a59cfa33d": "Potrzebuje Ciebie",
@@ -25466,6 +25469,7 @@
   "8ce52bc1240d511e": "Zaktualizowano harmonogram",
   "3cd5db79e3ef91e2": [["name"], ": ", ["schedule"]],
   "2d126a1e5eb5ed5c": "Wszystkie",
+  "f756f59e7851e007": "Wyzwalanie zdarzeniem",
   "ac1692d4e10cc055": "Zaplanowane",
   "1d0538ab1ea728d5": "Ręczne",
   "2a1b4ce1f4f38bad": "Wymagają uwagi",
@@ -25473,39 +25477,16 @@
   "e3dd0f32665ebc39": "Wymagają uwagi",
   "d0e2f93dcbd9b262": "W toku",
   "11077d08228c0567": "Zakończone",
-  "f88587149b1a919a": "Oczekujące zatwierdzenia i zadania do przejrzenia",
-  "14915608d42de0df": [
-    [
-      "count",
-      "plural",
-      {
-        "one": "1 uruchomienie workflowu wymaga Twojej uwagi",
-        "few": [["count"], " uruchomienia workflowu wymagają Twojej uwagi"],
-        "many": [["count"], " uruchomień workflowu wymaga Twojej uwagi"],
-        "other": [["count"], " uruchomienia workflowu wymaga Twojej uwagi"]
-      }
-    ]
-  ],
   "1165e8fad8e3e91d": "Szukaj workflowów",
   "5bacdcb0ddfb9c50": "Szukaj w historii uruchomień",
-  "25de50b9b3a895eb": "Szukaj nazwy, harmonogramu lub statusu…",
-  "a342d427e2582558": "Szukaj uruchomienia, workflowu lub statusu…",
   "c8472a7eda17f71c": "Szybkie filtry",
   "4dac1f59ff4e2b89": "Gotowy do uruchomienia na żądanie",
   "e55fd8b022f9e001": "Oczekuje na pierwsze zaplanowane uruchomienie",
-  "824ce6d82e91b64a": ["v", ["version"]],
   "678419f720a080d4": ["Edytuj harmonogram dla ", ["name"], ": ", ["schedule"]],
   "ea8ffb3231be1db1": [["title"], " · ", ["status"]],
   "93a78c8e3616c66d": ["Otwórz definicję ", ["name"]],
   "eb3bbb778e1f929e": "Wczytywanie workflowów…",
   "ec92d79f1c134bdc": "Problem z definicją workflowu",
-  "80f9d8b645e22010": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " czeka na Twoją decyzję"
-  ],
   "ed656516c8fa073b": "Starsze wstrzymane lub oczekujące uruchomienia wymagają przejrzenia.",
   "71d9508fc6ca1906": "Przejrzyj",
   "74502ceff6a1ef8d": [
@@ -25526,62 +25507,25 @@
     }
   ],
   "5d1d588012e70b8d": "Workflow",
-  "36e5c74996929451": "Wyzwalacz / harmonogram (kliknij, aby edytować)",
-  "f54a99398b0460d1": "Ostatnie uruchomienia i stan",
-  "8fd76fb760f07d7b": "Akcje",
+  "38c08440d2893d23": "Wyzwalacz",
+  "63c613692136ebe6": "Ostatnie 7 uruchomień",
   "1b3bb1880b200183": "Brak zdefiniowanych workflowów",
   "928e61d7d0469f08": "Utwórz pierwszy workflow z szablonu lub edytuj pliki definicji bezpośrednio, aby uruchamiać zadania agentów według harmonogramu lub na żądanie.",
   "7af41fe4169615ed": "Brak pasujących workflowów",
   "03bf71fd05f7ddf1": "Spróbuj innego wyszukiwania lub zresetuj filtry.",
   "9d67576540538403": "Resetuj filtry",
-  "ddc73ef9b0b25d35": [
-    "Następne: ",
+  "d24803bada989a6e": [
+    "Następne uruchomienie ",
     {
       "i": 1,
       "v": "v"
-    },
-    " (",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    ")"
+    }
   ],
-  "6f6a7677737cc002": "Na żądanie · Wymaga własnych danych",
-  "7fcdb4d7762fad1c": "Na żądanie · Kliknij, aby zaplanować",
-  "fac2f2cb668972e2": "Wyzwalacz zdarzenia · Edytuj w definicji",
-  "92916d8bfa1904b1": "Brak uruchomień",
-  "df20d45c44c1d604": "Odpowiedz",
-  "747b7871bc536b00": "Workflow / Uruchomienie",
-  "d315e005f56ed5a4": "Start i czas trwania",
   "204167c06dc9fb6e": "Status",
   "e3ceb1f71b11b99d": "Brak uruchomień workflowów",
   "91ce483288c93e28": "Brak pasujących uruchomień",
   "66ac738ddc32e243": "Zaplanowane i ręczne uruchomienia pojawią się tutaj po starcie.",
   "3bf49ae66fbf6524": "Spróbuj zmienić frazę lub wybrane filtry.",
-  "c28927a6eeb8d180": [
-    "Harmonogram: ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "4b19bb5fa21c743e": [
-    "Trwa ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "f6ca39380ff7deca": [
-    "Czas trwania ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "9a62beacbbc61b40": "Edytuj harmonogram",
-  "3a374723d809ce08": "Zobacz log",
   "f97cf2305f8913b0": "Uruchomienie ręczne",
   "df0717c400eaf43a": "Nie udało się zapisać harmonogramu",
   "b3f11f03195b5d6b": "Co tydzień",
@@ -25632,7 +25576,6 @@
   "c4591a69f9e9c90b": "Environment",
   "ec677c11b82d92be": "Widoki workflowów",
   "4fbd3406ce57b057": "Historia uruchomień",
-  "97574b07bd67579b": "Moje workflowy",
   "4b2ff14ba70b67d2": [
     [
       "count",

@@ -43,7 +43,7 @@ export function PullRequestCompactFilterMenu<Value extends string>({
         }
         title={iconOnly ? gt`${{ label }}: ${{ value: current.label }}` : undefined}
         render={
-          <Button variant={active ? "secondary" : "outline"} size={iconOnly ? "icon" : "default"} />
+          <Button variant={active ? "secondary" : "ghost"} size={iconOnly ? "icon-sm" : "sm"} />
         }
         className={cn("min-w-0", className)}
       >
@@ -56,6 +56,7 @@ export function PullRequestCompactFilterMenu<Value extends string>({
           </>
         ) : (
           <>
+            {triggerIcon ?? <current.Icon aria-hidden className="size-3.5 shrink-0" />}
             <span className="truncate">{current.label}</span>
             <ChevronDownIcon aria-hidden className="size-3 shrink-0 text-muted-foreground/70" />
           </>

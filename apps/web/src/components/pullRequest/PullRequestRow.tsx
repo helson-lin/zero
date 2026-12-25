@@ -218,13 +218,13 @@ function PullRequestRowImpl({
       data-pull-request-stats-key={statsKey}
       data-pull-request-key={statsKey}
       className={cn(
-        "flex items-center [content-visibility:auto] [contain-intrinsic-block-size:56.5px]",
+        "flex items-center [content-visibility:auto] [contain-intrinsic-block-size:52px]",
         selected
           ? cn(
               WORKSPACE_LIST_SELECTED_ROW,
               "forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2",
             )
-          : "hover:bg-accent/60",
+          : "hover:bg-foreground/4",
       )}
     >
       <button

@@ -9704,7 +9704,9 @@
   "5c40f1cc9782862d": "Clique para revelar a conta",
   "e8077c880effb48e": "Clique para ocultar a conta",
   "6df4c22a9ae17336": "Gerenciar uso",
-  "fcb6a01e226b4e92": [["year"], " · ", ["title"], " · Clique para trocar"],
+  "366e97710a968757": [["year"], " · ", ["title"], " · Clique duas vezes para trocar"],
+  "edb52389a904c11c": "Cartão-postal anterior",
+  "a91b4af2cc1d638b": "Próximo cartão-postal",
   "afdcf9a76edcdcff": [["additions"], " adições, ", ["deletions"], " remoções"],
   "4c363d865e9f082e": "Escolha um projeto",
   "348af08b0abfeedd": "Adicione um projeto",
@@ -22203,7 +22205,7 @@
       "v": "v"
     }
   ],
-  "6cab24f51bed3e5d": [
+  "209b5e9d5815f9f1": [
     "iniciada",
     " ",
     {
@@ -22327,6 +22329,7 @@
   "97c2f81dfd3f97c7": "Os workflows estão desativados",
   "6b3d4937bd201f1a": "Nenhum ambiente conectado",
   "1f4cbbe2dbf718ea": "Conecte um ambiente para ver as execuções de workflow dele.",
+  "97574b07bd67579b": "Meus workflows",
   "2d6107cb78382d08": "Workflows",
   "16f7df687349b399": "Definições",
   "bf25ea7a59cfa33d": "Precisam de você",
@@ -23791,6 +23794,7 @@
   "8ce52bc1240d511e": "Agendamento atualizado",
   "3cd5db79e3ef91e2": [["name"], ": ", ["schedule"]],
   "2d126a1e5eb5ed5c": "Todos",
+  "f756f59e7851e007": "Por evento",
   "ac1692d4e10cc055": "Agendados",
   "1d0538ab1ea728d5": "Manual",
   "2a1b4ce1f4f38bad": "Precisam de você",
@@ -23798,37 +23802,16 @@
   "e3dd0f32665ebc39": "Precisam de você",
   "d0e2f93dcbd9b262": "Em execução",
   "11077d08228c0567": "Concluídas",
-  "f88587149b1a919a": "Aprovações pendentes e itens de atenção",
-  "14915608d42de0df": [
-    [
-      "count",
-      "plural",
-      {
-        "one": "1 execução precisa da sua atenção",
-        "other": [["count"], " execuções precisam da sua atenção"]
-      }
-    ]
-  ],
   "1165e8fad8e3e91d": "Buscar workflows",
   "5bacdcb0ddfb9c50": "Buscar histórico de execuções",
-  "25de50b9b3a895eb": "Buscar nome, agendamento ou status…",
-  "a342d427e2582558": "Buscar execução, workflow ou status…",
   "c8472a7eda17f71c": "Filtros rápidos",
   "4dac1f59ff4e2b89": "Pronto para executar sob demanda",
   "e55fd8b022f9e001": "Aguardando a primeira execução agendada",
-  "824ce6d82e91b64a": ["v", ["version"]],
   "678419f720a080d4": ["Editar agendamento de ", ["name"], ": ", ["schedule"]],
   "ea8ffb3231be1db1": [["title"], " · ", ["status"]],
   "93a78c8e3616c66d": ["Abrir definição de ", ["name"]],
   "eb3bbb778e1f929e": "Carregando workflows…",
   "ec92d79f1c134bdc": "Problema na definição do workflow",
-  "80f9d8b645e22010": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " aguarda sua resposta"
-  ],
   "ed656516c8fa073b": "Execuções pausadas ou aguardando precisam da sua revisão na fila.",
   "71d9508fc6ca1906": "Revisar agora",
   "74502ceff6a1ef8d": [
@@ -23849,62 +23832,25 @@
     }
   ],
   "5d1d588012e70b8d": "Workflow",
-  "36e5c74996929451": "Gatilho / agendamento (clique para editar)",
-  "f54a99398b0460d1": "Execuções recentes e status",
-  "8fd76fb760f07d7b": "Ações",
+  "38c08440d2893d23": "Gatilho",
+  "63c613692136ebe6": "Últimas 7 execuções",
   "1b3bb1880b200183": "Nenhum workflow definido ainda",
   "928e61d7d0469f08": "Crie seu primeiro workflow a partir de um modelo ou edite os arquivos de definição diretamente para executar tarefas de agentes por agendamento ou sob demanda.",
   "7af41fe4169615ed": "Nenhum workflow encontrado",
   "03bf71fd05f7ddf1": "Tente outro termo de busca ou limpe os filtros.",
   "9d67576540538403": "Limpar filtros",
-  "ddc73ef9b0b25d35": [
-    "Próxima: ",
+  "d24803bada989a6e": [
+    "Próxima execução ",
     {
       "i": 1,
       "v": "v"
-    },
-    " (",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    ")"
+    }
   ],
-  "6f6a7677737cc002": "Sob demanda · Requer entrada personalizada",
-  "7fcdb4d7762fad1c": "Sob demanda · Clique para agendar",
-  "fac2f2cb668972e2": "Gatilho por evento · Editar na definição",
-  "92916d8bfa1904b1": "Nenhuma execução ainda",
-  "df20d45c44c1d604": "Responder",
-  "747b7871bc536b00": "Workflow / Execução",
-  "d315e005f56ed5a4": "Início e duração",
   "204167c06dc9fb6e": "Status",
   "e3ceb1f71b11b99d": "Nenhuma execução ainda",
   "91ce483288c93e28": "Nenhuma execução encontrada",
   "66ac738ddc32e243": "Execuções agendadas ou manuais aparecerão aqui assim que iniciarem.",
   "3bf49ae66fbf6524": "Tente ajustar a busca ou os filtros.",
-  "c28927a6eeb8d180": [
-    "Agendamento: ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "4b19bb5fa21c743e": [
-    "Executando ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "f6ca39380ff7deca": [
-    "Duração ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "9a62beacbbc61b40": "Editar agendamento",
-  "3a374723d809ce08": "Ver registro",
   "f97cf2305f8913b0": "Disparo manual",
   "df0717c400eaf43a": "Não foi possível salvar o agendamento",
   "b3f11f03195b5d6b": "Semanal",
@@ -23955,7 +23901,6 @@
   "c4591a69f9e9c90b": "Environment",
   "ec677c11b82d92be": "Visualizações de workflow",
   "4fbd3406ce57b057": "Histórico",
-  "97574b07bd67579b": "Meus workflows",
   "4b2ff14ba70b67d2": [
     [
       "count",

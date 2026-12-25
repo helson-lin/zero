@@ -21,15 +21,17 @@ import {
   SearchIcon,
   TagIcon,
   UserRoundIcon,
+  XIcon,
 } from "~/lib/appIcons";
 import { msg, T, useGT, useMessages, plural, part } from "gt-react";
-import { type ElementType, useState } from "react";
+import { type ElementType, useRef, useState } from "react";
 
 import { getSourceControlPresentationForKind } from "~/sourceControlPresentation";
 import { useDebouncedValue } from "~/state/queries";
 import { type EnvironmentQueryTarget, usePullRequestFilterOptions } from "~/state/pullRequests";
 import { ProjectFavicon, type ProjectFaviconProject } from "../ProjectFavicon";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
+import { Kbd } from "../ui/kbd";
 import { Button } from "../ui/button";
 
 import {
@@ -116,20 +118,24 @@ export function PullRequestSearchInput({
   /** Returns true when it acted on the value instead of searching it, which empties the field. */
   onSubmit: (value: string) => boolean | void;
 }) {
+  const gt = useGT();
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
+  const displayValue = draft ?? value;
   const submit = (next: string) => {
     if (onSubmit(next) === true) setDraft("");
   };
   return (
-    <InputGroup size="sm" className="min-w-0 flex-1">
-      <InputGroupAddon>
+    <InputGroup size="sm" className="w-full">
+      <InputGroupAddon align="inline-start">
         {busy ? <Spinner aria-hidden /> : <SearchIcon aria-hidden />}
       </InputGroupAddon>
       {/* Native search inputs clear on Escape even during IME composition. */}
       <InputGroupInput
+        ref={inputRef}
         type="text"
         role="searchbox"
-        value={draft ?? value}
+        value={displayValue}
         onFocus={() => setDraft(value)}
         onBlur={() => setDraft(null)}
         onChange={(event) => {
@@ -154,6 +160,25 @@ export function PullRequestSearchInput({
         placeholder={placeholder}
         aria-label={label}
       />
+      <InputGroupAddon align="inline-end">
+        {displayValue === "" ? (
+          <Kbd className="hidden sm:inline-flex">/</Kbd>
+        ) : (
+          <Button
+            size="icon-micro"
+            variant="ghost-muted"
+            aria-label={gt`Clear search`}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => {
+              setDraft("");
+              onChange("");
+              inputRef.current?.focus();
+            }}
+          >
+            <XIcon />
+          </Button>
+        )}
+      </InputGroupAddon>
     </InputGroup>
   );
 }
@@ -636,15 +661,13 @@ export function PullRequestFiltersMenu({
   ];
   return (
     <Menu onOpenChange={onOpenChange}>
-      <MenuTrigger render={<Button variant={filterCount > 0 ? "secondary" : "outline"} />}>
+      <MenuTrigger render={<Button size="sm" variant={filterCount > 0 ? "secondary" : "ghost"} />}>
         <ListFilterIcon />
         <span>
           <T>Filters</T>
         </span>
         {filterCount > 0 ? (
-          <span className="rounded-full bg-muted px-1.5 text-2xs font-medium text-foreground tabular-nums">
-            {filterCount}
-          </span>
+          <span className="text-xs font-medium text-foreground tabular-nums">{filterCount}</span>
         ) : null}
       </MenuTrigger>
       <MenuPopup align="end" side="bottom">

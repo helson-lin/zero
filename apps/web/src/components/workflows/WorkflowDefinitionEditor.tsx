@@ -531,12 +531,12 @@ export default function WorkflowDefinitionEditor({
                 </T>
               </p>
             ) : (
-              <ul className={`${WORKSPACE_LIST_CARD} divide-y divide-border/50`}>
+              <ul className={`${WORKSPACE_LIST_CARD} divide-y divide-dashed divide-border/65`}>
                 {files.map((candidate) => (
                   <li key={candidate.name}>
                     <button
                       type="button"
-                      className="flex w-full cursor-pointer items-center gap-3 px-3.5 py-3 text-start transition-colors hover:bg-accent/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                      className="flex w-full cursor-pointer items-center gap-3 px-3.5 py-3 text-start transition-colors hover:bg-foreground/4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                       onClick={() => open(candidate.name)}
                     >
                       <FileCode2Icon className="size-4 shrink-0 text-muted-foreground" />

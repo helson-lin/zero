@@ -1,8 +1,15 @@
 import { create } from "zustand";
 
-const postcards = ["balloon", "train", "gramophone", "plane", "moon", "computer"] as const;
+export const DRAFT_POSTCARDS = [
+  "balloon",
+  "train",
+  "gramophone",
+  "plane",
+  "moon",
+  "computer",
+] as const;
 
-export type DraftPostcardId = (typeof postcards)[number];
+export type DraftPostcardId = (typeof DRAFT_POSTCARDS)[number];
 
 export const DRAFT_POSTCARD_YEARS: Record<DraftPostcardId, string> = {
   balloon: "1783",
@@ -14,12 +21,20 @@ export const DRAFT_POSTCARD_YEARS: Record<DraftPostcardId, string> = {
 };
 
 function pickPostcard(previous?: DraftPostcardId): DraftPostcardId {
-  const choices = postcards.filter((name) => name !== previous);
-  return choices[Math.floor(Math.random() * choices.length)] ?? postcards[0];
+  const choices = DRAFT_POSTCARDS.filter((name) => name !== previous);
+  return choices[Math.floor(Math.random() * choices.length)] ?? DRAFT_POSTCARDS[0];
 }
 
 export const useDraftPostcard = create<DraftPostcardId>(() => pickPostcard());
 
 export function shuffleDraftPostcard() {
   useDraftPostcard.setState(pickPostcard);
+}
+
+export function stepDraftPostcard(delta: 1 | -1) {
+  useDraftPostcard.setState((current) => {
+    const index = DRAFT_POSTCARDS.indexOf(current);
+    const nextIndex = (index + delta + DRAFT_POSTCARDS.length) % DRAFT_POSTCARDS.length;
+    return DRAFT_POSTCARDS[nextIndex] ?? DRAFT_POSTCARDS[0];
+  });
 }

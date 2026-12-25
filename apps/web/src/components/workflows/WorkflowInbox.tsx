@@ -1,4 +1,4 @@
-import { WORKSPACE_LIST_CARD } from "../WorkspaceListLayout";
+import { WORKSPACE_LIST_CARD, WORKSPACE_LIST_GUTTERS } from "../WorkspaceListLayout";
 import * as Schema from "effect/Schema";
 import { Atom } from "effect/reactivity";
 import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
@@ -35,6 +35,7 @@ import {
   CheckIcon,
   CircleDotIcon,
   ExternalLinkIcon,
+  HistoryIcon,
   Maximize2Icon,
   PanelsTopLeftIcon,
   SearchIcon,
@@ -224,6 +225,7 @@ export function WorkflowInbox({
   onCloseRunDetail,
   onOpenRun,
   onPickRun,
+  onBackToList,
   shownTab,
   onOpenReference,
   onCloseLinked,
@@ -243,7 +245,8 @@ export function WorkflowInbox({
   /** Shows another run, such as the one a run was started by. */
   readonly onOpenRun: (runId: string) => void;
   /** Reports the picked row's run label when the user selects another run in the list. */
-  readonly onPickRun?: ((label: string | null) => void) | undefined;
+  readonly onPickRun?: ((label: string | null, runId: string | null) => void) | undefined;
+  readonly onBackToList?: (() => void) | undefined;
   /** The linked item shown in place of the detail, or null while the detail shows. */
   readonly shownTab: WorkflowPaneTab | null;
   /** Shows a linked issue, pull request or thread in the app's own view, in place of the detail. */
@@ -258,7 +261,10 @@ export function WorkflowInbox({
   readonly onOpenDefinitions: () => void;
 }) {
   const gt = useGT();
-  const wide = useMediaQuery("lg");
+  const desktop = useMediaQuery("lg");
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const standalone = scope === "all" && selectedRunId !== null && onBackToList !== undefined;
+  const wide = desktop && (!standalone || historyOpen);
   const live = useEnvironmentQuery(serverEnvironment.workflowsLive({ environmentId, input: {} }));
   const canAnswer = useAtomValue(
     serverEnvironment.answerWorkflowQuestion.permissionAtom(environmentId),
@@ -438,6 +444,7 @@ export function WorkflowInbox({
   if (shownRow !== null && (picked === null || (named !== null && picked.key !== shownRow.key))) {
     setPicked(shownRow);
   }
+  const listHidden = !wide && reading && (selected !== null || namedMissing || shownTab !== null);
   const ask = selected?.ask ?? null;
   const deciding = askOpen(ask);
   // The run shows as the detail of a row that asks nothing, or in place of the question.
@@ -530,6 +537,7 @@ export function WorkflowInbox({
   // On a narrow screen the list is hidden while the detail shows: it is shown first, then focused.
   const backToList = () => {
     if (wide || !reading) return focusList();
+    if (desktop) setHistoryOpen(true);
     setReading(false);
     refocusUnderLinked.current = listbox.current;
   };
@@ -664,6 +672,7 @@ export function WorkflowInbox({
     if (key !== null) setReading(true);
     onPickRun?.(
       row === null ? null : row.run?.title || row.run?.workflow || row.ask?.view.title || row.runId,
+      row?.runId ?? null,
     );
   };
 
@@ -878,7 +887,11 @@ export function WorkflowInbox({
         return;
       case "/":
         event.preventDefault();
-        filterInput.current?.focus();
+        if (listHidden) {
+          if (desktop) setHistoryOpen(true);
+          else setReading(false);
+          refocusUnderLinked.current = filterInput.current;
+        } else filterInput.current?.focus();
         return;
       case "Escape":
         if (armed !== null) {
@@ -950,7 +963,6 @@ export function WorkflowInbox({
   // Before LegendList loads, a scroll can move the rendered rows without moving the DOM scroller.
   const listLoaded = useRef(false);
   const scrolledTo = useRef<string | null>(null);
-  const listHidden = !wide && reading && (selected !== null || namedMissing || shownTab !== null);
   const scrollToPick = () => {
     const key = current?.key ?? null;
     // Hidden, the list has no size to scroll in: it scrolls once it shows again.
@@ -1154,7 +1166,7 @@ export function WorkflowInbox({
     />
   );
   const loadingRun = (
-    <p className="p-4 text-xs text-muted-foreground" role="status">
+    <p className={cn("py-4 text-xs text-muted-foreground", WORKSPACE_LIST_GUTTERS)} role="status">
       <T>Loading the run…</T>
     </p>
   );
@@ -1162,20 +1174,43 @@ export function WorkflowInbox({
   return (
     <div
       ref={root}
-      className={
-        framed
-          ? framedCardClass
-          : "flex min-h-0 min-w-0 flex-1 flex-col border-t border-border/60 bg-background"
-      }
+      className={framed ? framedCardClass : "flex min-h-0 min-w-0 flex-1 flex-col bg-background"}
     >
       {problemAlert}
+      {standalone && shownTab === null ? (
+        <div
+          className={cn(
+            WORKSPACE_LIST_GUTTERS,
+            "flex shrink-0 items-center justify-between gap-2 py-1.5",
+          )}
+        >
+          <Button size="compact" variant="ghost-muted" className="-ms-2" onClick={onBackToList}>
+            <ArrowLeftIcon aria-hidden />
+            <T>Back to the list</T>
+          </Button>
+          <Button
+            size="compact"
+            variant="ghost-muted"
+            className="-me-2"
+            aria-pressed={!listHidden}
+            onClick={() => {
+              if (desktop) setHistoryOpen(listHidden);
+              setReading(desktop || !listHidden);
+            }}
+          >
+            <HistoryIcon aria-hidden />
+            <T>Run history</T>
+          </Button>
+        </div>
+      ) : null}
       <div className="flex min-h-0 min-w-0 flex-1">
         <section
           aria-label={allRuns ? gt`Workflow runs` : gt`Questions waiting on you`}
           // An attribute, not a class: focus returns to the list once it is no longer hidden.
           hidden={listHidden}
           className={cn(
-            "flex min-h-0 w-full flex-col lg:w-[272px] lg:shrink-0 lg:border-r lg:border-border/60 xl:w-[300px] 2xl:w-[336px]",
+            "flex min-h-0 w-full flex-col",
+            wide && "w-[272px] shrink-0 border-r border-border/60 xl:w-[300px] 2xl:w-[336px]",
             framed ? "bg-card" : "bg-background",
           )}
         >
@@ -1426,7 +1461,7 @@ export function WorkflowInbox({
                   ? loadingRun
                   : runFeed(
                       runNode,
-                      wide ? null : (
+                      wide || standalone ? null : (
                         <Button
                           size="compact"
                           variant="ghost"
@@ -1461,7 +1496,7 @@ export function WorkflowInbox({
               onOpenLink={openLink}
               keysHere={KEY_AREAS.has(focusArea)}
               viewer={viewer}
-              narrow={!wide}
+              narrow={!wide && !standalone}
               onBack={() => setReading(false)}
               onReason={(value) =>
                 setReasons((current) => setIn(current, ask.key, value === "" ? undefined : value))
@@ -1625,10 +1660,10 @@ function InboxRowItem({
       aria-setsize={count}
       data-inbox-row={row.key}
       className={cn(
-        "group mx-2 my-0.5 flex cursor-pointer flex-col gap-1.5 rounded-lg px-2.5 py-2 text-sm transition-colors",
+        "group mx-2 my-0.5 flex cursor-pointer flex-col gap-1 rounded-lg px-2.5 py-2 text-sm",
         current
-          ? "bg-accent text-foreground group-focus-visible/list:ring-1 group-focus-visible/list:ring-inset group-focus-visible/list:ring-ring forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
-          : "hover:bg-accent/60",
+          ? "bg-foreground/7 text-foreground group-focus-visible/list:ring-1 group-focus-visible/list:ring-inset group-focus-visible/list:ring-ring forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
+          : "hover:bg-foreground/4",
         answered !== null && "text-muted-foreground",
       )}
       onClick={onPick}
@@ -1811,6 +1846,127 @@ function InboxPreview({
   const needsReason = armedChoice?.requireReason === true && reason.trim() === "";
   const locked = answered !== null || closedElsewhere || pending !== null || !canAnswer;
   if (locked && reasonFocused) setReasonFocused(false);
+  const inline = runDetail === null && viewer === null;
+  const decision = (
+    <div className={inline ? "mt-4 max-w-2xl" : "shrink-0 border-t border-border/60 px-5 py-3.5"}>
+      {closedElsewhere ? (
+        <p className="text-sm text-muted-foreground">
+          <T>
+            This question was closed somewhere else, so nothing here can answer it. Press J for the
+            next one.
+          </T>
+        </p>
+      ) : answered !== null ? (
+        <p className="flex items-center gap-2 text-sm">
+          <CheckIcon aria-hidden className="size-4 text-success" />
+          <T>
+            Answered <Var>{answered}</Var>. The run goes on without you.
+          </T>
+        </p>
+      ) : (
+        <>
+          <div className="flex flex-wrap gap-2">
+            {view.choices.map((choice, index) => {
+              const isArmed = choice.value === armed;
+              const isPending = choice.value === pending;
+              return (
+                <button
+                  key={choice.value}
+                  type="button"
+                  disabled={locked}
+                  aria-pressed={isArmed}
+                  onClick={() => onSubmit(choice)}
+                  className={cn(
+                    "flex min-w-0 max-w-full cursor-pointer flex-col items-start gap-0.5 rounded-lg border px-2.5 py-2 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none disabled:cursor-default disabled:opacity-60",
+                    isArmed
+                      ? "border-primary bg-primary/[0.06] ring-1 ring-primary/40"
+                      : "border-border/60 bg-background hover:border-border hover:bg-accent/40",
+                  )}
+                >
+                  <span className="flex w-full items-center gap-2 text-sm font-medium">
+                    <Kbd variant="outline">{index + 1}</Kbd>
+                    <span className="min-w-0 flex-1 break-words">{choice.value}</span>
+                    {isPending ? <Spinner className="size-3.5" /> : null}
+                  </span>
+                  {choice.description === null ? null : (
+                    <span className="line-clamp-2 text-xs text-muted-foreground">
+                      {choice.description}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          <Textarea
+            ref={reasonRef}
+            size="sm"
+            rows={2}
+            className="mt-2"
+            value={reason}
+            dir={textDirection(reason) ?? "auto"}
+            disabled={locked}
+            aria-label={gt`Reason for ${{ title: view.title }}`}
+            placeholder={gt`Reason (r). Goes with whichever answer you pick.`}
+            onFocus={() => setReasonFocused(true)}
+            onBlur={() => setReasonFocused(false)}
+            onChange={(event) => onReason(event.currentTarget.value)}
+          />
+          <div className="mt-2 flex min-h-5 items-center gap-2 text-xs" aria-live="polite">
+            {pending !== null ? (
+              <span className="text-muted-foreground">
+                <T>
+                  Sending <Var>{pending}</Var>…
+                </T>
+              </span>
+            ) : error !== null ? (
+              <span className="text-destructive-foreground">
+                <T>
+                  Not answered: <Var>{error}</Var>. Nothing changed; try again.
+                </T>
+              </span>
+            ) : armedChoice !== null ? (
+              <>
+                <span>
+                  {needsReason ? (
+                    <T>
+                      <Var>{armedChoice.value}</Var> needs a reason. Write it, then press
+                    </T>
+                  ) : (
+                    <T>
+                      Answer <Var>{armedChoice.value}</Var>? Press
+                    </T>
+                  )}
+                </span>
+                <Kbd>
+                  {needsReason || reasonFocused
+                    ? isMacPlatform(navigator.platform)
+                      ? "⌘ Enter"
+                      : "Ctrl Enter"
+                    : "Enter"}
+                </Kbd>
+                <Button size="xs" variant="ghost" onClick={() => onArm(null)}>
+                  <T>Cancel</T>
+                  <Kbd>Esc</Kbd>
+                </Button>
+              </>
+            ) : !canAnswer ? (
+              <span className="text-muted-foreground">
+                <T>You can read this question but not answer it here.</T>
+              </span>
+            ) : (
+              <span className="text-muted-foreground">
+                {keysHere ? (
+                  <T>Pick with a number, then confirm with Enter, or click a choice.</T>
+                ) : (
+                  <T>Click a choice, or press Esc and pick with a number.</T>
+                )}
+              </span>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {/* The run's own header stands in for this one while the run shows; kept mounted so the
@@ -1822,14 +1978,18 @@ function InboxPreview({
           </Button>
         ) : null}
         <div className="min-w-0 flex-1">
-          <h2 className="text-sm leading-5 font-semibold break-words">
+          <h2 className="text-lg leading-6 font-semibold break-words">
             {run?.title ?? view.title}
           </h2>
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-            <span className="rounded-md bg-warning/15 px-1.5 py-0.5 text-2xs font-medium text-warning-foreground">
-              {kindLabel}
+            <span className="font-medium text-warning-foreground">
+              {ask.kind === "" ? (
+                <T context="the workflow run waits on a person">Needs you</T>
+              ) : (
+                kindLabel
+              )}
             </span>
-            <span>{run?.workflow}</span>
+            <span className="break-all">{run?.workflow}</span>
             <span>
               <T>
                 asked{" "}
@@ -1898,135 +2058,23 @@ function InboxPreview({
           focusRing={false}
           inert={viewer !== null || runDetail !== null}
         >
-          <div className="max-w-[72ch] px-5 py-4">
-            <h3 className="text-sm font-medium">{view.title}</h3>
-            {view.body ? (
-              <ChatMarkdown text={view.body} cwd={undefined} className="mt-1.5 text-sm" />
-            ) : null}
-            <Evidence steps={steps} />
+          <div className="@container/decision px-5 py-4">
+            <div className="flex flex-col-reverse gap-4 @2xl/decision:flex-row">
+              <Evidence steps={steps} />
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-medium">{view.title}</h3>
+                {view.body ? (
+                  <ChatMarkdown text={view.body} cwd={undefined} className="mt-1.5 text-sm" />
+                ) : null}
+                {inline ? decision : null}
+              </div>
+            </div>
           </div>
         </ScrollArea>
         {runDetail}
         {viewer}
       </div>
-      <div className="shrink-0 border-t border-border/60 bg-muted/35 px-5 py-3.5 dark:bg-card">
-        {closedElsewhere ? (
-          <p className="text-sm text-muted-foreground">
-            <T>
-              This question was closed somewhere else, so nothing here can answer it. Press J for
-              the next one.
-            </T>
-          </p>
-        ) : answered !== null ? (
-          <p className="flex items-center gap-2 text-sm">
-            <CheckIcon aria-hidden className="size-4 text-success" />
-            <T>
-              Answered <Var>{answered}</Var>. The run goes on without you.
-            </T>
-          </p>
-        ) : (
-          <>
-            <div className="grid gap-2 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
-              {view.choices.map((choice, index) => {
-                const isArmed = choice.value === armed;
-                const isPending = choice.value === pending;
-                return (
-                  <button
-                    key={choice.value}
-                    type="button"
-                    disabled={locked}
-                    aria-pressed={isArmed}
-                    onClick={() => onSubmit(choice)}
-                    className={cn(
-                      "flex cursor-pointer flex-col items-start gap-0.5 rounded-lg border px-2.5 py-2 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none disabled:cursor-default disabled:opacity-60",
-                      isArmed
-                        ? "border-primary bg-primary/[0.06] ring-1 ring-primary/40"
-                        : "border-border/60 bg-background hover:border-border hover:bg-accent/40",
-                    )}
-                  >
-                    <span className="flex w-full items-center gap-2 text-sm font-medium">
-                      <Kbd variant="outline">{index + 1}</Kbd>
-                      <span className="min-w-0 flex-1 truncate">{choice.value}</span>
-                      {isPending ? <Spinner className="size-3.5" /> : null}
-                    </span>
-                    {choice.description === null ? null : (
-                      <span className="line-clamp-2 text-xs text-muted-foreground">
-                        {choice.description}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-            <Textarea
-              ref={reasonRef}
-              size="sm"
-              rows={2}
-              className="mt-2"
-              value={reason}
-              dir={textDirection(reason) ?? "auto"}
-              disabled={locked}
-              aria-label={gt`Reason for ${{ title: view.title }}`}
-              placeholder={gt`Reason (r). Goes with whichever answer you pick.`}
-              onFocus={() => setReasonFocused(true)}
-              onBlur={() => setReasonFocused(false)}
-              onChange={(event) => onReason(event.currentTarget.value)}
-            />
-            <div className="mt-2 flex min-h-5 items-center gap-2 text-xs" aria-live="polite">
-              {pending !== null ? (
-                <span className="text-muted-foreground">
-                  <T>
-                    Sending <Var>{pending}</Var>…
-                  </T>
-                </span>
-              ) : error !== null ? (
-                <span className="text-destructive-foreground">
-                  <T>
-                    Not answered: <Var>{error}</Var>. Nothing changed; try again.
-                  </T>
-                </span>
-              ) : armedChoice !== null ? (
-                <>
-                  <span>
-                    {needsReason ? (
-                      <T>
-                        <Var>{armedChoice.value}</Var> needs a reason. Write it, then press
-                      </T>
-                    ) : (
-                      <T>
-                        Answer <Var>{armedChoice.value}</Var>? Press
-                      </T>
-                    )}
-                  </span>
-                  <Kbd>
-                    {needsReason || reasonFocused
-                      ? isMacPlatform(navigator.platform)
-                        ? "⌘ Enter"
-                        : "Ctrl Enter"
-                      : "Enter"}
-                  </Kbd>
-                  <Button size="xs" variant="ghost" onClick={() => onArm(null)}>
-                    <T>Cancel</T>
-                    <Kbd>Esc</Kbd>
-                  </Button>
-                </>
-              ) : !canAnswer ? (
-                <span className="text-muted-foreground">
-                  <T>You can read this question but not answer it here.</T>
-                </span>
-              ) : (
-                <span className="text-muted-foreground">
-                  {keysHere ? (
-                    <T>Pick with a number, then confirm with Enter, or click a choice.</T>
-                  ) : (
-                    <T>Click a choice, or press Esc and pick with a number.</T>
-                  )}
-                </span>
-              )}
-            </div>
-          </>
-        )}
-      </div>
+      {inline ? null : decision}
     </div>
   );
 }
@@ -2301,16 +2349,20 @@ function Evidence({ steps: all }: { readonly steps: ReadonlyArray<WorkflowStep> 
   const steps = all.filter((step) => step.kind !== "ask");
   if (steps.length === 0) return null;
   return (
-    <section className="mt-4 border-t border-border/40 pt-3">
+    <section className="min-w-0 border-t border-border/50 pt-3 @2xl/decision:w-1/3 @2xl/decision:border-t-0 @2xl/decision:border-e @2xl/decision:pe-4 @2xl/decision:pt-0">
       <h4 className="text-xs font-medium text-muted-foreground">
         <T>What the run did</T>
       </h4>
-      <ul className="mt-1.5 space-y-1 text-xs">
+      <ul className="mt-2 space-y-3 text-xs">
         {steps.map((step) => (
-          <li key={step.name} className="flex min-w-0 gap-2">
+          <li key={step.name} className="flex min-w-0 items-center gap-2">
+            <span
+              aria-hidden
+              className={cn("size-1.5 shrink-0 rounded-full", STEP_DOT_TONE[step.status])}
+            />
             <span
               className={cn(
-                "w-24 shrink-0 truncate font-medium",
+                "max-w-1/2 shrink-0 truncate font-medium",
                 step.status === "failed" && "text-destructive-foreground",
               )}
             >

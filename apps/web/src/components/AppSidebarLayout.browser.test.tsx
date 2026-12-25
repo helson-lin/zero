@@ -4,7 +4,13 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import "~/index.css";
 
 import { render } from "../../test/render";
-import { SidebarFooter, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "./ui/sidebar";
+import {
+  SidebarFooter,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "./ui/sidebar";
 import { __setClientSettingsForTests } from "../hooks/useSettings";
 
 vi.mock(import("../state/server"), async (original) => {
@@ -96,6 +102,103 @@ describe("sidebar toggle shortcut", () => {
     } finally {
       document.documentElement.classList.remove("wco");
       document.documentElement.style.fontSize = previousFontSize;
+    }
+  });
+
+  it("keeps the inset canvas flush and aligns the header with the sidebar toggle under WCO", async () => {
+    await page.viewport(1280, 800);
+    using _platform = vi.spyOn(navigator, "platform", "get").mockReturnValue("Win32");
+    localStorage.removeItem("chat_thread_sidebar_open");
+    document.documentElement.classList.add("wco");
+    const previousTopbarHeight = document.documentElement.style.getPropertyValue(
+      "--workspace-window-topbar-height",
+    );
+    document.documentElement.style.setProperty("--workspace-window-topbar-height", "40px");
+    try {
+      await using screen = await render(
+        <AppSidebarLayout>
+          <SidebarInset>
+            <header data-testid="header" className="h-[var(--workspace-topbar-height)]" />
+          </SidebarInset>
+        </AppSidebarLayout>,
+      );
+
+      const wrapper = screen.container.querySelector<HTMLElement>('[data-slot="sidebar-wrapper"]')!;
+      const inset = screen.container.querySelector<HTMLElement>('[data-slot="sidebar-inset"]')!;
+      const header = screen.container.querySelector<HTMLElement>('[data-testid="header"]')!;
+      const trigger = screen.container.querySelector<HTMLElement>('[data-sidebar="trigger"]')!;
+
+      await vi.waitFor(() => {
+        expect(wrapper.getAttribute("data-sidebar-state")).toBe("expanded");
+        const style = getComputedStyle(inset);
+        expect(style.marginTop).toBe("0px");
+        expect(style.marginRight).toBe("0px");
+        expect(style.marginBottom).toBe("0px");
+        expect(style.marginLeft).toBe("0px");
+        expect(style.borderTopLeftRadius).toBe("0px");
+        expect(style.borderTopWidth).toBe("0px");
+        expect(style.borderRightWidth).toBe("0px");
+        expect(style.borderBottomWidth).toBe("0px");
+        expect(style.borderLeftWidth).toBe("1px");
+        expect(
+          style.boxShadow === "none" ||
+            style.boxShadow
+              .split(/,(?![^(]*\))/)
+              .every((layer) => layer.trim() === "rgba(0, 0, 0, 0) 0px 0px 0px 0px"),
+        ).toBe(true);
+
+        const insetRect = inset.getBoundingClientRect();
+        const headerRect = header.getBoundingClientRect();
+        const triggerRect = trigger.getBoundingClientRect();
+        expect(headerRect.height).toBeCloseTo(40, 1);
+        expect(triggerRect.top + triggerRect.height / 2).toBeCloseTo(
+          headerRect.top + headerRect.height / 2,
+          1,
+        );
+        expect(triggerRect.top).toBeGreaterThanOrEqual(insetRect.top);
+        expect(triggerRect.bottom).toBeLessThanOrEqual(headerRect.bottom);
+      });
+
+      await userEvent.click(trigger);
+
+      await vi.waitFor(() => {
+        expect(wrapper.getAttribute("data-sidebar-state")).toBe("collapsed");
+        const style = getComputedStyle(inset);
+        expect(style.marginLeft).toBe("0px");
+        expect(style.borderLeftWidth).toBe("0px");
+
+        const insetRect = inset.getBoundingClientRect();
+        const headerRect = header.getBoundingClientRect();
+        const triggerRect = trigger.getBoundingClientRect();
+        expect(triggerRect.top + triggerRect.height / 2).toBeCloseTo(
+          headerRect.top + headerRect.height / 2,
+          1,
+        );
+        expect(triggerRect.top).toBeGreaterThanOrEqual(insetRect.top);
+        expect(triggerRect.bottom).toBeLessThanOrEqual(headerRect.bottom);
+      });
+
+      document.documentElement.classList.remove("wco");
+      document.documentElement.style.removeProperty("--workspace-window-topbar-height");
+
+      await vi.waitFor(() => {
+        const style = getComputedStyle(inset);
+        expect(style.marginTop).toBe("8px");
+        expect(style.borderTopWidth).toBe("1px");
+        expect(Number.parseFloat(style.borderTopLeftRadius)).toBeGreaterThan(0);
+        expect(header.getBoundingClientRect().height).toBeCloseTo(34, 1);
+      });
+    } finally {
+      document.documentElement.classList.remove("wco");
+      localStorage.removeItem("chat_thread_sidebar_open");
+      if (previousTopbarHeight) {
+        document.documentElement.style.setProperty(
+          "--workspace-window-topbar-height",
+          previousTopbarHeight,
+        );
+      } else {
+        document.documentElement.style.removeProperty("--workspace-window-topbar-height");
+      }
     }
   });
 });

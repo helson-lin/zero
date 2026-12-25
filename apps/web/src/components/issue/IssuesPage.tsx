@@ -85,15 +85,15 @@ import { WorkspaceBreadcrumb, WorkspaceBreadcrumbItem } from "~/components/Works
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { WorkspacePageHeader } from "~/components/WorkspacePageHeader";
 import {
+  useWorkspaceListSearchShortcut,
   WORKSPACE_LIST_CONTENT,
   WORKSPACE_LIST_HEADER,
   WorkspaceListCount,
   WorkspaceListFilterChips,
   WorkspaceListGroup,
   WorkspaceListGroupingMenu,
-  WorkspaceListScopeBar,
-  WorkspaceListSegments,
-  WorkspaceListToolbar,
+  WorkspaceListSubheader,
+  WorkspaceListTabs,
 } from "~/components/WorkspaceListLayout";
 import { groupWorkspaceRows } from "../workspaceListGrouping";
 import { PanelLayoutControls } from "~/components/chat/PanelLayoutControls";
@@ -284,6 +284,8 @@ export function IssuesPage() {
   const listKey = JSON.stringify(targets);
   const held = holdIssuePages(list.answers, pages, listKey);
   const activeListKey = useRef<string | null>(null);
+  const searchRef = useRef<HTMLDivElement | null>(null);
+  useWorkspaceListSearchShortcut(searchRef, { enabled: true, includeModF: true });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Tracks which listing is mounted when a continuation settles.
   useLayoutEffect(() => {
     activeListKey.current = listKey;
@@ -893,37 +895,38 @@ export function IssuesPage() {
             </div>
           </WorkspacePageHeader>
 
-          <ScrollArea className="min-h-0 flex-1" radius="none" focusRing={false}>
-            <div className={WORKSPACE_LIST_CONTENT}>
-              <WorkspaceListScopeBar>
-                <WorkspaceListSegments
-                  label={gt`Filter by involvement`}
-                  value={search.who}
-                  options={resolveFilterOptions(INVOLVEMENT_TABS, resolve)}
-                  onChange={(who) => updateSearch({ who })}
-                />
-                <WorkspaceListSegments
+          <WorkspaceListSubheader
+            tabs={
+              <WorkspaceListTabs
+                label={gt`Filter by involvement`}
+                value={search.who}
+                options={resolveFilterOptions(INVOLVEMENT_TABS, resolve)}
+                onChange={(who) => updateSearch({ who })}
+              />
+            }
+            search={
+              <PullRequestSearchInput
+                value={search.q ?? ""}
+                label={gt`Search issues`}
+                placeholder={gt`Search issues`}
+                busy={
+                  (search.q ?? "") !== debouncedQuery ||
+                  (debouncedQuery.length > 0 && list.isPending)
+                }
+                onChange={(q) => updateSearch({ q: q || undefined })}
+                onSubmit={(q) => updateSearch({ q: q || undefined })}
+              />
+            }
+            searchRef={searchRef}
+            controls={
+              <>
+                <PullRequestCompactFilterMenu
                   label={gt`Filter by state`}
+                  active={search.status !== "open"}
                   value={search.status}
                   options={resolveFilterOptions(STATE_TABS, resolve)}
                   onChange={(status) => updateSearch({ status })}
                 />
-              </WorkspaceListScopeBar>
-              <WorkspaceListToolbar
-                search={
-                  <PullRequestSearchInput
-                    value={search.q ?? ""}
-                    label={gt`Search issues`}
-                    placeholder={gt`Search issues`}
-                    busy={
-                      (search.q ?? "") !== debouncedQuery ||
-                      (debouncedQuery.length > 0 && list.isPending)
-                    }
-                    onChange={(q) => updateSearch({ q: q || undefined })}
-                    onSubmit={(q) => updateSearch({ q: q || undefined })}
-                  />
-                }
-              >
                 <WorkspaceListGroupingMenu
                   value={grouping}
                   options={["repository", "host", "none"]}
@@ -979,7 +982,12 @@ export function IssuesPage() {
                     onChange={(host) => updateSearch({ host: host || undefined })}
                   />
                 ) : null}
-              </WorkspaceListToolbar>
+              </>
+            }
+          />
+
+          <ScrollArea className="min-h-0 flex-1" radius="none" focusRing={false}>
+            <div className={WORKSPACE_LIST_CONTENT}>
               <WorkspaceListFilterChips
                 filters={[
                   ...[...new Set(search.label)].map((label) => ({

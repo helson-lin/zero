@@ -9734,7 +9734,9 @@
   "5c40f1cc9782862d": "Cliquez pour afficher le compte",
   "e8077c880effb48e": "Cliquez pour masquer le compte",
   "6df4c22a9ae17336": "Gérer l’utilisation",
-  "fcb6a01e226b4e92": [["year"], " · ", ["title"], " · Cliquer pour changer"],
+  "366e97710a968757": [["year"], " · ", ["title"], " · Double-cliquer pour changer"],
+  "edb52389a904c11c": "Carte postale précédente",
+  "a91b4af2cc1d638b": "Carte postale suivante",
   "afdcf9a76edcdcff": [["additions"], " ajouts, ", ["deletions"], " suppressions"],
   "4c363d865e9f082e": "Choisir un projet",
   "348af08b0abfeedd": "Ajouter un projet",
@@ -22302,7 +22304,7 @@
       "v": "v"
     }
   ],
-  "6cab24f51bed3e5d": [
+  "209b5e9d5815f9f1": [
     "démarrée",
     " ",
     {
@@ -22426,6 +22428,7 @@
   "97c2f81dfd3f97c7": "Les workflows sont désactivés",
   "6b3d4937bd201f1a": "Aucun environnement connecté",
   "1f4cbbe2dbf718ea": "Connectez un environnement pour voir ses exécutions de workflow.",
+  "97574b07bd67579b": "Mes workflows",
   "2d6107cb78382d08": "Workflows",
   "16f7df687349b399": "Définitions",
   "bf25ea7a59cfa33d": "Vous attendent",
@@ -23890,6 +23893,7 @@
   "8ce52bc1240d511e": "Planification mise à jour",
   "3cd5db79e3ef91e2": [["name"], " : ", ["schedule"]],
   "2d126a1e5eb5ed5c": "Tous",
+  "f756f59e7851e007": "Sur événement",
   "ac1692d4e10cc055": "Planifiés",
   "1d0538ab1ea728d5": "Manuels",
   "2a1b4ce1f4f38bad": "Vous attendent",
@@ -23897,37 +23901,16 @@
   "e3dd0f32665ebc39": "Vous attendent",
   "d0e2f93dcbd9b262": "En cours",
   "11077d08228c0567": "Terminées",
-  "f88587149b1a919a": "Approbations en attente et éléments à traiter",
-  "14915608d42de0df": [
-    [
-      "count",
-      "plural",
-      {
-        "one": "1 exécution requiert votre attention",
-        "other": [["count"], " exécutions requièrent votre attention"]
-      }
-    ]
-  ],
   "1165e8fad8e3e91d": "Rechercher des workflows",
   "5bacdcb0ddfb9c50": "Rechercher dans l'historique",
-  "25de50b9b3a895eb": "Rechercher par nom, horaire ou statut…",
-  "a342d427e2582558": "Rechercher exécution, workflow ou statut…",
   "c8472a7eda17f71c": "Filtres rapides",
   "4dac1f59ff4e2b89": "Prêt à être lancé à la demande",
   "e55fd8b022f9e001": "En attente de la première exécution planifiée",
-  "824ce6d82e91b64a": ["v", ["version"]],
   "678419f720a080d4": ["Modifier la planification de ", ["name"], " : ", ["schedule"]],
   "ea8ffb3231be1db1": [["title"], " · ", ["status"]],
   "93a78c8e3616c66d": ["Ouvrir la définition de ", ["name"]],
   "eb3bbb778e1f929e": "Chargement des workflows…",
   "ec92d79f1c134bdc": "Problème de définition du workflow",
-  "80f9d8b645e22010": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " attend votre réponse"
-  ],
   "ed656516c8fa073b": "D'autres exécutions en pause ou en attente doivent être examinées.",
   "71d9508fc6ca1906": "Examiner",
   "74502ceff6a1ef8d": [
@@ -23948,62 +23931,25 @@
     }
   ],
   "5d1d588012e70b8d": "Workflow",
-  "36e5c74996929451": "Déclencheur / planification (cliquer pour modifier)",
-  "f54a99398b0460d1": "Exécutions récentes et état",
-  "8fd76fb760f07d7b": "Actions",
+  "38c08440d2893d23": "Déclencheur",
+  "63c613692136ebe6": "7 dernières exécutions",
   "1b3bb1880b200183": "Aucun workflow défini",
   "928e61d7d0469f08": "Créez votre premier workflow à partir d’un modèle ou modifiez directement les fichiers de définition pour exécuter des tâches d’agent selon un planning ou à la demande.",
   "7af41fe4169615ed": "Aucun workflow correspondant",
   "03bf71fd05f7ddf1": "Essayez un autre mot-clé ou réinitialisez les filtres.",
   "9d67576540538403": "Réinitialiser",
-  "ddc73ef9b0b25d35": [
-    "Prochaine : ",
+  "d24803bada989a6e": [
+    "Prochaine exécution ",
     {
       "i": 1,
       "v": "v"
-    },
-    " (",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    ")"
+    }
   ],
-  "6f6a7677737cc002": "À la demande · Paramètres requis",
-  "7fcdb4d7762fad1c": "À la demande · Cliquer pour planifier",
-  "fac2f2cb668972e2": "Déclencheur d'événement · Modifier dans la définition",
-  "92916d8bfa1904b1": "Aucune exécution",
-  "df20d45c44c1d604": "Répondre",
-  "747b7871bc536b00": "Workflow / Exécution",
-  "d315e005f56ed5a4": "Début et durée",
   "204167c06dc9fb6e": "Statut",
   "e3ceb1f71b11b99d": "Aucune exécution pour le moment",
   "91ce483288c93e28": "Aucune exécution correspondante",
   "66ac738ddc32e243": "Les exécutions planifiées ou manuelles apparaîtront ici dès leur lancement.",
   "3bf49ae66fbf6524": "Essayez d'ajuster votre recherche ou vos filtres.",
-  "c28927a6eeb8d180": [
-    "Planification : ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "4b19bb5fa21c743e": [
-    "En cours depuis ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "f6ca39380ff7deca": [
-    "Durée ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "9a62beacbbc61b40": "Modifier l'horaire",
-  "3a374723d809ce08": "Voir le journal",
   "f97cf2305f8913b0": "Déclenchement manuel",
   "df0717c400eaf43a": "Impossible d'enregistrer la planification",
   "b3f11f03195b5d6b": "Hebdomadaire",
@@ -24054,7 +24000,6 @@
   "c4591a69f9e9c90b": "Environment",
   "ec677c11b82d92be": "Vues des workflows",
   "4fbd3406ce57b057": "Historique",
-  "97574b07bd67579b": "Mes workflows",
   "4b2ff14ba70b67d2": [
     [
       "count",

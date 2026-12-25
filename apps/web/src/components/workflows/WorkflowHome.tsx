@@ -1,28 +1,28 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { useAtomValue } from "@effect/atom-react";
 import {
   groupWorkflowRuns,
   listedWorkflowRuns,
-  readWorkflowQuestion,
   workflowRunLists,
-  workflowChip,
   workflowRunNow,
   workflowRunState,
   type WorkflowRunNode,
   type WorkflowRunTone,
 } from "@t3tools/client-runtime/workflows";
-import type { EnvironmentId, WorkflowQuestion, WorkflowSummary } from "@t3tools/contracts";
+import type { EnvironmentId, WorkflowSummary } from "@t3tools/contracts";
 import { formatDuration } from "@t3tools/shared/orchestrationTimingCopy";
-import { part, plural, T, useGT, useLocale, useMessages, Var } from "gt-react";
+import { T, useGT, useLocale, useMessages, Var } from "gt-react";
 import {
-  ArrowRightIcon,
   ClockIcon,
   FileCode2Icon,
+  ListFilterIcon,
+  PlayIcon,
   PlusIcon,
   SearchIcon,
   ShieldAlertIcon,
   WorkflowIcon,
   XIcon,
+  ZapIcon,
 } from "~/lib/appIcons";
 
 import { isCommandPaletteOpen } from "../../commandPaletteBus";
@@ -32,6 +32,7 @@ import { useFormattingLocale } from "../../i18n/I18nProvider";
 import { cn } from "../../lib/utils";
 import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
+import { formatDateTimeTimestamp } from "../../timestampFormat";
 import { Button } from "../ui/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { Kbd } from "../ui/kbd";
@@ -40,11 +41,11 @@ import { toastManager } from "../ui/toast";
 import {
   WORKSPACE_LIST_CARD,
   WORKSPACE_LIST_CONTENT,
-  WorkspaceListSegments,
-  WorkspaceListToolbar,
+  WORKSPACE_LIST_GUTTERS,
 } from "../WorkspaceListLayout";
+import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
-import { RelativeLabel } from "./WorkflowRunFeed";
+import { RelativeLabel, WorkflowStateWord } from "./WorkflowRunFeed";
 import { WorkflowsEmpty } from "./WorkflowsEmpty";
 import {
   computeUpcomingRuns,
@@ -52,76 +53,129 @@ import {
   formatTimeZoneBadge,
   formatUpcomingRun,
   formatWorkflowScheduleSummary,
-  workflowTileToneClass,
 } from "./workflowSchedule.logic";
 
 const WorkflowScheduleModal = lazy(() => import("./WorkflowScheduleModal"));
 const RECENT_RUN_SLOTS = [6, 5, 4, 3, 2, 1, 0] as const;
 
 type HomeTab = "workflows" | "history";
-type WorkflowFilter = "all" | "scheduled" | "manual" | "attention";
+type WorkflowFilter = "all" | "scheduled" | "event" | "manual" | "attention";
 type HistoryFilter = "all" | "attention" | "active" | "finished";
 
-const STATUS_PILL_CLASSES: Record<
-  WorkflowRunTone,
-  { readonly pill: string; readonly dot: string }
-> = {
-  input: {
-    pill: "border-warning/35 bg-warning-surface text-warning-foreground",
-    dot: "bg-warning",
-  },
-  failed: {
-    pill: "border-destructive/35 bg-error-surface text-destructive-foreground",
-    dot: "bg-destructive",
-  },
-  working: {
-    pill: "border-info/35 bg-info/10 text-info-foreground",
-    dot: "bg-info",
-  },
-  done: {
-    pill: "border-success/35 bg-success/10 text-success-foreground",
-    dot: "bg-success",
-  },
-  quiet: {
-    pill: "border-border bg-muted/60 text-muted-foreground",
-    dot: "bg-muted-foreground",
-  },
-};
-
-function firstOpenQuestion(node: WorkflowRunNode): WorkflowQuestion | null {
-  if (node.questions.length > 0) return node.questions[0] ?? null;
-  for (const child of node.children) {
-    const nested = firstOpenQuestion(child);
-    if (nested !== null) return nested;
-  }
-  return null;
+export interface WorkflowListSelection {
+  readonly environmentId: EnvironmentId;
+  readonly runId: string;
+  readonly tab: HomeTab;
+  readonly query: string;
+  readonly workflowFilter: WorkflowFilter;
+  readonly historyFilter: HistoryFilter;
 }
 
-function StatusPill({
-  tone,
-  label,
-  compact = false,
+const RUN_COLOR: Record<WorkflowRunTone, string> = {
+  input: "bg-warning",
+  failed: "bg-destructive",
+  working: "bg-info",
+  done: "bg-success/65",
+  quiet: "bg-muted-foreground/60",
+};
+
+function RecentRuns({
+  runs,
+  selected,
+  open,
 }: {
-  readonly tone: WorkflowRunTone;
-  readonly label: string;
-  readonly compact?: boolean;
+  readonly runs: readonly WorkflowRunNode[];
+  readonly selected: string | undefined;
+  readonly open: (node: WorkflowRunNode) => void;
 }) {
-  const style = STATUS_PILL_CLASSES[tone];
+  const m = useMessages();
+  const gt = useGT();
+  const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
   return (
-    <span
-      className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap",
-        compact
-          ? "rounded-md px-1.5 py-0.5 text-2xs font-medium"
-          : "rounded-full border px-2.5 py-0.5 text-xs font-semibold",
-        style.pill,
-      )}
+    <div className="flex items-center justify-end @2xl/workflow-list:justify-center">
+      {RECENT_RUN_SLOTS.map((slot) => {
+        const node = runs[slot];
+        if (!node) {
+          return (
+            <span
+              key={slot}
+              aria-hidden
+              className="grid h-8 w-4 place-items-center pointer-coarse:w-5"
+            >
+              <span className="h-3.5 w-2 rounded-sm bg-foreground/10" />
+            </span>
+          );
+        }
+        const { run } = node;
+        const state = workflowRunState(node, m);
+        const time = formatDateTimeTimestamp(run.startedAt, timestampFormat);
+        const label = gt`${{ title: run.title || run.workflow }} · ${{ status: state.word }}`;
+        return (
+          <Tooltip key={run.runId}>
+            <TooltipTrigger
+              render={
+                <button
+                  type="button"
+                  aria-label={`${label} · ${time}`}
+                  aria-current={run.runId === selected}
+                  className="group/tick relative grid h-8 w-4 cursor-pointer place-items-center rounded-sm aria-current:ring-1 aria-current:ring-foreground/65 aria-current:ring-inset focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none pointer-coarse:w-5"
+                  onClick={() => open(node)}
+                >
+                  <span
+                    className={cn(
+                      "relative h-4 w-2 rounded-sm group-hover/tick:opacity-70",
+                      run.status === "stopped"
+                        ? "bg-warning after:absolute after:inset-x-0 after:top-1/2 after:h-0.5 after:-translate-y-1/2 after:bg-background"
+                        : run.status === "cancelled"
+                          ? "border-2 border-muted-foreground/70"
+                          : RUN_COLOR[state.tone],
+                    )}
+                  />
+                </button>
+              }
+            />
+            <TooltipPopup>
+              {label} · {time}
+            </TooltipPopup>
+          </Tooltip>
+        );
+      })}
+    </div>
+  );
+}
+
+function FilterMenu<Value extends string>({
+  value,
+  options,
+  onChange,
+  summary,
+}: {
+  readonly value: Value;
+  readonly options: ReadonlyArray<{ readonly value: Value; readonly label: string }>;
+  readonly onChange: (value: Value) => void;
+  readonly summary?: ReactNode;
+}) {
+  const gt = useGT();
+  return (
+    <Select
+      value={value}
+      onValueChange={(next) => {
+        if (next !== null) onChange(next);
+      }}
     >
-      {compact ? null : (
-        <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", style.dot)} />
-      )}
-      {label}
-    </span>
+      <SelectTrigger size="compact" variant="ghost" aria-label={gt`Quick filters`}>
+        <ListFilterIcon aria-hidden />
+        <SelectValue>{options.find((option) => option.value === value)?.label}</SelectValue>
+      </SelectTrigger>
+      <SelectPopup align="end">
+        {options.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.label}
+          </SelectItem>
+        ))}
+        {summary}
+      </SelectPopup>
+    </Select>
   );
 }
 
@@ -133,7 +187,8 @@ export function WorkflowHome({
   onCreateWorkflow,
   openRun,
   openQueue,
-  openQueueRun,
+  views,
+  selection,
   openFile,
 }: {
   readonly environmentId: EnvironmentId;
@@ -141,9 +196,10 @@ export function WorkflowHome({
   readonly canCreate: boolean;
   readonly highlightedWorkflow?: { readonly name: string; readonly token: number } | null;
   readonly onCreateWorkflow: () => void;
-  readonly openRun: (runId: string) => void;
+  readonly openRun: (selection: WorkflowListSelection) => void;
   readonly openQueue: () => void;
-  readonly openQueueRun: (runId: string) => void;
+  readonly views: ReactNode;
+  readonly selection: WorkflowListSelection | null;
   readonly openFile: (file: string | null) => void;
 }) {
   const gt = useGT();
@@ -162,10 +218,15 @@ export function WorkflowHome({
     serverEnvironment.saveWorkflowDefinition.permissionAtom(environmentId),
   );
 
+  const restored = selection?.tab === activeTab ? selection : null;
   const [seenTab, setSeenTab] = useState<HomeTab>(activeTab);
-  const [query, setQuery] = useState("");
-  const [workflowFilter, setWorkflowFilter] = useState<WorkflowFilter>("all");
-  const [historyFilter, setHistoryFilter] = useState<HistoryFilter>("all");
+  const [query, setQuery] = useState(restored?.query ?? "");
+  const [workflowFilter, setWorkflowFilter] = useState<WorkflowFilter>(
+    restored?.workflowFilter ?? "all",
+  );
+  const [historyFilter, setHistoryFilter] = useState<HistoryFilter>(
+    restored?.historyFilter ?? "all",
+  );
   if (activeTab !== seenTab) {
     setSeenTab(activeTab);
     setWorkflowFilter("all");
@@ -221,6 +282,9 @@ export function WorkflowHome({
   if (!snapshot) {
     return (
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
+        <div className={cn(WORKSPACE_LIST_GUTTERS, "flex shrink-0 items-center py-1.5")}>
+          {views}
+        </div>
         {live.error ? (
           <WorkflowsEmpty title={gt`Could not load workflows`} description={live.error} />
         ) : (
@@ -264,22 +328,15 @@ export function WorkflowHome({
   }
 
   const unlistedRuns = snapshot.unlisted?.runs ?? 0;
-  const pendingCount = needsYouNodes.length + unlistedRuns;
-  const firstAttentionNode = needsYouNodes[0] ?? null;
-  const firstAttentionQuestion =
-    firstAttentionNode === null ? null : firstOpenQuestion(firstAttentionNode);
-  const firstAttentionAt =
-    firstAttentionQuestion?.askedAt ?? firstAttentionNode?.run.updatedAt ?? "";
-  const firstAttentionTitle =
-    firstAttentionNode === null
-      ? ""
-      : firstAttentionNode.run.title || firstAttentionNode.run.workflow;
-  const firstAttentionDesc =
-    firstAttentionNode === null
-      ? ""
-      : firstAttentionQuestion !== null
-        ? readWorkflowQuestion(firstAttentionQuestion).title
-        : workflowRunNow(firstAttentionNode, m);
+  const showRun = (node: WorkflowRunNode) =>
+    openRun({
+      environmentId,
+      tab: activeTab,
+      query,
+      workflowFilter,
+      historyFilter,
+      runId: node.run.runId,
+    });
 
   const scheduledCount = snapshot.workflows.filter((w) => (w.schedules?.length ?? 0) > 0).length;
   const totalWorkflows = snapshot.workflows.length;
@@ -294,6 +351,8 @@ export function WorkflowHome({
       const isManual = !isScheduled && w.triggers.length === 0;
       const attentionNode = attentionByWorkflow.get(w.name) ?? null;
       if (workflowFilter === "scheduled" && !isScheduled) return false;
+      if (workflowFilter === "event" && w.triggers.length <= (w.schedules?.length ?? 0))
+        return false;
       if (workflowFilter === "manual" && !isManual) return false;
       if (workflowFilter === "attention" && attentionNode === null) return false;
       if (normalizedQuery === "") return true;
@@ -308,7 +367,16 @@ export function WorkflowHome({
       const statusWord =
         displayNode === null ? gt`Never run` : workflowRunState(displayNode, m).word;
       const fileName = definitionFileByTag.get(`${w.name}@${w.version}`) ?? "";
-      const haystack = [w.name, fileName, schedSummary.label, ...w.triggers, statusWord]
+      const haystack = [
+        w.name,
+        !isScheduled && !isManual ? gt`Event trigger` : "",
+        fileName,
+        schedSummary.label,
+        ...w.triggers,
+        statusWord,
+        displayNode?.run.title,
+        displayNode && workflowRunNow(displayNode, m),
+      ]
         .join(" ")
         .toLowerCase();
       return haystack.includes(normalizedQuery);
@@ -355,6 +423,7 @@ export function WorkflowHome({
     readonly label: string;
   }> = [
     { value: "all", label: gt({ context: "filter chip, all workflows" })`All` },
+    { value: "event", label: gt`Event trigger` },
     { value: "scheduled", label: gt({ context: "filter chip, scheduled workflows" })`Scheduled` },
     { value: "manual", label: gt({ context: "filter chip, manual workflows" })`Manual` },
     {
@@ -378,6 +447,85 @@ export function WorkflowHome({
 
   return (
     <>
+      <div
+        className={cn(
+          WORKSPACE_LIST_GUTTERS,
+          "flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-1.5",
+        )}
+      >
+        {views}
+        <div className="flex min-w-0 flex-[1_1_15rem] items-center justify-end gap-2">
+          <div className="min-w-0 flex-1 sm:max-w-48">
+            <InputGroup size="sm" className="w-full">
+              <InputGroupAddon align="inline-start">
+                <SearchIcon aria-hidden />
+              </InputGroupAddon>
+              <InputGroupInput
+                ref={searchInputRef}
+                size="sm"
+                type="search"
+                aria-label={
+                  activeTab === "workflows" ? gt`Search workflows` : gt`Search run history`
+                }
+                placeholder={gt`Search`}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+              <InputGroupAddon align="inline-end">
+                {query === "" ? (
+                  <Kbd className="hidden sm:inline-flex">/</Kbd>
+                ) : (
+                  <Button
+                    size="icon-micro"
+                    variant="ghost-muted"
+                    aria-label={gt`Clear search`}
+                    onClick={() => {
+                      setQuery("");
+                      searchInputRef.current?.focus();
+                    }}
+                  >
+                    <XIcon />
+                  </Button>
+                )}
+              </InputGroupAddon>
+            </InputGroup>
+          </div>
+          {activeTab === "workflows" ? (
+            <FilterMenu
+              value={workflowFilter}
+              options={workflowFilterOptions}
+              onChange={setWorkflowFilter}
+              summary={
+                totalWorkflows > 0 || timeZoneBadge !== null ? (
+                  <span className="flex items-center gap-1.5 border-t border-border px-2 py-1.5 text-xs text-muted-foreground tabular-nums">
+                    {totalWorkflows > 0 ? (
+                      <span>
+                        <T>
+                          Scheduled{" "}
+                          <strong className="font-semibold text-foreground">
+                            <Var>{scheduledCount}</Var>
+                          </strong>
+                          /<Var>{totalWorkflows}</Var>
+                        </T>
+                      </span>
+                    ) : null}
+                    {totalWorkflows > 0 && timeZoneBadge !== null ? (
+                      <span aria-hidden>·</span>
+                    ) : null}
+                    {timeZoneBadge !== null ? <span>{timeZoneBadge}</span> : null}
+                  </span>
+                ) : null
+              }
+            />
+          ) : (
+            <FilterMenu
+              value={historyFilter}
+              options={historyFilterOptions}
+              onChange={setHistoryFilter}
+            />
+          )}
+        </div>
+      </div>
       <ScrollArea className="min-h-0 flex-1" radius="none" focusRing={false}>
         <div className={cn(WORKSPACE_LIST_CONTENT, "@container/workflow-list")}>
           {snapshot.definition?.problem ? (
@@ -397,168 +545,39 @@ export function WorkflowHome({
             </section>
           ) : null}
 
-          {pendingCount > 0 ? (
-            <section
-              aria-label={gt`Pending approvals and attention items`}
-              className="flex flex-col gap-3 rounded-xl border border-warning/35 bg-warning-surface px-4 py-2.5 sm:flex-row sm:items-center"
-            >
-              <span
-                aria-hidden
-                className="hidden size-8 shrink-0 place-items-center rounded-lg bg-warning/20 text-warning-foreground sm:grid"
-              >
-                <ShieldAlertIcon className="size-4" />
-              </span>
-              <div className="min-w-0 flex-1 space-y-0.5">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                  <span className="text-sm font-semibold text-foreground">
-                    {pendingCount === 1 && firstAttentionNode !== null ? (
-                      <T>
-                        <Var>{firstAttentionTitle}</Var> needs your input
-                      </T>
-                    ) : (
-                      gt`${plural(
-                        { count: pendingCount },
-                        {
-                          one: "1 workflow run needs your attention",
-                          other: part`${{ count: pendingCount }} workflow runs need your attention`,
-                        },
-                      )}`
-                    )}
-                  </span>
-                  {firstAttentionAt !== "" ? (
-                    <span className="text-xs font-medium text-warning-foreground tabular-nums">
-                      · <RelativeLabel value={firstAttentionAt} />
-                    </span>
-                  ) : null}
-                </div>
-                <p className="truncate text-xs text-muted-foreground">
-                  {firstAttentionNode !== null ? (
-                    firstAttentionDesc
-                  ) : (
-                    <T>Older paused or waiting runs need your review in the queue.</T>
-                  )}
-                </p>
-              </div>
-              <div className="flex shrink-0 items-center gap-2 max-sm:grid max-sm:grid-flow-col max-sm:auto-cols-fr">
-                <Button
-                  size="xs"
-                  variant="warning-outline"
-                  onClick={() => {
-                    if (firstAttentionNode !== null && firstAttentionQuestion !== null) {
-                      openQueueRun(firstAttentionNode.run.runId);
-                    } else if (firstAttentionNode !== null) {
-                      openRun(firstAttentionNode.run.runId);
-                    } else {
-                      openQueue();
-                    }
-                  }}
-                >
-                  <T>Review now</T>
-                  <ArrowRightIcon />
-                </Button>
-              </div>
-            </section>
+          {unlistedRuns > 0 ? (
+            <div className="flex items-center gap-2 text-xs text-warning-foreground">
+              <ShieldAlertIcon aria-hidden className="size-4 shrink-0" />
+              <T>Older paused or waiting runs need your review in the queue.</T>
+              <Button size="xs" variant="ghost-warning" onClick={openQueue}>
+                <T>Review now</T>
+              </Button>
+            </div>
           ) : null}
-
-          <WorkspaceListToolbar
-            search={
-              <InputGroup size="sm" className="w-full">
-                <InputGroupAddon align="inline-start">
-                  <SearchIcon aria-hidden />
-                </InputGroupAddon>
-                <InputGroupInput
-                  ref={searchInputRef}
-                  size="sm"
-                  type="search"
-                  aria-label={
-                    activeTab === "workflows" ? gt`Search workflows` : gt`Search run history`
-                  }
-                  placeholder={
-                    activeTab === "workflows"
-                      ? gt`Search name, schedule, or status…`
-                      : gt`Search run, workflow, or status…`
-                  }
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                />
-                <InputGroupAddon align="inline-end">
-                  {query === "" ? (
-                    <Kbd className="hidden sm:inline-flex">/</Kbd>
-                  ) : (
-                    <Button
-                      size="icon-micro"
-                      variant="ghost-muted"
-                      aria-label={gt`Clear search`}
-                      onClick={() => {
-                        setQuery("");
-                        searchInputRef.current?.focus();
-                      }}
-                    >
-                      <XIcon />
-                    </Button>
-                  )}
-                </InputGroupAddon>
-              </InputGroup>
-            }
-          >
-            {totalWorkflows > 0 || timeZoneBadge !== null ? (
-              <span className="hidden items-center gap-1.5 text-xs text-muted-foreground tabular-nums @5xl/workflow-list:inline-flex">
-                {totalWorkflows > 0 ? (
-                  <span>
-                    <T>
-                      Scheduled{" "}
-                      <strong className="font-semibold text-foreground">
-                        <Var>{scheduledCount}</Var>
-                      </strong>
-                      /<Var>{totalWorkflows}</Var>
-                    </T>
-                  </span>
-                ) : null}
-                {totalWorkflows > 0 && timeZoneBadge !== null ? <span aria-hidden>·</span> : null}
-                {timeZoneBadge !== null ? <span>{timeZoneBadge}</span> : null}
-              </span>
-            ) : null}
-            {activeTab === "workflows" ? (
-              <WorkspaceListSegments
-                label={gt`Quick filters`}
-                value={workflowFilter}
-                options={workflowFilterOptions}
-                onChange={setWorkflowFilter}
-              />
-            ) : (
-              <WorkspaceListSegments
-                label={gt`Quick filters`}
-                value={historyFilter}
-                options={historyFilterOptions}
-                onChange={setHistoryFilter}
-              />
-            )}
-          </WorkspaceListToolbar>
-
           {activeTab === "workflows" ? (
             <div
               className={cn(
                 WORKSPACE_LIST_CARD,
-                "@3xl/workflow-list:grid @3xl/workflow-list:grid-cols-[minmax(210px,1.45fr)_minmax(195px,1.1fr)_minmax(150px,0.9fr)_5.75rem] @3xl/workflow-list:gap-x-3",
+                "@2xl/workflow-list:grid @2xl/workflow-list:grid-cols-[minmax(0,1.45fr)_minmax(9rem,1fr)_7rem_minmax(7rem,auto)] @2xl/workflow-list:gap-x-3",
               )}
             >
-              <div className="hidden h-8 items-center border-b border-border bg-muted/50 px-3.5 text-2xs font-semibold text-muted-foreground @3xl/workflow-list:col-span-4 @3xl/workflow-list:grid @3xl/workflow-list:grid-cols-subgrid">
+              <div className="hidden items-center border-b border-border/60 bg-muted/40 px-3 py-2 text-xs font-medium text-muted-foreground @2xl/workflow-list:col-span-4 @2xl/workflow-list:grid @2xl/workflow-list:grid-cols-subgrid">
                 <span>
                   <T>Workflow</T>
                 </span>
                 <span>
-                  <T>Trigger / schedule (click to edit)</T>
+                  <T context="how a workflow starts">Trigger</T>
                 </span>
-                <span>
-                  <T>Recent runs and status</T>
+                <span className="text-center">
+                  <T>Last 7 runs</T>
                 </span>
                 <span className="text-end">
-                  <T>Actions</T>
+                  <T>Status</T>
                 </span>
               </div>
 
               {totalWorkflows === 0 ? (
-                <div className="flex flex-col items-center gap-3 px-6 py-12 text-center @3xl/workflow-list:col-span-4">
+                <div className="flex flex-col items-center gap-3 px-6 py-12 text-center @2xl/workflow-list:col-span-4">
                   <span className="grid size-10 place-items-center rounded-xl bg-muted text-muted-foreground">
                     <WorkflowIcon className="size-5" />
                   </span>
@@ -585,7 +604,7 @@ export function WorkflowHome({
                   </div>
                 </div>
               ) : filteredWorkflows.length === 0 ? (
-                <div className="flex flex-col items-center gap-2.5 px-6 py-10 text-center @3xl/workflow-list:col-span-4">
+                <div className="flex flex-col items-center gap-2.5 px-6 py-10 text-center @2xl/workflow-list:col-span-4">
                   <p className="text-sm font-semibold text-foreground">
                     <T>No matching workflows</T>
                   </p>
@@ -597,20 +616,13 @@ export function WorkflowHome({
                   </Button>
                 </div>
               ) : (
-                <div className="divide-y divide-border @3xl/workflow-list:col-span-4 @3xl/workflow-list:grid @3xl/workflow-list:grid-cols-subgrid">
+                <div className="divide-y divide-dashed divide-border/65 @2xl/workflow-list:col-span-4 @2xl/workflow-list:grid @2xl/workflow-list:grid-cols-subgrid">
                   {filteredWorkflows.map((w) => {
                     const fileName = definitionFileByTag.get(`${w.name}@${w.version}`) ?? null;
                     const recentRuns = recentByWorkflow.get(w.name) ?? [];
                     const latestNode = recentRuns[0] ?? null;
                     const attentionNode = attentionByWorkflow.get(w.name) ?? null;
                     const displayNode = attentionNode ?? latestNode;
-                    const attentionQuestion =
-                      attentionNode === null ? null : firstOpenQuestion(attentionNode);
-                    const displayState =
-                      displayNode === null
-                        ? { tone: "quiet" as const, word: gt`Never run` }
-                        : workflowRunState(displayNode, m);
-
                     const isManual = (w.schedules?.length ?? 0) === 0 && w.triggers.length === 0;
                     const schedSummary = formatWorkflowScheduleSummary(w, {
                       timestampFormat,
@@ -661,184 +673,113 @@ export function WorkflowHome({
                             ...(formattingLocale === undefined ? {} : { formattingLocale }),
                             resolve: m,
                           });
-                    const openPrimaryView = () => {
-                      if (attentionNode !== null && attentionQuestion !== null) {
-                        openQueueRun(attentionNode.run.runId);
-                      } else if (displayNode !== null) {
-                        openRun(displayNode.run.runId);
-                      } else {
-                        openFile(fileName);
-                      }
-                    };
-
+                    const selected =
+                      restored?.runId !== undefined &&
+                      (displayNode?.run.runId === restored.runId ||
+                        recentRuns.some((node) => node.run.runId === restored.runId));
+                    const eventOnly = !isManual && firstSchedule === undefined;
+                    const TriggerIcon = isManual ? PlayIcon : eventOnly ? ZapIcon : ClockIcon;
+                    const scheduleLabel = gt`Edit schedule for ${{ name: w.name }}: ${{ schedule: schedSummary.label }}`;
                     return (
                       <article
                         key={w.name}
                         className={cn(
-                          "relative grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2.5 px-3.5 py-2.5 transition-colors hover:bg-muted/35 @3xl/workflow-list:col-span-4 @3xl/workflow-list:min-h-17 @3xl/workflow-list:grid-cols-subgrid @3xl/workflow-list:items-center @3xl/workflow-list:gap-y-0",
-                          flashedWorkflow === w.name && "bg-primary/8",
+                          "group/flow relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 px-3 py-2 hover:bg-foreground/4 @2xl/workflow-list:col-span-4 @2xl/workflow-list:grid-cols-subgrid",
+                          (selected || flashedWorkflow === w.name) && "bg-foreground/7",
                         )}
                       >
-                        <button
-                          type="button"
-                          onClick={openPrimaryView}
-                          className="group flex min-w-0 cursor-pointer items-center gap-2.5 rounded-lg text-start after:absolute after:inset-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                        >
-                          <span
-                            aria-hidden
-                            className={cn(
-                              "grid size-8 shrink-0 place-items-center rounded-lg text-xs font-bold",
-                              workflowTileToneClass(w.name),
-                            )}
+                        <div className="flex min-w-0 items-center">
+                          <button
+                            type="button"
+                            aria-current={selected}
+                            onClick={() =>
+                              displayNode ? showRun(displayNode) : openFile(fileName)
+                            }
+                            className="flex min-w-0 flex-1 cursor-pointer flex-col text-start after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
                           >
-                            {workflowChip(w.name).letters}
-                          </span>
-                          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                            <span className="flex items-center gap-1.5">
-                              <span className="truncate text-sm font-semibold text-foreground transition-colors group-hover:text-primary">
+                            <span className="flex w-full items-center gap-1.5">
+                              <span className="truncate text-sm leading-5 font-medium">
                                 {w.name}
                               </span>
                               {w.version > 1 ? (
-                                <span className="shrink-0 font-mono text-2xs text-muted-foreground">
-                                  {gt`v${{ version: w.version }}`}
+                                <span className="font-mono text-2xs text-muted-foreground">
+                                  v{w.version}
                                 </span>
                               ) : null}
                             </span>
-                            <span className="block h-4 truncate text-xs leading-4 text-muted-foreground">
+                            <span className="block w-full truncate text-xs leading-4.5 text-muted-foreground">
                               {subtitle}
                             </span>
-                          </span>
-                        </button>
-
-                        <div className="flex min-w-0 flex-col items-start gap-1">
-                          <button
-                            type="button"
-                            disabled={!canEdit}
-                            onClick={() => setEditing(w)}
-                            aria-label={gt`Edit schedule for ${{ name: w.name }}: ${{ schedule: schedSummary.label }}`}
-                            className={cn(
-                              "relative z-10 inline-flex h-7 max-w-full cursor-pointer items-center gap-1.5 rounded-lg border border-border px-2 text-xs font-medium transition-colors hover:border-primary/45 hover:bg-primary/6 hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-default disabled:opacity-55",
-                              isManual
-                                ? "border-dashed bg-muted/40 text-muted-foreground"
-                                : "bg-background",
-                            )}
-                          >
-                            <ClockIcon aria-hidden className="size-3 shrink-0" />
-                            <span className="truncate tabular-nums">{schedSummary.label}</span>
                           </button>
-                          <span className="block h-4 max-w-full truncate text-2xs leading-4 text-muted-foreground tabular-nums">
-                            {nextRunFormatted !== null ? (
-                              <T>
-                                Next <Var>{nextRunFormatted.when}</Var> (
-                                <Var>{nextRunFormatted.relative}</Var>)
-                              </T>
-                            ) : isManual ? (
-                              w.acceptsSchedule === false ? (
-                                <T>Run on demand · Custom payload</T>
-                              ) : (
-                                <T>Run on demand · Click to schedule</T>
-                              )
-                            ) : (
-                              <T>Event trigger · Edit in definition</T>
-                            )}
-                          </span>
+                          <div className="relative opacity-0 group-focus-within/flow:opacity-100 group-hover/flow:opacity-100 pointer-coarse:opacity-100">
+                            <Tooltip>
+                              <TooltipTrigger
+                                render={
+                                  <Button
+                                    size="icon-sm"
+                                    variant="ghost-muted"
+                                    aria-label={gt`Open definition for ${{ name: w.name }}`}
+                                    onClick={() => openFile(fileName)}
+                                  >
+                                    <FileCode2Icon />
+                                  </Button>
+                                }
+                              />
+                              <TooltipPopup>
+                                {fileName !== null ? (
+                                  <span className="font-mono">{fileName}</span>
+                                ) : (
+                                  <T context="workflow definition files">View definitions</T>
+                                )}
+                              </TooltipPopup>
+                            </Tooltip>
+                          </div>
                         </div>
-
-                        <div className="flex flex-col items-start gap-1 @max-3xl/workflow-list:col-start-2 @max-3xl/workflow-list:row-start-1 @max-3xl/workflow-list:items-end">
-                          <div className="hidden items-center @3xl/workflow-list:flex">
-                            {RECENT_RUN_SLOTS.map((slot) => {
-                              const node = recentRuns[slot];
-                              if (node === undefined) {
-                                return (
-                                  <span
-                                    key={`empty-${slot}`}
+                        <Tooltip>
+                          <TooltipTrigger
+                            render={
+                              <button
+                                type="button"
+                                disabled={!canEdit}
+                                aria-label={scheduleLabel}
+                                onClick={() => setEditing(w)}
+                                className="relative -ms-1.5 flex min-h-8 min-w-0 cursor-pointer flex-wrap items-center gap-x-1.5 rounded-md px-1.5 py-0.5 text-start text-xs enabled:hover:bg-foreground/7 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none disabled:cursor-default @2xl/workflow-list:flex-col @2xl/workflow-list:flex-nowrap @2xl/workflow-list:items-start @2xl/workflow-list:justify-center"
+                              >
+                                <span className="flex max-w-full min-w-0 items-center gap-1.5 leading-5">
+                                  <TriggerIcon
                                     aria-hidden
-                                    className="grid h-4 w-2.75 place-items-center"
-                                  >
-                                    <span className="h-3.5 w-1.75 rounded-sm bg-muted" />
+                                    className="size-3.5 shrink-0 text-muted-foreground"
+                                  />
+                                  <span className="truncate">
+                                    {eventOnly ? gt`Event trigger` : schedSummary.label}
                                   </span>
-                                );
-                              }
-                              const state = workflowRunState(node, m);
-                              const title = node.run.title || node.run.workflow;
-                              const label = gt`${{ title }} · ${{ status: state.word }}`;
-                              return (
-                                <Tooltip key={node.run.runId}>
-                                  <TooltipTrigger
-                                    render={
-                                      <button
-                                        type="button"
-                                        aria-label={label}
-                                        className="group relative z-10 grid h-4 w-2.75 cursor-pointer place-items-center rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                                        onClick={() => openRun(node.run.runId)}
-                                      />
-                                    }
-                                  >
-                                    <span
-                                      className={cn(
-                                        "h-3.5 w-1.75 rounded-sm group-hover:opacity-75",
-                                        STATUS_PILL_CLASSES[state.tone].dot,
-                                      )}
-                                    />
-                                  </TooltipTrigger>
-                                  <TooltipPopup>{label}</TooltipPopup>
-                                </Tooltip>
-                              );
-                            })}
-                          </div>
-                          <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 @3xl/workflow-list:justify-start">
-                            <StatusPill
-                              tone={displayState.tone}
-                              label={displayState.word}
-                              compact
-                            />
-                            <span className="truncate text-2xs text-muted-foreground tabular-nums">
-                              {displayNode === null ? (
-                                <T>No runs yet</T>
-                              ) : finishedAt !== null ? (
-                                finishedAt
-                              ) : (
-                                <RelativeLabel value={displayNode.run.updatedAt} />
-                              )}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="relative z-10 flex items-center justify-end gap-1.5 @max-3xl/workflow-list:col-start-2 @max-3xl/workflow-list:row-start-2 @max-3xl/workflow-list:self-center">
-                          {attentionNode !== null ? (
-                            <Button
-                              size="sm"
-                              variant="contrast"
-                              onClick={() =>
-                                attentionQuestion !== null
-                                  ? openQueueRun(attentionNode.run.runId)
-                                  : openRun(attentionNode.run.runId)
-                              }
-                            >
-                              {attentionQuestion === null ? <T>Review</T> : <T>Respond</T>}
-                            </Button>
-                          ) : null}
-                          <Tooltip>
-                            <TooltipTrigger
-                              render={
-                                <Button
-                                  size="icon-sm"
-                                  variant="outline"
-                                  aria-label={gt`Open definition for ${{ name: w.name }}`}
-                                  onClick={() => openFile(fileName)}
-                                >
-                                  <FileCode2Icon />
-                                </Button>
-                              }
-                            />
-                            <TooltipPopup>
-                              {fileName !== null ? (
-                                <span className="font-mono">{fileName}</span>
-                              ) : (
-                                <T context="workflow definition files">View definitions</T>
-                              )}
-                            </TooltipPopup>
-                          </Tooltip>
+                                </span>
+                                {eventOnly || nextRunFormatted !== null ? (
+                                  <span className="min-w-0 max-w-full truncate leading-4.5 text-muted-foreground tabular-nums @2xl/workflow-list:ps-5">
+                                    {nextRunFormatted !== null ? (
+                                      <T>
+                                        Next <Var>{nextRunFormatted.when}</Var>
+                                      </T>
+                                    ) : (
+                                      schedSummary.label
+                                    )}
+                                  </span>
+                                ) : null}
+                              </button>
+                            }
+                          />
+                          <TooltipPopup>
+                            {canEdit ? scheduleLabel : schedSummary.label}
+                            {nextRunFormatted && <> · {nextRunFormatted.relative}</>}
+                          </TooltipPopup>
+                        </Tooltip>
+                        <RecentRuns runs={recentRuns} selected={restored?.runId} open={showRun} />
+                        <div className="pointer-events-none flex flex-col items-end text-xs leading-4.5 text-muted-foreground tabular-nums @max-2xl/workflow-list:col-start-2 @max-2xl/workflow-list:row-start-1">
+                          <WorkflowStateWord node={displayNode} />
+                          {finishedAt ??
+                            (displayNode === null ? null : (
+                              <RelativeLabel value={displayNode.run.updatedAt} />
+                            ))}
                         </div>
                       </article>
                     );
@@ -847,29 +788,9 @@ export function WorkflowHome({
               )}
             </div>
           ) : (
-            <div
-              className={cn(
-                WORKSPACE_LIST_CARD,
-                "@3xl/workflow-list:grid @3xl/workflow-list:grid-cols-[minmax(190px,1.35fr)_minmax(150px,0.95fr)_minmax(115px,0.75fr)_auto] @3xl/workflow-list:gap-x-3.5",
-              )}
-            >
-              <div className="hidden h-9 items-center border-b border-border bg-muted/50 px-4 text-2xs font-semibold text-muted-foreground @3xl/workflow-list:col-span-4 @3xl/workflow-list:grid @3xl/workflow-list:grid-cols-subgrid">
-                <span>
-                  <T>Workflow / Run</T>
-                </span>
-                <span>
-                  <T>Started &amp; duration</T>
-                </span>
-                <span>
-                  <T>Status</T>
-                </span>
-                <span className="text-end">
-                  <T>Actions</T>
-                </span>
-              </div>
-
+            <div className={WORKSPACE_LIST_CARD}>
               {filteredHistory.length === 0 ? (
-                <div className="flex flex-col items-center gap-2.5 px-6 py-10 text-center @3xl/workflow-list:col-span-4">
+                <div className="flex flex-col items-center gap-2.5 px-6 py-10 text-center @2xl/workflow-list:col-span-4">
                   <p className="text-sm font-semibold text-foreground">
                     {historyNodes.length === 0 ? (
                       <T>No workflow runs yet</T>
@@ -891,20 +812,9 @@ export function WorkflowHome({
                   ) : null}
                 </div>
               ) : (
-                <div className="divide-y divide-border @3xl/workflow-list:col-span-4 @3xl/workflow-list:grid @3xl/workflow-list:grid-cols-subgrid">
+                <div className="divide-y divide-dashed divide-border/65">
                   {filteredHistory.map((node) => {
-                    const workflow = workflowByName.get(node.run.workflow) ?? null;
-                    const state = workflowRunState(node, m);
-                    const openQuestion = firstOpenQuestion(node);
-                    const needsAttention = needsYouRunIds.has(node.run.runId);
-                    const schedSummary =
-                      workflow === null
-                        ? null
-                        : formatWorkflowScheduleSummary(workflow, {
-                            timestampFormat,
-                            locale,
-                            resolve: m,
-                          });
+                    const workflow = workflowByName.get(node.run.workflow);
                     const startedMs = Date.parse(node.run.startedAt);
                     const endedMs = node.run.endedAt === null ? null : Date.parse(node.run.endedAt);
                     const ranMs =
@@ -922,96 +832,42 @@ export function WorkflowHome({
                     return (
                       <article
                         key={node.run.runId}
-                        className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2.5 px-4 py-3 transition-colors hover:bg-muted/35 @3xl/workflow-list:col-span-4 @3xl/workflow-list:grid-cols-subgrid @3xl/workflow-list:items-center @3xl/workflow-list:gap-y-0 @3xl/workflow-list:px-4 @3xl/workflow-list:py-3"
+                        className={cn(
+                          "group/run relative flex items-center gap-2 px-3 py-2 hover:bg-foreground/4",
+                          restored?.runId === node.run.runId && "bg-foreground/7",
+                        )}
                       >
                         <button
                           type="button"
-                          onClick={() => openRun(node.run.runId)}
-                          className="group flex min-w-0 cursor-pointer items-center gap-3 rounded-lg text-start focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                          aria-current={restored?.runId === node.run.runId}
+                          onClick={() => showRun(node)}
+                          className="flex min-w-0 flex-1 cursor-pointer flex-col text-start after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
                         >
-                          <span
-                            aria-hidden
-                            className={cn(
-                              "grid size-8 shrink-0 place-items-center rounded-lg",
-                              workflowTileToneClass(node.run.workflow),
-                            )}
-                          >
-                            <WorkflowIcon className="size-4" />
+                          <span className="w-full truncate text-sm leading-5 font-medium">
+                            {node.run.title || node.run.workflow}
                           </span>
-                          <span className="flex min-w-0 flex-1 flex-col gap-1">
-                            <span className="flex h-6 items-center gap-1.5">
-                              <span className="truncate text-sm font-semibold text-foreground transition-colors group-hover:text-primary">
-                                {node.run.title || node.run.workflow}
-                              </span>
-                              <span className="shrink-0 font-mono text-2xs text-muted-foreground">
-                                {node.run.workflow}
-                              </span>
-                            </span>
-                            <span className="block h-4 truncate text-xs leading-4 text-muted-foreground">
-                              {schedSummary !== null ? (
-                                <T>
-                                  Schedule: <Var>{schedSummary.label}</Var>
-                                </T>
-                              ) : (
-                                workflowRunNow(node, m)
-                              )}
-                            </span>
+                          <span className="w-full truncate text-xs leading-4.5 text-muted-foreground">
+                            {node.run.workflow} · {workflowRunNow(node, m)}
                           </span>
                         </button>
-
-                        <div className="flex flex-col gap-1 @max-3xl/workflow-list:col-span-2">
-                          <span className="inline-flex h-6 items-center text-xs font-medium text-foreground tabular-nums">
-                            {startedText}
-                          </span>
-                          <span className="h-4 text-2xs leading-4 text-muted-foreground tabular-nums">
-                            {node.run.endedAt === null ? (
-                              <T>
-                                Running <Var>{formatDuration(ranMs, m)}</Var>
-                              </T>
-                            ) : (
-                              <T>
-                                Duration <Var>{formatDuration(ranMs, m)}</Var>
-                              </T>
-                            )}
-                          </span>
-                        </div>
-
-                        <div className="flex flex-col items-start gap-1 @max-3xl/workflow-list:col-start-2 @max-3xl/workflow-list:row-start-1 @max-3xl/workflow-list:items-end">
-                          <span className="inline-flex h-6 items-center">
-                            <StatusPill tone={state.tone} label={state.word} />
-                          </span>
-                          <span className="h-4 text-2xs leading-4 text-muted-foreground tabular-nums">
-                            <RelativeLabel value={node.run.updatedAt} />
-                          </span>
-                        </div>
-
-                        <div
-                          className={cn(
-                            "flex items-center justify-end gap-1.5 @max-3xl/workflow-list:col-span-2 @max-3xl/workflow-list:grid @max-3xl/workflow-list:grid-flow-col @max-3xl/workflow-list:auto-cols-fr @max-3xl/workflow-list:gap-2",
-                            !needsAttention && "@3xl/workflow-list:-me-2",
-                          )}
-                        >
-                          {workflow !== null && canEdit ? (
+                        {workflow && canEdit ? (
+                          <div className="relative opacity-0 group-focus-within/run:opacity-100 group-hover/run:opacity-100 pointer-coarse:opacity-100">
                             <Button
-                              size="xs"
-                              variant="outline"
+                              size="icon-sm"
+                              variant="ghost-muted"
+                              title={gt`Edit schedule`}
+                              aria-label={gt`Edit schedule`}
                               onClick={() => setEditing(workflow)}
                             >
                               <ClockIcon />
-                              <T>Edit schedule</T>
                             </Button>
-                          ) : null}
-                          <Button
-                            size="xs"
-                            variant={needsAttention ? "warning-outline" : "ghost-muted"}
-                            onClick={() =>
-                              openQuestion !== null
-                                ? openQueueRun(node.run.runId)
-                                : openRun(node.run.runId)
-                            }
-                          >
-                            {needsAttention ? <T>Review</T> : <T>View log</T>}
-                          </Button>
+                          </div>
+                        ) : null}
+                        <div className="pointer-events-none flex flex-col items-end text-right text-xs leading-4.5 text-muted-foreground tabular-nums">
+                          <WorkflowStateWord node={node} />
+                          <span>
+                            {startedText} · {formatDuration(ranMs, m)}
+                          </span>
                         </div>
                       </article>
                     );
