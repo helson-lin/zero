@@ -146,28 +146,44 @@ it("shows the postcard caption on hover, tilts with pointer movement, and shuffl
       clientY: rect.top + rect.height * 0.2,
     }),
   );
-  expect((postcard.element() as HTMLElement).style.transform).toContain("rotateY(");
+  const stage = postcard.element().querySelector<HTMLElement>("[data-postcard-stage]");
+  expect(stage?.style.transform).toContain("rotateY(");
+  expect((postcard.element() as HTMLElement).style.transform).toBe("");
 
   await postcard.click();
   expect(postcard.element().getAttribute("aria-label")).toBe(initialLabel);
   expect(postcard.element().querySelector("img")?.getAttribute("src")).toBe(initialSrc);
   await vi.waitFor(() => {
-    expect(postcard.element().querySelector("img")?.getBoundingClientRect().width).toBe(394);
+    expect(
+      Math.round(postcard.element().querySelector("img")?.getBoundingClientRect().width ?? 0),
+    ).toBe(394);
   });
 
-  await postcard.click();
-  await vi.waitFor(() => {
-    expect(postcard.element().querySelector("img")?.getBoundingClientRect().width).toBe(232);
-  });
-
-  await userEvent.dblClick(postcard);
+  const nextButton = page.getByRole("button", { name: "Next postcard" });
+  await expect.element(nextButton).toBeVisible();
+  await nextButton.click();
   await vi.waitFor(() => {
     expect(postcard.element().getAttribute("aria-label")).not.toBe(initialLabel);
     expect(postcard.element().querySelector("img")?.getAttribute("src")).not.toBe(initialSrc);
   });
+  const steppedLabel = postcard.element().getAttribute("aria-label");
+  const steppedSrc = postcard.element().querySelector("img")?.getAttribute("src");
+
+  await userEvent.keyboard("{Escape}");
+  await vi.waitFor(() => {
+    expect(
+      Math.round(postcard.element().querySelector("img")?.getBoundingClientRect().width ?? 0),
+    ).toBe(232);
+  });
+
+  await userEvent.dblClick(postcard);
+  await vi.waitFor(() => {
+    expect(postcard.element().getAttribute("aria-label")).not.toBe(steppedLabel);
+    expect(postcard.element().querySelector("img")?.getAttribute("src")).not.toBe(steppedSrc);
+  });
 
   await userEvent.unhover(postcard);
   await vi.waitFor(() => {
-    expect((postcard.element() as HTMLElement).style.transform).toBe("");
+    expect(stage?.style.transform).toBe("");
   });
 });

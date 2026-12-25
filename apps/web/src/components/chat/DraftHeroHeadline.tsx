@@ -11,9 +11,9 @@ import {
 import { scopedProjectKey, scopeProjectRef } from "@t3tools/client-runtime/environment";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import { T, useGT, Var } from "gt-react";
-import { FolderPlusIcon, ListTreeIcon } from "~/lib/appIcons";
+import { ChevronLeftIcon, ChevronRightIcon, FolderPlusIcon, ListTreeIcon } from "~/lib/appIcons";
 import { useAtomValue } from "@effect/atom-react";
-import { useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 
 import balloonPostcardUrl from "../../assets/invention-post/balloon.webp";
 import computerPostcardUrl from "../../assets/invention-post/computer.webp";
@@ -23,11 +23,13 @@ import planePostcardUrl from "../../assets/invention-post/plane.webp";
 import trainPostcardUrl from "../../assets/invention-post/train.webp";
 import { openCommandPalette } from "~/commandPaletteBus";
 import {
+  DRAFT_POSTCARDS,
   DRAFT_POSTCARD_YEARS,
-  shuffleDraftPostcard,
+  stepDraftPostcard,
   useDraftPostcard,
   type DraftPostcardId,
 } from "~/draftPostcard";
+import { cn } from "~/lib/utils";
 import { shortcutLabelForCommand } from "~/keybindings";
 import { primaryServerKeybindingsAtom } from "~/state/server";
 import { useNewThreadHandler } from "~/hooks/useHandleNewThread";
@@ -108,24 +110,162 @@ function draftPostcardTitle(name: DraftPostcardId, gt: ReturnType<typeof useGT>)
   }
 }
 
+const POSTCARD_CLICK_DELAY_MS = 190;
+const COMPACT_POSTCARD_WIDTH = "min(232px, calc(100vw - 2rem))";
+const EXPANDED_POSTCARD_WIDTH =
+  "min(394px, calc(100vw - 1rem), max(232px, calc((100cqh - 9.5rem) * 1.74)))";
+
+let postcardsPreloaded = false;
+
+function preloadDraftPostcards() {
+  if (postcardsPreloaded || typeof Image === "undefined") return;
+  postcardsPreloaded = true;
+  for (const src of Object.values(DRAFT_POSTCARD_SRC)) {
+    const img = new Image();
+    img.decoding = "async";
+    img.src = src;
+    void img.decode?.().catch(() => undefined);
+  }
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+interface PostcardFlipState {
+  seq: number;
+  activeAnimation: Animation | null;
+  pendingCommit: (() => void) | null;
+}
+
+function cancelPostcardFlip(state: PostcardFlipState) {
+  state.seq += 1;
+  state.pendingCommit = null;
+  state.activeAnimation?.cancel();
+  state.activeAnimation = null;
+}
+
+function runPostcardFlip(
+  img: HTMLImageElement | null,
+  state: PostcardFlipState,
+  direction: 1 | -1,
+) {
+  preloadDraftPostcards();
+  if (img === null || prefersReducedMotion()) {
+    cancelPostcardFlip(state);
+    stepDraftPostcard(direction);
+    return;
+  }
+
+  // Flush any in-flight midpoint swap so rapid flips never drop steps.
+  const pendingCommit = state.pendingCommit;
+  cancelPostcardFlip(state);
+  if (pendingCommit !== null) {
+    pendingCommit();
+  }
+
+  const flipId = state.seq + 1;
+  state.seq = flipId;
+
+  const commit = () => {
+    if (state.pendingCommit !== commit) return;
+    state.pendingCommit = null;
+    stepDraftPostcard(direction);
+  };
+  state.pendingCommit = commit;
+
+  const outAnimation = img.animate(
+    [
+      {
+        transform: "perspective(900px) rotateY(0deg) translate3d(0, 0, 0) scale(1)",
+        opacity: 1,
+      },
+      {
+        transform: `perspective(900px) rotateY(${direction * 90}deg) translate3d(0, -6px, 0) scale(0.96)`,
+        opacity: 0.72,
+      },
+    ],
+    { duration: 170, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" },
+  );
+  state.activeAnimation = outAnimation;
+
+  void outAnimation.finished
+    .then(() => {
+      if (state.seq !== flipId) return;
+      commit();
+      outAnimation.cancel();
+      const inAnimation = img.animate(
+        [
+          {
+            transform: `perspective(900px) rotateY(${-direction * 90}deg) translate3d(0, -6px, 0) scale(0.96)`,
+            opacity: 0.72,
+          },
+          {
+            transform: `perspective(900px) rotateY(${direction * 3}deg) translate3d(0, -1px, 0) scale(1.01)`,
+            opacity: 1,
+            offset: 0.76,
+          },
+          {
+            transform: "perspective(900px) rotateY(0deg) translate3d(0, 0, 0) scale(1)",
+            opacity: 1,
+          },
+        ],
+        { duration: 280, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+      );
+      state.activeAnimation = inAnimation;
+      void inAnimation.finished
+        .then(() => {
+          if (state.activeAnimation === inAnimation) {
+            state.activeAnimation = null;
+          }
+        })
+        .catch(() => undefined);
+    })
+    .catch(() => undefined);
+}
+
+interface PostcardPointerState {
+  hovered: boolean;
+  pressed: boolean;
+  nx: number;
+  ny: number;
+}
+
+function resetPostcardStage(stage: HTMLSpanElement | null, pointer: PostcardPointerState) {
+  pointer.hovered = false;
+  pointer.pressed = false;
+  if (stage === null) return;
+  stage.style.transitionDuration = "";
+  stage.style.transitionTimingFunction = "";
+  stage.style.transform = "";
+  stage.style.filter = "";
+}
+
 function DraftPostcard() {
   const gt = useGT();
   const name = useDraftPostcard();
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const stageRef = useRef<HTMLSpanElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
-  const swapTimerRef = useRef<number | null>(null);
   const clickTimerRef = useRef<number | null>(null);
+  const flipStateRef = useRef<PostcardFlipState>({
+    seq: 0,
+    activeAnimation: null,
+    pendingCommit: null,
+  });
+  const pointerStateRef = useRef<PostcardPointerState>({
+    hovered: false,
+    pressed: false,
+    nx: 0,
+    ny: 0,
+  });
   const [expanded, setExpanded] = useState(false);
+
   const year = DRAFT_POSTCARD_YEARS[name];
   const title = draftPostcardTitle(name, gt);
+  const postcardIndex = DRAFT_POSTCARDS.indexOf(name);
   const tooltipLabel = gt`${{ year }} · ${{ title }} · Double-click for another`;
-
-  const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  const clearSwapTimer = () => {
-    if (swapTimerRef.current === null) return;
-    window.clearTimeout(swapTimerRef.current);
-    swapTimerRef.current = null;
-  };
 
   const clearClickTimer = () => {
     if (clickTimerRef.current === null) return;
@@ -133,54 +273,163 @@ function DraftPostcard() {
     clickTimerRef.current = null;
   };
 
-  const revealNextPostcard = () => {
-    clearSwapTimer();
-    const img = imgRef.current;
-    if (img === null || prefersReducedMotion()) {
-      shuffleDraftPostcard();
+  const applyStagePose = (mode: "move" | "press" | "settle") => {
+    const stage = stageRef.current;
+    if (stage === null || prefersReducedMotion()) return;
+    const { hovered, pressed, nx, ny } = pointerStateRef.current;
+    if (!hovered && !pressed) {
+      stage.style.transitionDuration = "";
+      stage.style.transitionTimingFunction = "";
+      stage.style.transform = "";
+      stage.style.filter = "";
       return;
     }
-    for (const animation of img.getAnimations()) animation.cancel();
-    const animation = img.animate(
-      [
-        { transform: "translateY(0px) scaleX(1)" },
-        { transform: "translateY(-8px) scaleX(0.06)", offset: 0.48 },
-        { transform: "translateY(-8px) scaleX(0.06)", offset: 0.52 },
-        { transform: "translateY(0px) scaleX(1)" },
-      ],
-      { duration: 540, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+
+    const maxX = expanded ? 4.5 : 8;
+    const maxY = expanded ? 5.5 : 10;
+    if (pressed) {
+      const rx = (-ny * maxX * 0.55).toFixed(2);
+      const ry = (nx * maxY * 0.55).toFixed(2);
+      stage.style.transitionDuration = "90ms";
+      stage.style.transitionTimingFunction = "cubic-bezier(0.22, 1, 0.36, 1)";
+      stage.style.transform = `perspective(720px) rotateX(${rx}deg) rotateY(${ry}deg) scale(0.975)`;
+      stage.style.filter = `drop-shadow(${(-nx * 2).toFixed(1)}px 3px 6px var(--postcard-shadow))`;
+      return;
+    }
+
+    const rx = (-ny * maxX).toFixed(2);
+    const ry = (nx * maxY).toFixed(2);
+    const lift = expanded ? -2 : -3;
+    const scale = expanded ? 1.015 : 1.035;
+    const shadowX = (-nx * (expanded ? 7 : 5)).toFixed(1);
+    const shadowY = ((expanded ? 12 : 9) - ny * 4).toFixed(1);
+    const blur = expanded ? 20 : 14;
+    stage.style.transitionDuration = mode === "move" ? "75ms" : "240ms";
+    stage.style.transitionTimingFunction =
+      mode === "move" ? "ease-out" : "cubic-bezier(0.22, 1, 0.36, 1)";
+    stage.style.transform = `perspective(720px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(0, ${lift}px, 0) scale(${scale})`;
+    stage.style.filter = `drop-shadow(${shadowX}px ${shadowY}px ${blur}px var(--postcard-shadow))`;
+  };
+
+  const updatePointerCoords = (event: PointerEvent<HTMLButtonElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return false;
+    pointerStateRef.current.nx = Math.max(
+      -1,
+      Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1),
     );
-    let swapped = false;
-    const swap = () => {
-      if (swapped) return;
-      swapped = true;
-      swapTimerRef.current = null;
-      shuffleDraftPostcard();
+    pointerStateRef.current.ny = Math.max(
+      -1,
+      Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1),
+    );
+    return true;
+  };
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- cancels pending click timers and active Web Animations on unmount
+  useEffect(
+    () => () => {
+      if (clickTimerRef.current !== null) {
+        window.clearTimeout(clickTimerRef.current);
+        clickTimerRef.current = null;
+      }
+      cancelPostcardFlip(flipStateRef.current);
+    },
+    [],
+  );
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- handles outside-click dismiss and Escape/Arrow keyboard navigation while the postcard is expanded
+  useEffect(() => {
+    if (!expanded) return;
+
+    const handlePointerDownOutside = (event: globalThis.PointerEvent) => {
+      const target = event.target;
+      if (target instanceof Node && containerRef.current?.contains(target)) return;
+      if (clickTimerRef.current !== null) {
+        window.clearTimeout(clickTimerRef.current);
+        clickTimerRef.current = null;
+      }
+      resetPostcardStage(stageRef.current, pointerStateRef.current);
+      setExpanded(false);
     };
-    swapTimerRef.current = window.setTimeout(swap, 270);
-    void animation.finished.then(swap).catch(() => undefined);
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        resetPostcardStage(stageRef.current, pointerStateRef.current);
+        setExpanded(false);
+        if (
+          document.activeElement instanceof Node &&
+          containerRef.current?.contains(document.activeElement)
+        ) {
+          buttonRef.current?.focus();
+        }
+        return;
+      }
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const active = document.activeElement;
+      if (
+        active instanceof HTMLElement &&
+        (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.isContentEditable)
+      ) {
+        return;
+      }
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        runPostcardFlip(imgRef.current, flipStateRef.current, -1);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        runPostcardFlip(imgRef.current, flipStateRef.current, 1);
+      }
+    };
+
+    window.addEventListener("pointerdown", handlePointerDownOutside, true);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", handlePointerDownOutside, true);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [expanded]);
+
+  const handlePointerEnter = (event: PointerEvent<HTMLButtonElement>) => {
+    preloadDraftPostcards();
+    if (event.pointerType === "mouse") {
+      pointerStateRef.current.hovered = true;
+    }
   };
 
   const handlePointerMove = (event: PointerEvent<HTMLButtonElement>) => {
-    if (expanded || event.pointerType !== "mouse" || prefersReducedMotion()) return;
-    const button = event.currentTarget;
-    const rect = button.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
-    const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-    const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
-    button.style.transition = "transform 80ms ease-out";
-    button.style.transform = `perspective(600px) rotateX(${(-ny * 7).toFixed(2)}deg) rotateY(${(nx * 9).toFixed(2)}deg) translateY(-2px)`;
+    if (event.pointerType !== "mouse") return;
+    if (!updatePointerCoords(event)) return;
+    pointerStateRef.current.hovered = true;
+    applyStagePose("move");
   };
 
-  const resetTilt = (button: HTMLButtonElement) => {
-    button.style.transition = "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)";
-    button.style.transform = "";
+  const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
+    preloadDraftPostcards();
+    if (event.button !== 0) return;
+    if (event.pointerType === "mouse") {
+      updatePointerCoords(event);
+    } else {
+      pointerStateRef.current.nx = 0;
+      pointerStateRef.current.ny = 0;
+    }
+    pointerStateRef.current.pressed = true;
+    applyStagePose("press");
+  };
+
+  const handlePointerUp = () => {
+    if (!pointerStateRef.current.pressed) return;
+    pointerStateRef.current.pressed = false;
+    applyStagePose("settle");
+  };
+
+  const handleResetPose = () => {
+    resetPostcardStage(stageRef.current, pointerStateRef.current);
   };
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
-    const button = event.currentTarget;
     const toggleExpanded = () => {
-      resetTilt(button);
+      resetPostcardStage(stageRef.current, pointerStateRef.current);
       setExpanded((open) => !open);
     };
     if (event.detail === 0) {
@@ -192,41 +441,104 @@ function DraftPostcard() {
     clickTimerRef.current = window.setTimeout(() => {
       clickTimerRef.current = null;
       toggleExpanded();
-    }, 240);
+    }, POSTCARD_CLICK_DELAY_MS);
   };
 
   return (
-    <SharedTooltipTrigger
-      side="top"
-      label={tooltipLabel}
-      render={
-        <button
-          type="button"
-          aria-label={tooltipLabel}
-          aria-expanded={expanded}
-          className="mb-3 shrink-0 cursor-pointer rounded-md select-none transform-gpu focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [@container(height<16rem)]:hidden"
-          onPointerMove={handlePointerMove}
-          onPointerLeave={(event) => resetTilt(event.currentTarget)}
-          onBlur={(event) => resetTilt(event.currentTarget)}
-          onClick={handleClick}
-          onDoubleClick={(event) => {
-            event.preventDefault();
-            clearClickTimer();
-            revealNextPostcard();
-          }}
-        />
-      }
+    <div
+      ref={containerRef}
+      className="mb-3 flex flex-col items-center [--postcard-shadow:rgb(0_0_0/0.16)] dark:[--postcard-shadow:rgb(0_0_0/0.5)] [@container(height<16rem)]:hidden"
     >
-      <img
-        ref={imgRef}
-        alt=""
-        draggable={false}
-        width={expanded ? 394 : 232}
-        height={expanded ? 226 : 133}
-        className="block select-none transition-[width,height,filter] duration-300 ease-out hover:drop-shadow-md motion-reduce:transition-none dark:drop-shadow-xs dark:drop-shadow-foreground/50"
-        src={DRAFT_POSTCARD_SRC[name]}
-      />
-    </SharedTooltipTrigger>
+      <SharedTooltipTrigger
+        side="top"
+        label={tooltipLabel}
+        disabled={expanded}
+        render={
+          <button
+            ref={buttonRef}
+            type="button"
+            aria-label={tooltipLabel}
+            aria-expanded={expanded}
+            className={cn(
+              "block shrink-0 rounded-md select-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+              expanded ? "cursor-zoom-out" : "cursor-zoom-in",
+            )}
+            onPointerEnter={handlePointerEnter}
+            onPointerMove={handlePointerMove}
+            onPointerDown={handlePointerDown}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handleResetPose}
+            onPointerLeave={handleResetPose}
+            onFocus={preloadDraftPostcards}
+            onBlur={handleResetPose}
+            onClick={handleClick}
+            onDoubleClick={(event) => {
+              event.preventDefault();
+              clearClickTimer();
+              runPostcardFlip(imgRef.current, flipStateRef.current, 1);
+            }}
+          />
+        }
+      >
+        <span
+          ref={stageRef}
+          data-postcard-stage=""
+          className="block transform-gpu drop-shadow-sm transition-[transform,filter] duration-300 ease-out motion-reduce:transition-none dark:drop-shadow-xs dark:drop-shadow-foreground/50"
+        >
+          <img
+            ref={imgRef}
+            alt=""
+            draggable={false}
+            style={{ width: expanded ? EXPANDED_POSTCARD_WIDTH : COMPACT_POSTCARD_WIDTH }}
+            className="block aspect-[522/300] h-auto select-none transition-[width] duration-300 ease-out motion-reduce:transition-none"
+            src={DRAFT_POSTCARD_SRC[name]}
+          />
+        </span>
+      </SharedTooltipTrigger>
+
+      <div
+        inert={!expanded}
+        aria-hidden={!expanded}
+        className={cn(
+          "grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out motion-reduce:transition-none",
+          expanded ? "mt-2.5 grid-rows-[1fr] opacity-100" : "mt-0 grid-rows-[0fr] opacity-0",
+        )}
+      >
+        <div className="overflow-hidden">
+          <div className="flex items-center justify-center gap-1 text-muted-foreground text-xs select-none">
+            <button
+              type="button"
+              aria-label={gt`Previous postcard`}
+              className="inline-flex size-6 cursor-pointer items-center justify-center rounded-full text-muted-foreground/75 transition-colors hover:bg-accent/70 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              onClick={() => runPostcardFlip(imgRef.current, flipStateRef.current, -1)}
+            >
+              <ChevronLeftIcon className="size-3.5" aria-hidden="true" />
+            </button>
+            <span className="flex items-center gap-1.5 px-1.5">
+              <span className="font-medium text-foreground/75 tabular-nums">{year}</span>
+              <span aria-hidden="true" className="text-muted-foreground/45">
+                ·
+              </span>
+              <span className="text-foreground/80">{title}</span>
+              <span aria-hidden="true" className="text-muted-foreground/45">
+                ·
+              </span>
+              <span className="text-muted-foreground/60 tabular-nums">
+                {postcardIndex + 1}/{DRAFT_POSTCARDS.length}
+              </span>
+            </span>
+            <button
+              type="button"
+              aria-label={gt`Next postcard`}
+              className="inline-flex size-6 cursor-pointer items-center justify-center rounded-full text-muted-foreground/75 transition-colors hover:bg-accent/70 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              onClick={() => runPostcardFlip(imgRef.current, flipStateRef.current, 1)}
+            >
+              <ChevronRightIcon className="size-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
