@@ -4,9 +4,11 @@ import {
   ClientSettingsSchema,
   DEFAULT_CLIENT_SETTINGS,
   type ClientSettings,
+} from "@t3tools/contracts/settings";
+import {
   type DesktopLegacyT3ImportResult,
   type DesktopLegacyT3ImportState,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/ipc";
 import { fromLenientJson } from "@t3tools/shared/schemaJson";
 import { LEGACY_T3_HOME_DIR_NAME } from "@t3tools/shared/zeroHome";
 import * as Context from "effect/Context";

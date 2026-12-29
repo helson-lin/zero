@@ -5,13 +5,13 @@ import {
   GitPullRequestDraftIcon as WebGitPullRequestDraftIcon,
 } from "lucide-react";
 import {
+  withDesktopIcon,
   LayersIcon,
   Link2Icon,
   Unlink2Icon,
   TriangleAlertIcon,
-  withDesktopIcon,
 } from "~/lib/appIcons";
-import type { PullRequestState } from "@t3tools/contracts";
+import type { PullRequestState } from "@t3tools/contracts/pullRequest";
 import { msg } from "gt-react";
 import type { Unresolved } from "~/i18n/messages";
 

@@ -67,6 +67,7 @@ export const AtSignIcon = /* @__PURE__ */ withDesktopIcon("AtSignIcon", web.AtSi
 export const AudioLinesIcon = /* @__PURE__ */ withDesktopIcon("AudioLinesIcon", web.AudioLinesIcon);
 export const BatteryIcon = /* @__PURE__ */ withDesktopIcon("BatteryIcon", web.BatteryIcon);
 export const BlocksIcon = /* @__PURE__ */ withDesktopIcon("BlocksIcon", web.BlocksIcon);
+export const BookMarkedIcon = /* @__PURE__ */ withDesktopIcon("BookMarkedIcon", web.BookMarkedIcon);
 export const BookOpenIcon = /* @__PURE__ */ withDesktopIcon("BookOpenIcon", web.BookOpenIcon);
 export const BookmarkIcon = /* @__PURE__ */ withDesktopIcon("BookmarkIcon", web.BookmarkIcon);
 export const BotIcon = /* @__PURE__ */ withDesktopIcon("BotIcon", web.BotIcon);
@@ -238,6 +239,7 @@ export const FolderSearchIcon = /* @__PURE__ */ withDesktopIcon(
 export const FolderTreeIcon = /* @__PURE__ */ withDesktopIcon("FolderTreeIcon", web.FolderTreeIcon);
 export const FolderXIcon = /* @__PURE__ */ withDesktopIcon("FolderXIcon", web.FolderXIcon);
 export const GaugeIcon = /* @__PURE__ */ withDesktopIcon("GaugeIcon", web.GaugeIcon);
+export const GiftIcon = /* @__PURE__ */ withDesktopIcon("GiftIcon", web.GiftIcon);
 export const GitBranchIcon = /* @__PURE__ */ withDesktopIcon("GitBranchIcon", web.GitBranchIcon);
 export const GitBranchPlusIcon = /* @__PURE__ */ withDesktopIcon(
   "GitBranchPlusIcon",
@@ -270,6 +272,7 @@ export const KeyboardIcon = /* @__PURE__ */ withDesktopIcon("KeyboardIcon", web.
 export const LanguagesIcon = /* @__PURE__ */ withDesktopIcon("LanguagesIcon", web.LanguagesIcon);
 export const LaptopIcon = /* @__PURE__ */ withDesktopIcon("LaptopIcon", web.LaptopIcon);
 export const LayersIcon = /* @__PURE__ */ withDesktopIcon("LayersIcon", web.LayersIcon);
+export const LayoutGridIcon = /* @__PURE__ */ withDesktopIcon("LayoutGridIcon", web.LayoutGridIcon);
 export const LightbulbIcon = /* @__PURE__ */ withDesktopIcon("LightbulbIcon", web.LightbulbIcon);
 export const Link2Icon = /* @__PURE__ */ withDesktopIcon("Link2Icon", web.Link2Icon);
 export const Link2OffIcon = /* @__PURE__ */ withDesktopIcon("Link2OffIcon", web.Link2OffIcon);
@@ -358,6 +361,7 @@ export const MoveUpRightIcon = /* @__PURE__ */ withDesktopIcon(
   "MoveUpRightIcon",
   web.MoveUpRightIcon,
 );
+export const NetworkIcon = /* @__PURE__ */ withDesktopIcon("NetworkIcon", web.NetworkIcon);
 export const OctagonAlertIcon = /* @__PURE__ */ withDesktopIcon(
   "OctagonAlertIcon",
   web.OctagonAlertIcon,

@@ -1,7 +1,11 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, expect, it } from "@effect/vitest";
-import { CALM_HOST_PRESSURE, type HostPressure, type HostPressureLevel } from "@t3tools/contracts";
+import {
+  CALM_HOST_PRESSURE,
+  type HostPressure,
+  type HostPressureLevel,
+} from "@t3tools/contracts/resourceTelemetry";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Queue from "effect/Queue";
@@ -139,8 +143,13 @@ const makeResponderHarness = Effect.fn("MemoryPressureResponderTest.makeHarness"
         detail: () => makeUnusedError("PullRequestService.detail"),
         checks: () => makeUnusedError("PullRequestService.checks"),
         watchFingerprint: () => makeUnusedError("PullRequestService.watchFingerprint"),
+        pollsChecks: () => false,
+        mergeLandsStack: () => makeUnusedError("PullRequestService.mergeLandsStack"),
+        linkStack: () => makeUnusedError("PullRequestService.linkStack"),
+        artifacts: () => makeUnusedError("PullRequestService.artifacts"),
+        respondToThread: () => makeUnusedError("PullRequestService.respondToThread"),
         activity: () => makeUnusedError("PullRequestService.activity"),
-        changes: () => Stream.empty,
+        changes: () => Effect.succeed(Stream.empty),
         servesProject: () => Effect.succeed(false),
         addressedProject: () => makeUnusedError("PullRequestService.addressedProject"),
         preview: () => makeUnusedError("PullRequestService.preview"),
@@ -191,6 +200,8 @@ const makeResponderHarness = Effect.fn("MemoryPressureResponderTest.makeHarness"
       Layer.succeed(
         GitManager.GitManager,
         GitManager.GitManager.of({
+          prepareWorktreeCheckout: () => makeUnusedError("GitManager.prepareWorktreeCheckout"),
+          readNonDefaultBranch: () => makeUnusedError("GitManager.readNonDefaultBranch"),
           createWorktree: () => makeUnusedError("GitManager.createWorktree"),
           updateWorktreeSubmodules: () => makeUnusedError("GitManager.updateWorktreeSubmodules"),
           status: () => makeUnusedError("GitManager.status"),

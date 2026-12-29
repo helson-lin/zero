@@ -19,7 +19,7 @@ function Shell({
         "[html[data-theme-id]_&]:[--chat-composer-glass-surface:var(--app-theme-surface-raised)] [html[data-theme-id]_&]:[--chat-composer-outline:color-mix(in_srgb,var(--app-theme-toolbar-border)_65%,transparent)]",
         "dark:[html[data-theme-id]:not([data-theme-id=t3-chat])_&]:[--chat-composer-highlight:color-mix(in_srgb,var(--app-theme-input)_12%,transparent)] dark:[html[data-theme-id]:not([data-theme-id=t3-chat])_&]:[--chat-composer-outline:color-mix(in_srgb,var(--app-theme-input)_16%,var(--background))]",
         "dark:[html[data-theme-id=t3-chat]_&]:[--chat-composer-highlight:color-mix(in_srgb,#432d48_12%,transparent)] dark:[html[data-theme-id=t3-chat]_&]:[--chat-composer-outline:#241e28]",
-        "before:pointer-events-none before:absolute before:inset-0 before:z-0 before:rounded-(--chat-composer-radius) before:bg-(--chat-composer-glass-surface)/(--glass-opacity) before:backdrop-blur-(--glass-blur) before:backdrop-saturate-(--glass-saturation)",
+        "before:pointer-events-none before:absolute before:inset-0 before:z-0 before:rounded-(--chat-composer-radius) before:bg-(--chat-composer-glass-surface)/(--glass-opacity) before:glass-backdrop",
         "not-supports-[((backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px)))]:before:bg-(--chat-composer-glass-surface)",
         "not-data-framed:has-data-[composer-banner-surface=attached]:before:hidden",
         // Framed shells form an opaque sculpted tray (solid bg-background + subtle before tint) so scrolled messages never bleed through.
@@ -63,7 +63,7 @@ export function composerMainSurfaceClassName(className?: string) {
     "group relative z-10 rounded-(--chat-composer-input-radius) p-px transition-[border-color,box-shadow] duration-200 group-data-framed/composer-surface:p-0",
     outlineClasses,
     "after:z-20 after:hidden group-has-data-[composer-banner-surface=attached]/composer-surface:after:block group-data-framed/composer-surface:after:hidden",
-    "group-has-data-[composer-banner-surface=attached]/composer-surface:bg-(--chat-composer-glass-surface)/(--glass-opacity) group-has-data-[composer-banner-surface=attached]/composer-surface:backdrop-blur-(--glass-blur) group-has-data-[composer-banner-surface=attached]/composer-surface:backdrop-saturate-(--glass-saturation)",
+    "group-has-data-[composer-banner-surface=attached]/composer-surface:bg-(--chat-composer-glass-surface)/(--glass-opacity) group-has-data-[composer-banner-surface=attached]/composer-surface:glass-backdrop",
     "group-has-data-[composer-banner-surface=attached]/composer-surface:shadow-composer dark:group-has-data-[composer-banner-surface=attached]/composer-surface:shadow-composer-dark",
     "group-has-data-[composer-banner-surface=attached]/composer-surface:group-data-framed/composer-surface:border group-has-data-[composer-banner-surface=attached]/composer-surface:group-data-framed/composer-surface:border-border/80 group-has-data-[composer-banner-surface=attached]/composer-surface:group-data-framed/composer-surface:bg-card group-has-data-[composer-banner-surface=attached]/composer-surface:group-data-framed/composer-surface:shadow-composer-card",
     "dark:group-has-data-[composer-banner-surface=attached]/composer-surface:group-data-framed/composer-surface:border-white/[0.09] dark:group-has-data-[composer-banner-surface=attached]/composer-surface:group-data-framed/composer-surface:bg-card dark:group-has-data-[composer-banner-surface=attached]/composer-surface:group-data-framed/composer-surface:shadow-composer-card-dark",

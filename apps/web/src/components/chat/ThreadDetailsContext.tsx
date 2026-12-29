@@ -2,10 +2,9 @@ import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/contex
 import type {
   ContextBreakdownDetailGroup,
   ContextBreakdownDetailItem,
-  EnvironmentId,
   ThreadContextBreakdown,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerRuntime";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { ChevronDownIcon } from "~/lib/appIcons";
 import { msg, T, useGT, useLocale, useMessages, Var, type Msg } from "gt-react";
 import { useState } from "react";

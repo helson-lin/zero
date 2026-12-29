@@ -1,16 +1,23 @@
+import { useAtomValue } from "@effect/atom-react";
+import * as Atom from "effect/reactivity/Atom";
 import { msg, useMessages } from "gt-react";
-import type {
-  ProviderInstanceId,
-  ServerProvider,
-  UsageLimitSourceSnapshots,
-} from "@t3tools/contracts";
+
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { UsageLimitSourceSnapshots } from "@t3tools/contracts/providerUsageLimits";
+import type { ServerProvider } from "@t3tools/contracts/server";
 import { collectProviderUsageLimits, hasProviderUsageLimits } from "@t3tools/shared/usageLimits";
 import { useState } from "react";
 import { useStableCallback } from "../../hooks/useStableCallback";
+import { appAtomRegistry } from "../../rpc/atomRegistry";
+import { serverEnvironment } from "../../state/server";
 import { toastManager } from "../ui/toast";
+
+const noLiveProvidersAtom = Atom.make<ReadonlyArray<ServerProvider> | null>(null);
 
 /** Keep opened data live. Retain hidden panels during reconnect; clear when quota-spending work resumes. */
 export function useUsageLimitsPanel(input: {
+  readonly providerEnvironmentId: EnvironmentId | undefined;
   readonly threadKey: string;
   readonly panelKey: string | null;
   readonly providerInstanceId: ProviderInstanceId | null;
@@ -19,8 +26,16 @@ export function useUsageLimitsPanel(input: {
   readonly providers: readonly ServerProvider[];
   readonly sources: UsageLimitSourceSnapshots;
 }) {
-  const { threadKey, panelKey, providerInstanceId, model, providerDriver, providers, sources } =
-    input;
+  const {
+    providerEnvironmentId,
+    threadKey,
+    panelKey,
+    providerInstanceId,
+    model,
+    providerDriver,
+    providers,
+    sources,
+  } = input;
   const messages = useMessages();
   const [panel, setPanel] = useState<{
     readonly key: string;
@@ -30,9 +45,28 @@ export function useUsageLimitsPanel(input: {
   if (panel !== null && panelKey !== null && panel.key !== panelKey) {
     setPanel(null);
   }
-  const report =
+  const activePanel =
     panel !== null && panelKey !== null && panel.key === panelKey && providerInstanceId !== null
-      ? collectProviderUsageLimits(providerInstanceId, providers, sources, panel.now, model)
+      ? panel
+      : null;
+  // `providers` ignores checkedAt; read the raw timestamps only while the panel is open.
+  const liveProvidersAtom =
+    providerEnvironmentId === undefined
+      ? null
+      : serverEnvironment.providersValueAtom(providerEnvironmentId);
+  const liveProviders =
+    useAtomValue(
+      activePanel !== null && liveProvidersAtom !== null ? liveProvidersAtom : noLiveProvidersAtom,
+    ) ?? providers;
+  const report =
+    activePanel !== null && providerInstanceId !== null
+      ? collectProviderUsageLimits(
+          providerInstanceId,
+          liveProviders,
+          sources,
+          activePanel.now,
+          model,
+        )
       : null;
   const isOpen = report !== null && panel !== null;
   // Intercept /usage-limits only when Limits has selected-provider data.
@@ -41,9 +75,11 @@ export function useUsageLimitsPanel(input: {
 
   const open = useStableCallback(() => {
     const now = Date.now();
+    const live =
+      (liveProvidersAtom === null ? null : appAtomRegistry.get(liveProvidersAtom)) ?? providers;
     const nextReport =
       providerInstanceId !== null && panelKey !== null
-        ? collectProviderUsageLimits(providerInstanceId, providers, sources, now, model)
+        ? collectProviderUsageLimits(providerInstanceId, live, sources, now, model)
         : null;
     if (nextReport && panelKey !== null) {
       setPanel({ key: panelKey, threadKey, now });

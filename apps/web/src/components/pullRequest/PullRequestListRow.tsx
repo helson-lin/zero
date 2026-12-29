@@ -2,7 +2,7 @@ import type {
   PullRequestActor,
   PullRequestMergeability,
   PullRequestState,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
 import type { ReactNode } from "react";
 
 import { cn } from "~/lib/utils";
@@ -147,6 +147,7 @@ export function WorkspaceTrackerRow({
   title,
   status,
   meta,
+  metaClassName,
   metaStatus,
   updatedAt,
 }: {
@@ -155,6 +156,7 @@ export function WorkspaceTrackerRow({
   title: string;
   status?: ReactNode;
   meta: ReactNode;
+  metaClassName?: string;
   metaStatus?: ReactNode;
   updatedAt: string;
 }) {
@@ -166,7 +168,12 @@ export function WorkspaceTrackerRow({
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm leading-5 font-medium">{title}</span>
-        <span className="mt-0.5 flex min-w-0 items-center gap-1.5 overflow-hidden text-xs leading-4.5 text-muted-foreground">
+        <span
+          className={cn(
+            "mt-0.5 flex min-w-0 items-center gap-1.5 overflow-hidden text-xs leading-4.5 text-muted-foreground",
+            metaClassName,
+          )}
+        >
           {meta}
           {metaStatus ? (
             <span className="ms-auto flex shrink-0 items-center gap-2 font-medium text-foreground">

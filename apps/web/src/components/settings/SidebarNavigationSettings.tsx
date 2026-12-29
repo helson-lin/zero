@@ -1,4 +1,4 @@
-import { T, useGT, useMessages, Var } from "gt-react";
+import { T, useGT, useLocale, useMessages } from "gt-react";
 import { CalendarClockIcon, ChartNoAxesColumnIcon, ChevronDownIcon } from "~/lib/appIcons";
 import {
   useHiddenNavigationEntries,
@@ -22,12 +22,16 @@ const NAVIGATION_ENTRY_ICONS = {
 export function SidebarNavigationSettings() {
   const gt = useGT();
   const m = useMessages();
+  const locale = useLocale();
   const setting = useSearchableSetting();
   const [hidden, setHidden] = useHiddenNavigationEntries();
-  const visibleCount = WEB_OPTIONAL_NAVIGATION_ENTRIES.filter(
-    (entry) => !hidden.includes(entry),
-  ).length;
-  const total = WEB_OPTIONAL_NAVIGATION_ENTRIES.length;
+  const visible = WEB_OPTIONAL_NAVIGATION_ENTRIES.filter((entry) => !hidden.includes(entry));
+  const summary =
+    visible.length > 0
+      ? new Intl.ListFormat(locale, { type: "conjunction", style: "narrow" }).format(
+          visible.map((entry) => m(WEB_NAVIGATION_ENTRY_LABELS[entry])),
+        )
+      : gt`None`;
   return (
     <SettingsRow
       {...setting("navigation-entries")}
@@ -53,14 +57,12 @@ export function SidebarNavigationSettings() {
               <Button
                 variant="outline"
                 size="sm"
-                className="w-full justify-between sm:w-44"
-                aria-label={gt`Navigation entries: ${{ enabled: visibleCount }} of ${{ total }} on`}
+                className="w-full justify-between sm:w-auto sm:max-w-80"
+                aria-label={gt`Navigation entries: ${{ views: summary }}`}
               />
             }
           >
-            <T>
-              <Var>{visibleCount}</Var> of <Var>{total}</Var> on
-            </T>
+            <span className="truncate">{summary}</span>
             <ChevronDownIcon aria-hidden />
           </MenuTrigger>
           <MenuPopup align="end">

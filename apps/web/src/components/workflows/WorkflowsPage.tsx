@@ -6,11 +6,11 @@ import {
   workflowReferenceThreadId,
   workflowRunLists,
 } from "@t3tools/client-runtime/workflows";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
-  EnvironmentId,
   type WorkflowDefinitionProblem,
   type WorkflowRunSubject,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/workflow";
 import { Link, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { T, useGT, useMessages } from "gt-react";
 import { PlusIcon } from "~/lib/appIcons";

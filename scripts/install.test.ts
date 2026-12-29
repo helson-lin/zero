@@ -26,8 +26,9 @@ describe.skipIf(skipPosixInstaller)("installer channel lookup", () => {
   it.each([
     // regression: #32897
     ["stable", "1.2.3", 1],
+    ["nightly", "1.2.4-nightly.20261020.200", 0],
     ["preview", "1.2.4-preview.20261019.50", 0],
-  ])("finds %s %s behind nightlies and %i HTTP 504s", async (channel, version, failures) => {
+  ])("finds %s %s in minified releases after %i HTTP 504s", async (channel, version, failures) => {
     const root = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "zero-install-index-"));
     const target = NodePath.join(root, "home/runtime/versions", version);
     const server = NodeHttp.createServer((request, response) => {
@@ -38,18 +39,19 @@ describe.skipIf(skipPosixInstaller)("installer channel lookup", () => {
         request.headers.accept === "application/json"
           ? { tag_name: "v1.2.3" }
           : url.pathname === "/repos/helson-lin/zero/releases"
-            ? { "1": nightlies, "2": [{ tag_name: `v${version}` }, { tag_name: "v1.2.3" }] }[
-                url.searchParams.get("page") ?? ""
-              ]
+            ? {
+                "1": nightlies,
+                "2": [{ tag_name: "v1.2.4-preview.20261019.50" }, { tag_name: "v1.2.3" }],
+              }[url.searchParams.get("page") ?? ""]
             : undefined;
       if (body === undefined) response.statusCode = 404;
-      // The API pretty-prints and the installer reads it line by line.
-      response.end(JSON.stringify(body ?? [], null, 2));
+      response.end(JSON.stringify(body ?? []));
     });
     try {
       // An existing completed install isolates release resolution from archive downloads.
       await NodeFSP.mkdir(target, { recursive: true });
       await NodeFSP.writeFile(NodePath.join(target, ".install-complete"), `${version}\n`);
+      await NodeFSP.writeFile(NodePath.join(target, "zero"), "#!/bin/sh\n", { mode: 0o755 });
       await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
       const address = server.address();
       if (!address || typeof address === "string") throw new Error("Expected a TCP listener");
@@ -102,6 +104,8 @@ async function installOver(input: {
   const target = NodePath.join(input.home, "runtime", "versions", "1.2.3");
   await NodeFSP.mkdir(target, { recursive: true });
   await NodeFSP.writeFile(NodePath.join(target, ".install-complete"), "1.2.3\n");
+  const binary = input.script === "install.sh" ? "zero" : "zero.exe";
+  await NodeFSP.writeFile(NodePath.join(target, binary), "", { mode: 0o755 });
   const installer = NodePath.resolve(import.meta.dirname, input.script);
   const [command, args] =
     input.script === "install.sh"
@@ -260,12 +264,12 @@ describe.skipIf(skipPosixInstaller)("install.sh zero command", () => {
       await NodeFSP.mkdir(binDir, { recursive: true });
       await NodeFSP.mkdir(target, { recursive: true });
       await NodeFSP.writeFile(t3Path, "#!/bin/sh\necho upstream-t3\n", { mode: 0o755 });
-      await NodeFSP.writeFile(NodePath.join(target, "zero"), "#!/bin/sh\necho zero-cli\n", {
-        mode: 0o755,
-      });
 
       const result = await installOver({ script: "install.sh", home, binDir });
       expect(result.code, result.output).toBe(0);
+      await NodeFSP.writeFile(NodePath.join(target, "zero"), "#!/bin/sh\necho zero-cli\n", {
+        mode: 0o755,
+      });
       expect(await NodeFSP.readFile(t3Path, "utf8")).toBe("#!/bin/sh\necho upstream-t3\n");
       expect(NodeChildProcess.execFileSync(t3Path, [], { encoding: "utf8" }).trim()).toBe(
         "upstream-t3",
@@ -277,9 +281,121 @@ describe.skipIf(skipPosixInstaller)("install.sh zero command", () => {
       await NodeFSP.rm(root, { recursive: true, force: true });
     }
   });
+
+  // regression: #67749
+  it("expands a home-relative ZERO_HOME the way the server does", async () => {
+    const root = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "zero-install-tilde-"));
+    try {
+      const cwd = NodePath.join(root, "cwd");
+      const binDir = NodePath.join(root, "bin");
+      await NodeFSP.mkdir(cwd);
+      const installed = await installOver({
+        script: "install.sh",
+        home: NodePath.join(root, "zero-data"),
+        binDir,
+        cwd,
+        env: { HOME: root, ZERO_HOME: "~/zero-data" },
+      });
+      expect(installed.code, installed.output).toBe(0);
+      expect(await NodeFSP.readFile(NodePath.join(binDir, "zero"), "utf8")).toBe(
+        launcherScript(NodePath.join(installed.target, "zero")),
+      );
+      expect(await NodeFSP.readdir(cwd)).toEqual([]);
+    } finally {
+      await NodeFSP.rm(root, { recursive: true, force: true });
+    }
+  });
+
+  // regression: #66527
+  it("keeps a desktop launcher that runs a newer build than the default channel", async () => {
+    const root = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "zero-install-desktop-"));
+    try {
+      const home = NodePath.join(root, "home");
+      const binDir = NodePath.join(root, "bin");
+      const tools = NodePath.join(root, "tools");
+      const link = NodePath.join(binDir, "zero");
+      // Like the real CLI, FORCE_COLOR styles the version even through a pipe.
+      const desktop = `#!/bin/sh
+if [ -n "$FORCE_COLOR" ] && [ -z "$NO_COLOR" ]; then printf '\\033[1mzero\\033[0m '; else printf 'zero '; fi
+echo 'v1.2.4-nightly.20261226.1'
+`;
+      for (const dir of [binDir, tools, NodePath.join(home, "bin")]) {
+        await NodeFSP.mkdir(dir, { recursive: true });
+      }
+      await NodeFSP.writeFile(NodePath.join(home, "bin/zero"), desktop, { mode: 0o755 });
+      await NodeFSP.symlink(NodePath.join(home, "bin/zero"), link);
+      // Answers the latest stable release lookup; the output file is curl's last argument.
+      await NodeFSP.writeFile(
+        NodePath.join(tools, "curl"),
+        `#!/bin/sh\nfor out; do :; done\necho '{"tag_name": "v1.2.3"}' > "$out"\nprintf 200\n`,
+        { mode: 0o755 },
+      );
+
+      const env = {
+        HOME: root,
+        ZERO_VERSION: "",
+        PATH: `${tools}:/usr/bin:/bin`,
+        FORCE_COLOR: "1",
+        NO_COLOR: "",
+      };
+      const result = await installOver({ script: "install.sh", home, binDir, env });
+      expect(await NodeFSP.readFile(link, "utf8"), result.output).toBe(desktop);
+      expect(result.code, result.output).toBe(0);
+      expect(result.output).toContain("it runs 1.2.4-nightly.20261226.1, newer than 1.2.3");
+
+      const chosen = await installOver({
+        script: "install.sh",
+        home,
+        binDir,
+        env: { ...env, ZERO_CHANNEL: "stable" },
+      });
+      expect(await NodeFSP.readFile(link, "utf8"), chosen.output).toBe(
+        launcherScript(NodePath.join(chosen.target, "zero")),
+      );
+
+      // A stable release is newer than its own nightlies.
+      await NodeFSP.writeFile(
+        NodePath.join(home, "bin/zero"),
+        "#!/bin/sh\necho 'zero v1.2.3-nightly.20261226.1'\n",
+      );
+      await NodeFSP.rm(link);
+      await NodeFSP.symlink(NodePath.join(home, "bin/zero"), link);
+      const upgrade = await installOver({ script: "install.sh", home, binDir, env });
+      expect(await NodeFSP.readFile(link, "utf8"), upgrade.output).toBe(
+        launcherScript(NodePath.join(upgrade.target, "zero")),
+      );
+    } finally {
+      await NodeFSP.rm(root, { recursive: true, force: true });
+    }
+  });
 });
 
 describe.skipIf(HostProcess.Platform.defaultValue() !== "win32")("install.ps1 zero command", () => {
+  // regression: #67749
+  it("expands a home-relative ZERO_HOME the way the server does", async () => {
+    // PowerShell takes its home folder from the account, so the test home has to be inside it.
+    const root = await NodeFSP.mkdtemp(NodePath.join(NodeOS.homedir(), "zero-install-tilde-"));
+    try {
+      const cwd = NodePath.join(root, "cwd");
+      const binDir = NodePath.join(root, "bin");
+      await NodeFSP.mkdir(cwd);
+      const installed = await installOver({
+        script: "install.ps1",
+        home: NodePath.join(root, "zero-data"),
+        binDir,
+        cwd,
+        env: { ZERO_HOME: `~/${NodePath.basename(root)}/zero-data` },
+      });
+      expect(installed.code, installed.output).toBe(0);
+      expect(await NodeFSP.readFile(NodePath.join(binDir, "zero.cmd"), "utf8")).toContain(
+        `"${NodePath.join(installed.target, "zero.exe")}"`,
+      );
+      expect(await NodeFSP.readdir(cwd)).toEqual([]);
+    } finally {
+      await NodeFSP.rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("replaces only its own zero.cmd, also in non-ASCII and bracketed paths", async () => {
     const root = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "zero-install-ps1-"));
     try {
@@ -365,14 +481,16 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "win32")("install.ps1 ze
   });
 });
 
-describe.skipIf(skipPosixInstaller)("installer checksum", () => {
-  it.each(
-    ["home\\data", "home\ndata"].flatMap((homeName) =>
-      [true, false].map((validChecksum) => ({ homeName, validChecksum })),
+describe.skipIf(skipPosixInstaller)("installer archive", () => {
+  it.each([
+    ...["home\\data", "home\ndata"].flatMap((homeName) =>
+      [true, false].map((validChecksum) => ({ homeName, validChecksum, cache: "empty" })),
     ),
-  )(
-    "verifies home $homeName with valid checksum $validChecksum",
-    async ({ homeName, validChecksum }) => {
+    { homeName: "home", validChecksum: true, cache: "missing binary" },
+    { homeName: "home", validChecksum: true, cache: "non-executable binary" },
+  ])(
+    "installs with $cache in $homeName and valid checksum $validChecksum",
+    async ({ homeName, validChecksum, cache }) => {
       const availableTools = ["sha256sum", "shasum"].filter(
         (tool) =>
           NodeChildProcess.spawnSync("sh", ["-c", 'command -v "$1"', "sh", tool]).status === 0,
@@ -396,6 +514,7 @@ describe.skipIf(skipPosixInstaller)("installer checksum", () => {
             "tar",
             "gzip",
             "cut",
+            "cat",
             "curl",
             "grep",
             "mkdir",
@@ -406,7 +525,6 @@ describe.skipIf(skipPosixInstaller)("installer checksum", () => {
             "chmod",
             "sed",
             "tr",
-            "cat",
             "wc",
             "dirname",
             checksumTool,
@@ -424,6 +542,15 @@ describe.skipIf(skipPosixInstaller)("installer checksum", () => {
             "#!/bin/sh\necho 'zero v1.2.3'\n",
             { mode: 0o755 },
           );
+          if (cache !== "empty") {
+            const cached = NodePath.join(home, "runtime", "versions", version);
+            await NodeFSP.mkdir(cached, { recursive: true });
+            await NodeFSP.writeFile(NodePath.join(cached, ".install-complete"), `${version}\n`);
+            if (cache === "non-executable binary")
+              await NodeFSP.writeFile(NodePath.join(cached, "zero"), "#!/bin/sh\n", {
+                mode: 0o644,
+              });
+          }
           const archivePath = NodePath.join(root, archiveName);
           NodeChildProcess.execFileSync("tar", ["-czf", archivePath, "-C", root, stem]);
           const archive = await NodeFSP.readFile(archivePath);

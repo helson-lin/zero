@@ -1,11 +1,10 @@
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { type ServerProvider } from "@t3tools/contracts/server";
+import { UsageLimitSourceId } from "@t3tools/contracts/usageLimitSourceId";
 import {
-  ProviderDriverKind,
-  ProviderInstanceId,
-  type ServerProvider,
-  UsageLimitSourceId,
   type UsageLimitSourceSnapshot,
   type UsageLimitsReport,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerUsageLimits";
 import { mSource } from "gt-react";
 import { describe, expect, it } from "vite-plus/test";
 

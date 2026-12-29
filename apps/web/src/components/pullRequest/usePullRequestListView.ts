@@ -1,25 +1,31 @@
 import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
+import {
+  comparePullRequestsByRecency,
+  pullRequestProjectRefKey,
+  type EnvironmentPullRequestEntry,
+  type MergedPullRequestList,
+  pullRequestProjectQueries,
+  type PullRequestHostAvailability,
+} from "@t3tools/client-runtime/pull-request-list-merge";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import {
   boundPullRequestFilters,
   combinePullRequestFilters,
   parsePullRequestQuery,
 } from "@t3tools/client-runtime/pull-request-query";
-import {
-  type EnvironmentId,
-  type ProjectId,
-  type PullRequestInvolvement,
-  type PullRequestListFilters,
-  type PullRequestListResult,
-  type PullRequestListState,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type {
+  PullRequestInvolvement,
+  PullRequestListFilters,
+  PullRequestListResult,
+  PullRequestListState,
+} from "@t3tools/contracts/pullRequest";
 import { useEffect, useState } from "react";
 
 import { useAllEnvironmentShellsBootstrapped, useProjects } from "~/state/entities";
 import { useEnvironments } from "~/state/environments";
 import {
   applyPullRequestOverrides,
-  comparePullRequestsByRecency,
   findProjectForRepository,
   findScopedProject,
   matchesPullRequestFilters,
@@ -28,24 +34,17 @@ import {
   pullRequestEntryViewer,
   pullRequestEnvironmentSetKey,
   pullRequestHostActions,
-  pullRequestProjectRefKey,
   resolveProjectScope,
   resolveQueryEnvironmentIds,
   resolveSelectedEnvironmentId,
   sortPullRequestGroups,
   withDiffStat,
-  type EnvironmentPullRequestEntry,
-  type MergedPullRequestList,
   type PullRequestDiffStats,
   type PullRequestGroup,
   type PullRequestListOverride,
 } from "./pullRequestList.logic";
 import type { PullRequestExpectedHost } from "./PullRequestListFilters";
 import type { PullRequestListPreferences, PullRequestListSort } from "./pullRequestListPreferences";
-import {
-  pullRequestProjectQueries,
-  type PullRequestHostAvailability,
-} from "./pullRequestProjectAssignment.logic";
 import { pullRequestFilterProjects } from "@t3tools/client-runtime/pull-request-project-filter";
 import { pullRequestListEntryId } from "./pullRequestListGroups.logic";
 import { groupWorkspaceRows, type WorkspaceListGrouping } from "../workspaceListGrouping";

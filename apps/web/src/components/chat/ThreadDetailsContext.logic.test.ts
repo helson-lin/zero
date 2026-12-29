@@ -1,5 +1,5 @@
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
-import type { ThreadContextBreakdown } from "@t3tools/contracts";
+import type { ThreadContextBreakdown } from "@t3tools/contracts/providerRuntime";
 import { describe, expect, it } from "vite-plus/test";
 
 import { buildContextMeterModel, formatContextSegmentPercent } from "./ThreadDetailsContext.logic";

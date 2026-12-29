@@ -3,7 +3,8 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, WorkflowSummary } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { WorkflowSummary } from "@t3tools/contracts/workflow";
 import { T, useGT, useLocale, useMessages, Var } from "gt-react";
 import { CircleAlertIcon, FileCode2Icon, WorkflowIcon } from "~/lib/appIcons";
 

@@ -1,4 +1,4 @@
-import type { WorkflowSummary } from "@t3tools/contracts";
+import type { WorkflowSummary } from "@t3tools/contracts/workflow";
 import type { TimestampFormat } from "@t3tools/contracts/settings";
 import { scheduleTimeZoneLabel } from "@t3tools/client-runtime/scheduled-task-time-zone";
 import { workflowChip } from "@t3tools/client-runtime/workflows";

@@ -1,8 +1,10 @@
 import "~/index.css";
 
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
-import { EnvironmentId, ThreadId, type ThreadContextBreakdown } from "@t3tools/contracts";
-import { AsyncResult, Atom } from "effect/reactivity";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type ThreadContextBreakdown } from "@t3tools/contracts/providerRuntime";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 

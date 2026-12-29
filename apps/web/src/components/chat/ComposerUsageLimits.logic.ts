@@ -1,12 +1,12 @@
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type ServerProvider } from "@t3tools/contracts/server";
 import {
-  EnvironmentId,
-  type ServerProvider,
   type ServerProviderUsageWindow,
   type UsageLimitSourceAccount,
   type UsageLimitSourceSnapshot,
   type UsageLimitSourceSnapshots,
   type UsageLimitsReport,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerUsageLimits";
 import {
   collectLimitAccounts,
   collectLimitPools,

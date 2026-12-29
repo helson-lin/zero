@@ -1,4 +1,4 @@
-import type { PullRequestInvolvement, PullRequestListState } from "@t3tools/contracts";
+import type { PullRequestInvolvement, PullRequestListState } from "@t3tools/contracts/pullRequest";
 import { T, useGT, useMessages } from "gt-react";
 import { Plug2Icon } from "~/lib/appIcons";
 import { useRef, type ReactNode, type RefObject } from "react";

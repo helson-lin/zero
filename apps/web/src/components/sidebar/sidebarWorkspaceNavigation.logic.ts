@@ -1,4 +1,5 @@
-import { ISSUE_LIST_MAX_EXCLUDED_PROJECTS, type EnvironmentId } from "@t3tools/contracts";
+import { ISSUE_LIST_MAX_EXCLUDED_PROJECTS } from "@t3tools/contracts/issue";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { mSource, msg } from "gt-react";
 
 import { type MessageResolver } from "../../i18n/messages";

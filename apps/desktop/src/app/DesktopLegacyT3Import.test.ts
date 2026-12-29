@@ -72,21 +72,13 @@ function makeTestLayer(
     ),
   );
 
-  const layerBackendPool = Layer.succeed(
-    DesktopBackendPool.DesktopBackendPool,
-    DesktopBackendPool.DesktopBackendPool.of({
-      get: () => Effect.succeedNone,
-      list: Effect.succeed([primaryBackend]),
-      primary: Effect.succeed(primaryBackend),
-      register: () => Effect.die("unused"),
-      unregister: () => Effect.die("unused"),
-    }),
-  );
+  const layerBackendPool = DesktopBackendPool.layerTest([primaryBackend]);
 
   const layerLocalAuth = Layer.succeed(
     DesktopLocalEnvironmentAuth.DesktopLocalEnvironmentAuth,
     DesktopLocalEnvironmentAuth.DesktopLocalEnvironmentAuth.of({
       getBearerToken: Effect.succeed("token"),
+      forgetBearerToken: () => Effect.void,
       clearCachedToken: Effect.sync(() => {
         events.push("auth:clear");
       }),
@@ -103,7 +95,7 @@ function makeTestLayer(
             set: () =>
               Effect.fail(
                 new DesktopClientSettings.DesktopClientSettingsWriteError({
-                  operation: "replace-settings-file",
+                  operation: "write-file",
                   path: NodePath.join(homeDir, ".zero", "userdata", "client-settings.json"),
                   cause: new Error("simulated client-settings write failure"),
                 }),

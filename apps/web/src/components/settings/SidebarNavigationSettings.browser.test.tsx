@@ -37,7 +37,9 @@ describe("SidebarNavigationSettings", () => {
 
     const sidebarEntry = screen.getByRole("button", { name: "Automations", exact: true });
     await expect.element(sidebarEntry).toBeVisible();
-    const trigger = screen.getByRole("button", { name: "Navigation entries: 4 of 4 on" });
+    const trigger = screen.getByRole("button", {
+      name: "Navigation entries: Pull requests, Issues, Usage, Automations",
+    });
     await expect.element(trigger).toBeVisible();
     await userEvent.click(trigger);
 
@@ -47,7 +49,9 @@ describe("SidebarNavigationSettings", () => {
     await expect.element(automationsItem).toHaveAttribute("aria-checked", "false");
 
     await expect
-      .element(screen.getByRole("button", { name: "Navigation entries: 3 of 4 on" }))
+      .element(
+        screen.getByRole("button", { name: "Navigation entries: Pull requests, Issues, Usage" }),
+      )
       .toBeVisible();
 
     await userEvent.keyboard("{Escape}");
@@ -57,7 +61,11 @@ describe("SidebarNavigationSettings", () => {
     await userEvent.click(resetButton);
 
     await expect
-      .element(screen.getByRole("button", { name: "Navigation entries: 4 of 4 on" }))
+      .element(
+        screen.getByRole("button", {
+          name: "Navigation entries: Pull requests, Issues, Usage, Automations",
+        }),
+      )
       .toBeVisible();
     await expect.element(resetButton).not.toBeInTheDocument();
     await expect.element(sidebarEntry).toBeVisible();

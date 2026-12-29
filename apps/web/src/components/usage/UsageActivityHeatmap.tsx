@@ -1,4 +1,5 @@
-import type { EnvironmentId, UsageProviderKind, UsageSummaryInput } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { UsageProviderKind, UsageSummaryInput } from "@t3tools/contracts/usage";
 import { formatDayShort, formatTokens, formatUsd } from "@t3tools/shared/usageFormat";
 import { T, Var, useGT, useLocale, plural, part } from "gt-react";
 import { useEffect, useRef, useState } from "react";

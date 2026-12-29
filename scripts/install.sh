@@ -20,6 +20,8 @@ set -eu
 repo="helson-lin/zero"
 base_url="${ZERO_RELEASE_BASE_URL:-https://github.com/${repo}/releases/download}"
 zero_home="${ZERO_HOME:-$HOME/.zero}"
+# A quoted value or a service file leaves `~` for us to expand, as the server does.
+case "$zero_home" in "~" | "~/"*) zero_home="$HOME${zero_home#"~"}" ;; esac
 case "$zero_home" in
   /*) ;;
   *)
@@ -190,17 +192,23 @@ if [ -z "$version" ]; then
     nightly | preview) tag_pattern="v\([0-9][^\"]*-${channel}\.[0-9]*\.[0-9]*\)" ;;
     *) fail "ZERO_CHANNEL must be stable, nightly, or preview" ;;
   esac
+  # GitHub can return an entire release page on one line. Match fields in API order.
+  first_release_version() {
+    LC_ALL=C tr '{},' '\n\n\n' < "$tmp_index" |
+      LC_ALL=C sed -n "s/^[[:space:]]*\"tag_name\"[[:space:]]*:[[:space:]]*\"${tag_pattern}\"[[:space:]]*$/\1/p" |
+      head -n 1
+  }
   tmp_index="$(mktemp)"
   if [ "$channel" = stable ]; then
     # release.yml marks only plain stable releases latest. This is a github.com
     # page, so it is not cut off by a page of newer nightlies or the API quota.
     fetch "https://github.com/${repo}/releases/latest" "$tmp_index" application/json
-    version="$(sed -n "s/.*\"tag_name\": *\"${tag_pattern}\".*/\1/p" "$tmp_index" | head -n 1)"
+    version="$(first_release_version)"
   else
     page=1
     while [ -z "$version" ] && [ "$page" -le 10 ]; do
       fetch "https://api.github.com/repos/${repo}/releases?per_page=100&page=${page}" "$tmp_index"
-      version="$(sed -n "s/.*\"tag_name\": *\"${tag_pattern}\".*/\1/p" "$tmp_index" | head -n 1)"
+      version="$(first_release_version)"
       grep -q '"tag_name"' "$tmp_index" || break
       page=$((page + 1))
     done
@@ -221,12 +229,40 @@ case "$version" in
     ;;
 esac
 
+# True when release $1 (X.Y.Z) is newer than $2. macOS sort may lack -V.
+newer_release() (
+  IFS=.
+  set -- $1 $2
+  [ "$1" -eq "$4" ] || { [ "$1" -gt "$4" ]; exit; }
+  [ "$2" -eq "$5" ] || { [ "$2" -gt "$5" ]; exit; }
+  [ "$3" -gt "$6" ]
+)
+# An older zero cannot open a database the desktop app's newer build has migrated, so the default
+# run keeps the app's zero command. A chosen version or channel still replaces it.
+if [ -z "${ZERO_VERSION:-}${ZERO_CHANNEL:-}" ] &&
+  [ "$(readlink "${bin_dir}/zero" 2>/dev/null || true)" = "${zero_home}/bin/zero" ]; then
+  # Under `curl | sh` stdin is this script, so the launcher must not read it.
+  desktop_version="$(NO_COLOR=1 "${bin_dir}/zero" --version </dev/null 2>/dev/null | sed -n -e 's/^zero v\([0-9].*\)$/\1/p' -e 's/^t3 v\([0-9].*\)$/\1/p')"
+  desktop_release="$(printf '%s\n' "$desktop_version" | sed -n 's/^\([0-9]\{1,\}\.[0-9]\{1,\}\.[0-9]\{1,\}\)\(-.*\)\{0,1\}$/\1/p')"
+  # The default channel only finds plain X.Y.Z, which is newer than its own prereleases.
+  if [ -n "$desktop_release" ] && newer_release "$desktop_release" "$version"; then
+    if "$interactive"; then printf '\r\033[2K' >&2; fi
+    printf '  Kept the zero command from your desktop app: it runs %s, newer than %s.\n  To replace it anyway, set ZERO_CHANNEL=stable and run this again.\n\n' "$desktop_version" "$version" >&2
+    case ":${PATH}:" in
+      *":${bin_dir}:"* | *":${bin_dir}/:"*) ;;
+      *) printf '  %s is not on your PATH yet. Add it in the desktop app under Settings > About > zero command.\n\n' "$bin_dir" ;;
+    esac
+    exit 0
+  fi
+fi
+
 stem="zero-${version}-${platform}-${arch}"
 archive="${stem}.tar.gz"
 versions_dir="${zero_home}/runtime/versions"
 target_dir="${versions_dir}/${version}"
 
-if [ -f "${target_dir}/.install-complete" ] && [ "$(cat "${target_dir}/.install-complete")" = "$version" ]; then
+if [ -f "${target_dir}/zero" ] && [ -x "${target_dir}/zero" ] &&
+  [ -f "${target_dir}/.install-complete" ] && [ "$(cat "${target_dir}/.install-complete")" = "$version" ]; then
   step "Version ${version} is already downloaded."
 else
   mkdir -p "$versions_dir"

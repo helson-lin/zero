@@ -1,11 +1,13 @@
-import { Schema } from "effect";
+import { ProjectId } from "@t3tools/contracts/baseSchemas";
+import { IssueTrackerKind } from "@t3tools/contracts/issue";
+import * as Schema from "effect/Schema";
 import {
   applyWorkflowRunsUpdate,
   WorkflowRunsUpdate,
   type WorkflowQuestion,
   type WorkflowRun,
   type WorkflowStep,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/workflow";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
@@ -13,7 +15,6 @@ import {
   buildWorkflowFeed,
   buildWorkflowTimeline,
   defaultWorkflowListTab,
-  defaultWorkflowRunId,
   groupWorkflowRuns,
   readWorkflowQuestion,
   workflowAgentSummary,
@@ -28,7 +29,8 @@ import {
   workflowRunState,
   workflowOneLine,
   workflowSaidStart,
-  workflowTriggerLine,
+  workflowRunsAboutIssue,
+  workflowRunsAboutPullRequest,
 } from "./workflows.ts";
 
 const decodeWorkflowRunsUpdate = Schema.decodeUnknownSync(WorkflowRunsUpdate);
@@ -113,15 +115,15 @@ describe("groupWorkflowRuns", () => {
     expect(
       groups.workflows.map((section) => [
         section.name,
-        workflowTriggerLine(section),
+        section.neverRan,
         [...section.active, ...section.finished].map((node) => node.run.runId),
       ]),
     ).toEqual([
       // What is under way comes first, then what has run, then what only exists.
-      ["release", "Starts on webhook tags", ["busy", "done"]],
-      ["old", "No longer registered on this server", ["orphan"]],
-      ["check", "Runs as part of other workflows", []],
-      ["report", "Starts on daily at 09:00", []],
+      ["release", false, ["busy", "done"]],
+      ["old", false, ["orphan"]],
+      ["check", false, []],
+      ["report", true, []],
     ]);
     expect(allWorkflowRunNodes(groups).map((node) => node.run.runId)).toEqual([
       "parent",
@@ -131,8 +133,6 @@ describe("groupWorkflowRuns", () => {
       "done",
       "orphan",
     ]);
-    // Opening the page lands on the first thing to act on, not on its untroubled parent.
-    expect(defaultWorkflowRunId(groups)).toBe("child");
   });
 });
 
@@ -320,6 +320,11 @@ describe("workflowSaidStart", () => {
     expect(workflowSaidStart(`${first}\r\n\r\n${rest}`, 30)).toBe(first);
     expect(workflowSaidStart(`${first}\r\r${rest}`, 30)).toBe(first);
   });
+
+  it("keeps a skin tone just past the limit with its emoji", () => {
+    const said = `${"字".repeat(8)}👍🏽${"字".repeat(40)}`;
+    expect(workflowSaidStart(said, 10)).toBe(`${"字".repeat(8)}…`);
+  });
 });
 
 describe("buildWorkflowTimeline", () => {
@@ -506,5 +511,41 @@ describe("workflowOneLine", () => {
     expect(workflowOneLine('Split on "." and "?" only. Tests pass.')).toBe(
       'Split on "." and "?" only.',
     );
+  });
+});
+
+describe("workflowRunsAboutPullRequest", () => {
+  const ref = { projectId: ProjectId.make("p1"), repository: "acme/app", number: 7 };
+  it("names the host the pull request's address has when its reference names none", () => {
+    expect(
+      workflowRunsAboutPullRequest({ ...ref, host: "" }, "https://git.acme.dev/acme/app/pull/7"),
+    ).toEqual({
+      subject: "https://git.acme.dev/acme/app/pull/7",
+      pullRequest: { ...ref, host: "git.acme.dev" },
+    });
+    expect(
+      workflowRunsAboutPullRequest({ ...ref, host: "github.com" }, "not a url").pullRequest,
+    ).toEqual({ ...ref, host: "github.com" });
+    expect(workflowRunsAboutPullRequest(ref, "not a url").pullRequest).toEqual(ref);
+  });
+});
+
+describe("workflowRunsAboutIssue", () => {
+  it("names the host the issue was read from when its reference names none", () => {
+    const ref = {
+      projectId: ProjectId.make("p1"),
+      tracker: IssueTrackerKind.make("github"),
+      scope: "acme/app",
+      key: "7",
+    };
+    const detail = { url: "https://github.com/acme/app/issues/7", host: "github.com" };
+    expect(workflowRunsAboutIssue({ ...ref, host: "" }, detail)).toEqual({
+      subject: detail.url,
+      issue: { ...ref, host: "github.com" },
+    });
+    expect(workflowRunsAboutIssue({ ...ref, host: "ghe.acme.dev" }, detail).issue).toEqual({
+      ...ref,
+      host: "ghe.acme.dev",
+    });
   });
 });

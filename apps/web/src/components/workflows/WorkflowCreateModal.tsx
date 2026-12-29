@@ -5,7 +5,8 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, WorkflowDefinitionProblem } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { WorkflowDefinitionProblem } from "@t3tools/contracts/workflow";
 import { T, useGT, useLocale } from "gt-react";
 import {
   CircleAlertIcon,

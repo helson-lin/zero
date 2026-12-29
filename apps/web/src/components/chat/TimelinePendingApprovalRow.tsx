@@ -37,7 +37,8 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
 }: {
   approval: PendingApproval;
 }) {
-  const { respondingRequestIds, canOperateThread, onRespondToApproval } = use(TimelineRowCtx);
+  const { respondingRequestIds, canOperateThread, onRespondToApproval, activeThreadEnvironmentId } =
+    use(TimelineRowCtx);
   const gt = useGT();
   const m = useMessages();
   const presentation = APPROVAL_PRESENTATION[approval.requestKind];
@@ -116,6 +117,7 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
             <div className="flex flex-wrap items-center gap-2">
               {onRespondToApproval ? (
                 <ComposerPendingApprovalActions
+                  environmentId={activeThreadEnvironmentId}
                   requestId={approval.requestId}
                   disabled={!canOperateThread}
                   isResponding={respondingRequestIds.includes(approval.requestId)}

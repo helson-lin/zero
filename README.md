@@ -11,7 +11,7 @@
   <a href="./docs/README.md">Documentation</a>
 </p>
 
-Zero runs coding agents on your machine and lets you manage them from a shared interface. It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, and other [ACP agents](./docs/user/providers-acp.md).
+Zero runs coding agents on your machine and lets you manage them from a shared interface. It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, GitHub Copilot, and other [ACP agents](./docs/user/providers-acp.md).
 
 Download a desktop build for macOS, Windows, or Linux from [Zero Releases](https://github.com/helson-lin/zero/releases). Install and sign in to at least one [supported agent](./docs/user/install.md#providers) to start a thread.
 

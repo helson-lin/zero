@@ -1,14 +1,14 @@
 import { useAtomValue } from "@effect/atom-react";
 import { normalizeProviderAccentColor } from "@t3tools/client-runtime/state/provider-instance-display";
 import { refreshUsageLimits } from "@t3tools/client-runtime/state/usage";
+import { AuthProvidersManageScope } from "@t3tools/contracts/auth";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type ServerProvider } from "@t3tools/contracts/server";
 import {
-  AuthProvidersManageScope,
-  type EnvironmentId,
-  type ServerProvider,
   type ServerProviderUsageWindow,
   type UsageLimitSourceSnapshots,
   type UsageLimitsReport,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerUsageLimits";
 import type { TimestampFormat } from "@t3tools/contracts/settings";
 import {
   type LimitPace,
@@ -48,7 +48,8 @@ import { Button } from "../ui/button";
 import { Popover, PopoverPopup } from "../ui/popover";
 import { RefreshIcon } from "../ui/refresh-icon";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
-import { UsageAccessDialog, type UsageAccessPrompt } from "../usage/UsageAccessDialog";
+import type { UsageAccessPrompt } from "@t3tools/client-runtime/state/usage-access";
+import { UsageAccessDialog } from "../usage/UsageAccessDialog";
 import { barColor, ResetCreditDialog, useResetCredit } from "../usage/UsageLimits";
 import type { ComposerBannerStackItem } from "./ComposerBannerStack";
 import {
@@ -822,13 +823,13 @@ export function ComposerUsageLimitsPopover({
                         <Button
                           size="micro"
                           variant={anyActiveWindowExhausted ? "default" : "outline"}
-                          disabled={resetCredit.busy || !resetCredit.canManageProviders}
+                          disabled={resetCredit.busyKey !== null || !resetCredit.canManageProviders}
                           onClick={() => {
                             resetCredit.confirm(choice);
                             onOpenChange(false);
                           }}
                         >
-                          {resetCredit.busy ? gt`Using…` : choice.actionLabel}
+                          {resetCredit.busyKey === choice.key ? gt`Using…` : choice.actionLabel}
                         </Button>
                       ) : null}
                     </div>

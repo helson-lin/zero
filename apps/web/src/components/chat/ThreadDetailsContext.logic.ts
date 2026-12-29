@@ -1,5 +1,8 @@
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
-import type { ContextBreakdownCategoryId, ThreadContextBreakdown } from "@t3tools/contracts";
+import type {
+  ContextBreakdownCategoryId,
+  ThreadContextBreakdown,
+} from "@t3tools/contracts/providerRuntime";
 import { msg, type Msg } from "gt-react";
 import type { CSSProperties } from "react";
 

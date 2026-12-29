@@ -1,19 +1,18 @@
 import "~/index.css";
 
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { type ServerProvider } from "@t3tools/contracts/server";
+import { type ThreadContextBreakdown } from "@t3tools/contracts/providerRuntime";
+import { UsageLimitSourceId } from "@t3tools/contracts/usageLimitSourceId";
 import {
-  EnvironmentId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  type ServerProvider,
-  ThreadId,
-  type ThreadContextBreakdown,
-  UsageLimitSourceId,
   type UsageLimitSourceSnapshot,
   type UsageLimitsReport,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerUsageLimits";
 import { collectProviderUsageLimits } from "@t3tools/shared/usageLimits";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { useState } from "react";
 import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";

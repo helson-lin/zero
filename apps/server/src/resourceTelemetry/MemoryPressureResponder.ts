@@ -1,4 +1,4 @@
-import type { HostPressure } from "@t3tools/contracts";
+import type { HostPressure } from "@t3tools/contracts/resourceTelemetry";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

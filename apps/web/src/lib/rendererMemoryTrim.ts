@@ -1,4 +1,4 @@
-import type { DesktopMemoryTrimReason } from "@t3tools/contracts";
+import type { DesktopMemoryTrimReason } from "@t3tools/contracts/ipc";
 
 import { clearHighlightedCodeCache } from "~/components/chat/MarkdownCodeBlock";
 import { clearMarkdownRenderCache } from "~/components/chat/markdownRenderer";
