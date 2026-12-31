@@ -3476,6 +3476,10 @@ export default function ChatView(props: ChatViewProps) {
         queuedRunsControlRef.current?.editLatest(event.repeat) === true,
       "thread.stop": ({ event }) => {
         if (!canInterruptRunningThread) return false;
+        if (event.key === "Escape" && usageLimitsOpen) {
+          setUsageLimitsOpen(false);
+          return true;
+        }
         // Leave Escape to dictation while it runs.
         if (
           event.key === "Escape" &&

@@ -22,7 +22,7 @@ describe("thread details items", () => {
       items: { usage: true, retired: false, gitActions: false },
       usage: true,
       context: true,
-      gitActions: false,
+      repositories: false,
     },
     {
       legacy: false,

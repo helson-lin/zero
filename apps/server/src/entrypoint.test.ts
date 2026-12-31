@@ -111,7 +111,7 @@ describe("t3 CLI", () => {
     const baseDir = NodePath.join(dir, "t3-home");
     const stateDir = NodePath.join(baseDir, "userdata");
     const binDir = NodePath.join(dir, "bin");
-    const unitPath = NodePath.join(dir, ".config", "systemd", "user", "t3code.service");
+    const unitPath = NodePath.join(dir, ".config", "systemd", "user", "zero.service");
     const calls = NodePath.join(dir, "calls.log");
     for (const path of [stateDir, binDir, NodePath.dirname(unitPath)]) {
       NodeFS.mkdirSync(path, { recursive: true });
@@ -122,7 +122,7 @@ describe("t3 CLI", () => {
     NodeFS.writeFileSync(
       unitPath,
       renderBootServiceUnit({
-        program: ["/usr/bin/t3", "__service-launcher"],
+        program: ["/usr/bin/zero", "__service-launcher"],
         baseDir,
         logPath: NodePath.join(dir, "boot-service.log"),
         unitPath,

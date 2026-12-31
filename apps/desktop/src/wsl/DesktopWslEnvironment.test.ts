@@ -192,7 +192,7 @@ describe.skipIf(posixShellRunner === null)("WSL runtime install script (executed
   it("expands a home-relative T3CODE_HOME from the login shell", () => {
     const result = runShell(
       [
-        "export HOME=/home/alice T3CODE_HOME='~/t3-data'",
+        "export HOME=/home/alice ZERO_HOME='~/t3-data'",
         // The host's own login profile may set HOME again.
         'bash() { (eval "$2"); }',
         buildWslRuntimeProbeScript(),

@@ -813,10 +813,10 @@ it("Escape in the empty composer dismisses usage limits before stopping the turn
   await userEvent.click(page.getByTestId("composer-editor"));
   await insertText("/usage-limits");
   await userEvent.keyboard("{Enter}");
-  const dismissUsage = page.getByRole("button", { name: "Dismiss usage limits" });
-  await expect.element(dismissUsage).toBeVisible();
+  const usageLimitsPopover = page.getByRole("button", { name: "Refresh usage limits" });
+  await expect.element(usageLimitsPopover).toBeVisible();
   await userEvent.keyboard("{Escape}");
-  await expect.element(dismissUsage).not.toBeInTheDocument();
+  await expect.element(usageLimitsPopover).not.toBeInTheDocument();
   expect(
     dispatchedCommands().some(({ type }) => /^(thread\.stop|run\.interrupt)$/.test(type)),
   ).toBe(false);

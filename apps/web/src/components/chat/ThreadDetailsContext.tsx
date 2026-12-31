@@ -517,6 +517,29 @@ export function ThreadDetailsContext({
     model.maxTokens !== null ? formatContextWindowTokens(model.maxTokens, formattingLocale) : null;
   const roundedUsedPercent =
     model.usedPercentage !== null ? Math.round(model.usedPercentage) : null;
+  const threshold = usage.autoCompactThreshold ?? null;
+  const { inputTokens = null, cachedInputTokens = null, outputTokens = null } = usage;
+  const description = [
+    maxFormatted !== null
+      ? gt`${{ used: usedFormatted }} of ${{ max: maxFormatted }} tokens`
+      : null,
+    inputTokens !== null
+      ? gt`Input: ${{ tokens: formatContextWindowTokens(inputTokens, formattingLocale) }}`
+      : null,
+    inputTokens !== null && cachedInputTokens !== null && cachedInputTokens > 0
+      ? gt({
+          context: "input tokens read from the cache",
+        })`Cached: ${{ tokens: formatContextWindowTokens(cachedInputTokens, formattingLocale) }}`
+      : null,
+    outputTokens !== null
+      ? gt`Output: ${{ tokens: formatContextWindowTokens(outputTokens, formattingLocale) }}`
+      : null,
+    threshold !== null && threshold > 0
+      ? gt({
+          context: "token count at which the context is compacted automatically",
+        })`Compacts at ${{ tokens: formatContextWindowTokens(threshold, formattingLocale) }}`
+      : null,
+  ].filter((detail) => detail !== null);
 
   return (
     <ThreadDetailsSection
@@ -528,11 +551,12 @@ export function ThreadDetailsContext({
         <button
           type="button"
           aria-expanded={expanded}
-          aria-label={
+          aria-label={[
             roundedUsedPercent !== null
               ? gt`Context: ${{ percent: roundedUsedPercent }}% used`
-              : gt`Context: ${{ tokens: usedFormatted }} tokens used`
-          }
+              : gt`Context: ${{ tokens: usedFormatted }} tokens used`,
+            ...description,
+          ].join(". ")}
           className="flex h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 text-xs outline-none hover:bg-black/[0.035] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring dark:hover:bg-white/[0.08]"
           onClick={() => setExpandedOverride(!expanded)}
         >
