@@ -156,13 +156,21 @@ export function useChatShortcuts(input: ChatShortcutsInput) {
   const composerElement = embedded ? (input.composerElement ?? null) : null;
   // Resolve the binding during capture, but let inner Escape handlers dismiss first.
   const pendingStops = useRef(new WeakSet<KeyboardEvent>());
+  // Closed popups can stay mounted during their exit transition; only an open one owns Escape.
+  const escapeLayerOpen = (owner: Document) => {
+    for (const layer of owner.querySelectorAll(ESCAPE_LAYER_SELECTOR)) {
+      if (!layer.hasAttribute("data-ending-style") && !layer.hasAttribute("data-closed"))
+        return true;
+    }
+    return false;
+  };
   const deferEscapeStop = (event: KeyboardEvent, owner: Document) => {
     if (event.key !== "Escape") return false;
     if (
       event.defaultPrevented ||
       event.isComposing ||
       event.keyCode === 229 ||
-      owner.querySelector(ESCAPE_LAYER_SELECTOR) ||
+      escapeLayerOpen(owner) ||
       input.getShortcutContext(event.target).modelPickerOpen
     )
       return true;
@@ -329,7 +337,7 @@ export function useChatShortcuts(input: ChatShortcutsInput) {
       return;
     }
     const owner = eventDocument(event);
-    if (!pendingStops.current.delete(event) || owner.querySelector(ESCAPE_LAYER_SELECTOR)) return;
+    if (!pendingStops.current.delete(event) || escapeLayerOpen(owner)) return;
     const run = input.commands["thread.stop"];
     const terminalFocusOwner = getTerminalFocusOwner(owner);
     if (!run || run({ event, terminalFocusOwner }) === false) return;
